@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { formatDate, formatNumber, getHourSummary, localizedText } from '../core';
+import { useMemo, useState } from 'react';
+import { HOUR_IDS, formatDate, formatNumber, getHourSummary, localizedText } from '../core';
 import { shorten } from '../core/today/verse';
 import { MAX_MARKS } from '../core/marks/store';
 import type { Mark } from '../core/marks/store';
@@ -23,21 +23,36 @@ export function FavoritesScreen() {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<Mark | null>(null);
 
+  // ترتيب الكتاب: الساعة زي ما هي في الأجبية، وبعدها القسم والفقرة.
+  // التحديد الجديد بيروح مكانه في الصلاة، مش فوق القايمة.
+  const ordered = useMemo(
+    () =>
+      [...marks].sort((a, b) => {
+        const byHour = HOUR_IDS.indexOf(a.hourId) - HOUR_IDS.indexOf(b.hourId);
+        if (byHour !== 0) return byHour;
+        if (a.sectionIndex !== b.sectionIndex) return a.sectionIndex - b.sectionIndex;
+        if (a.paragraphIndex !== b.paragraphIndex) return a.paragraphIndex - b.paragraphIndex;
+        return a.start - b.start;
+      }),
+    [marks],
+  );
+
+  const countLabel =
+    marks.length === 1
+      ? t('marksCountOne')
+      : marks.length === 2
+        ? t('marksCountTwo')
+        : marks.length <= 10
+          ? t('marksCountFew', { n: marks.length })
+          : t('marksCount', { n: marks.length });
+
   return (
     <div className="screen screen--favorites">
       <AppHeader
         onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('marksTitle')}
-        subtitle={
-          marks.length === 1
-            ? t('marksCountOne')
-            : marks.length === 2
-              ? t('marksCountTwo')
-              : marks.length
-                ? t('marksCount', { n: marks.length })
-                : undefined
-        }
+        subtitle={marks.length ? countLabel : undefined}
       />
 
       <p className="favorites__lead">{t('marksLead')}</p>
@@ -57,7 +72,7 @@ export function FavoritesScreen() {
         </div>
       ) : (
         <ul className="favorites">
-          {marks.map((mark) => {
+          {ordered.map((mark) => {
             const summary = getHourSummary(mark.hourId);
             const hourName = summary ? localizedText(summary.name, language) : '';
             const sectionTitle = mark.sectionTitle[language] ?? mark.sectionTitle.ar ?? '';
@@ -67,7 +82,7 @@ export function FavoritesScreen() {
                 <button
                   type="button"
                   className="fav__open"
-                  onClick={() => navigate({ name: 'hour', hourId: mark.hourId, section: mark.sectionIndex })}
+                  onClick={() => navigate({ name: 'hour', hourId: mark.hourId, section: mark.sectionIndex, mark: mark.id })}
                 >
                   <span className="fav__where">
                     {hourName}

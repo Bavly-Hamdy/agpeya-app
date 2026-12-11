@@ -37,7 +37,15 @@ const SAVE_DEBOUNCE_MS = 600;
 /** نسبة من ارتفاع الشاشة تُعتبر "السطر الحالي" */
 const ACTIVE_LINE_RATIO = 0.3;
 
-export function HourScreen({ hourId, section }: { hourId: HourId; section?: number }) {
+export function HourScreen({
+  hourId,
+  section,
+  mark,
+}: {
+  hourId: HourId;
+  section?: number;
+  mark?: string;
+}) {
   const t = useT();
   const { language, fontStep } = useSettings();
   const { savePosition, progressFor } = useReadingActions();
@@ -171,6 +179,11 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
       if (explicit !== null) {
         // جاي من رابط سطر معيّن: بنروح له على طول، ومفيش تنبيه استعادة.
         scrollToSection(index);
+        // جاي من صفحة التحديدات: ننزل على التحديد نفسه لا على أول القسم.
+        if (mark) {
+          const node = document.querySelector<HTMLElement>(`[data-mark-id="${CSS.escape(mark)}"]`);
+          if (node) node.scrollIntoView({ block: 'center', behavior: 'auto' });
+        }
         queueSave(index);
       } else if (index > 0) {
         scrollToSection(index);
@@ -188,7 +201,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
     };
     // language مقصود عدم متابعته هنا: تغيير اللغة لا يعيد التمرير.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, hourId, progressFor, measureOffsets, scrollToSection, section, queueSave]);
+  }, [state, hourId, progressFor, measureOffsets, scrollToSection, section, mark, queueSave]);
 
   // متابعة القسم الحالي أثناء التمرير.
   useEffect(() => {

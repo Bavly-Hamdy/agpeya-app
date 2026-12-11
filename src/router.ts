@@ -2,7 +2,7 @@ import { isHourId, type HourId } from './core';
 
 export type Route =
   | { name: 'home' }
-  | { name: 'hour'; hourId: HourId; section?: number }
+  | { name: 'hour'; hourId: HourId; section?: number; mark?: string }
   | { name: 'day' }
   | { name: 'favorites' }
   | { name: 'today' }
@@ -31,12 +31,13 @@ export function parseRoute(hash: string): Route {
   if (path === 'day') return { name: 'day' };
   if (path === 'favorites') return { name: 'favorites' };
 
-  const [segment, value, sectionValue] = path.split('/');
+  const [segment, value, sectionValue, markValue] = path.split('/');
   if (segment === 'hour' && isHourId(value)) {
     const section = Number(sectionValue);
+    const mark = markValue ? decodeURIComponent(markValue) : undefined;
     // القسم في المسار ١-based زي ما بيظهر في القارئ، والتخزين 0-based.
     if (Number.isFinite(section) && section >= 1) {
-      return { name: 'hour', hourId: value, section: Math.floor(section) - 1 };
+      return { name: 'hour', hourId: value, section: Math.floor(section) - 1, mark };
     }
     return { name: 'hour', hourId: value };
   }
@@ -48,8 +49,9 @@ export function routeToHash(route: Route): string {
     case 'home':
       return '#/';
     case 'hour':
-      return route.section === undefined
-        ? `#/hour/${route.hourId}`
+      if (route.section === undefined) return `#/hour/${route.hourId}`;
+      return route.mark
+        ? `#/hour/${route.hourId}/${route.section + 1}/${encodeURIComponent(route.mark)}`
         : `#/hour/${route.hourId}/${route.section + 1}`;
     case 'day':
       return '#/day';
@@ -95,6 +97,6 @@ export function goBack(): void {
 }
 
 export function routeKey(route: Route): string {
-  if (route.name === 'hour') return `hour:${route.hourId}:${route.section ?? ''}`;
+  if (route.name === 'hour') return `hour:${route.hourId}:${route.section ?? ''}:${route.mark ?? ''}`;
   return route.name;
 }
