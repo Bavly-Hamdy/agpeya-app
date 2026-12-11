@@ -1,0 +1,69 @@
+import { formatNumber, hours, progressRatio, type HourId } from '../core';
+import { AppHeader } from '../components/AppHeader';
+import { HourRow } from '../components/HourRow';
+import { useT } from '../hooks/useT';
+import { goBack, navigate } from '../router';
+import { useReading, useSettings } from '../state/AppState';
+
+/**
+ * توزيع الساعات على أوقات اليوم زي ما هي مكتوبة في الفهرس نفسه
+ * (مواعيد الصلوات في catalog.json)، مش ترتيب مخترع.
+ */
+const BANDS: { key: 'day' | 'evening' | 'night'; hours: HourId[] }[] = [
+  { key: 'day', hours: ['prime', 'terce', 'sext', 'none'] },
+  { key: 'evening', hours: ['vespers', 'compline'] },
+  { key: 'night', hours: ['midnight', 'veil'] },
+];
+
+/** صفحة اختيار الصلاة: الثماني ساعات مجمّعة على أوقاتها، بنفس لغة الفهرس. */
+export function PrayersScreen() {
+  const t = useT();
+  const { language } = useSettings();
+  const reading = useReading();
+  const savedHours = Object.keys(reading.progress).length;
+
+  return (
+    <div className="screen screen--prayers">
+      <AppHeader title={t('prayersTitle')} onBack={goBack} backLabel={t('a11yBack')} />
+      <p className="prayers__intro">{t('prayersIntro')}</p>
+
+      {BANDS.map((band) => {
+        const bandHours = band.hours
+          .map((id) => hours.find((hour) => hour.id === id))
+          .filter((hour): hour is NonNullable<typeof hour> => Boolean(hour));
+        return (
+          <section className="ledger" key={band.key} aria-labelledby={`prayers-${band.key}`}>
+            <div className="ledger__head">
+              <h2 className="ledger__title" id={`prayers-${band.key}`}>
+                {t(`prayersBand_${band.key}`)}
+              </h2>
+              <p className="ledger__note">{t(`prayersBandHint_${band.key}`)}</p>
+            </div>
+            <ul>
+              {bandHours.map((hour) => {
+                const saved = reading.progress[hour.id];
+                return (
+                  <li key={hour.id}>
+                    <HourRow
+                      hour={hour}
+                      progress={saved ? progressRatio(saved.sectionIndex, hour.sectionCount) : null}
+                      onOpen={() => navigate({ name: 'hour', hourId: hour.id })}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+
+      <footer className="home-footer">
+        <p>
+          {savedHours > 0
+            ? t('savedShort', { hours: formatNumber(savedHours, language) })
+            : t('offlineShort')}
+        </p>
+      </footer>
+    </div>
+  );
+}

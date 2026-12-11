@@ -12,6 +12,7 @@ import { SearchScreen } from './screens/SearchScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { DayScreen } from './screens/DayScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
+import { PrayersScreen } from './screens/PrayersScreen';
 import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
@@ -44,6 +45,7 @@ function AppShell() {
       ) : null}
       {route.name === 'day' ? <DayScreen /> : null}
       {route.name === 'favorites' ? <FavoritesScreen /> : null}
+      {route.name === 'prayers' ? <PrayersScreen /> : null}
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
