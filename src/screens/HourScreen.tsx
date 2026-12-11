@@ -541,7 +541,22 @@ export function HourScreen({
                   sectionRefs.current[index] = element;
                 }}
               >
-                <SectionView section={section} language={language} index={index} hourId={hourId} />
+                <SectionView
+                  section={section}
+                  language={language}
+                  index={index}
+                  hourId={hourId}
+                  onOpenNote={(markId) => {
+                    const mark = marks.find((item) => item.id === markId);
+                    if (!mark) return;
+                    setNoteTarget({
+                      mode: 'edit',
+                      id: mark.id,
+                      quote: mark.quote,
+                      note: mark.note ?? '',
+                    });
+                  }}
+                />
               </div>
             ))}
           </div>
