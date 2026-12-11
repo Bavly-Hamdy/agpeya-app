@@ -10,6 +10,11 @@ const ar = {
   appTagline: 'صلوات الساعات القبطية الأرثوذكسية',
   creditsLine: 'إعداد وتطوير: بافلي حمدي',
   textCheckTitle: 'التحقق من النص',
+  textCheckLead:
+    'النصوص منقولة من نسخة ويب للأجبية؛ والمراجعة على الطبعة المطبوعة جارية ساعةً بساعة.',
+  textCheckDetails: 'تفاصيل المراجعة',
+  licenceShortOne: 'الصلوات نفسها قديمة وملك عام.',
+  licenceShortTwo: 'أما النسخة المحرَّرة أو المترجَمة الحديثة فقد تكون محمية بحقوق؛ والنص الكامل للحقوق متاح عند الطلب.',
   verseNotifyMobileOnly: 'الإشعارات تعمل على الموبايل فقط.',
   colPage: 'الصفحة',
   colCheckedAt: 'تاريخ التحقق',
@@ -298,6 +303,12 @@ const en: Record<StringKey, string> = {
   appTagline: 'Coptic Orthodox Book of Hours',
   creditsLine: 'Prepared and developed by Bavly Hamdy',
   textCheckTitle: 'Text verification',
+  textCheckLead:
+    'The texts come from a web edition of the Agpeya; review against the printed edition is under way hour by hour.',
+  textCheckDetails: 'Review details',
+  licenceShortOne: 'The prayers themselves are ancient and in the public domain.',
+  licenceShortTwo:
+    'A particular modern edition or translation may still be protected; the full rights note is available on request.',
   verseNotifyMobileOnly: 'Notifications work on the mobile app only.',
   colPage: 'Page',
   colCheckedAt: 'Checked on',

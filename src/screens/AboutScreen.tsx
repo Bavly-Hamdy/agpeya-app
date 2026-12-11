@@ -1,6 +1,7 @@
 import { formatDate, formatNumber, hours, localizedText, meta } from '../core';
-import { provenance, provenanceSummary, verificationLabel } from '../core/agpeya/provenance';
+import { provenance, provenanceProgress, verificationLabel } from '../core/agpeya/provenance';
 import { AppHeader } from '../components/AppHeader';
+import { CrossDivider } from '../components/CrossDivider';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -17,7 +18,7 @@ function rightsStatusLabel(
 export function AboutScreen() {
   const t = useT();
   const { language } = useSettings();
-  const { rights, sources, coverage, crossCheck } = meta;
+  const { sources, coverage } = meta;
 
   return (
     <div className="screen screen--about">
@@ -33,24 +34,19 @@ export function AboutScreen() {
       </p>
 
       <section className="group">
-        <span className="group__label">{t('rightsTitle')}</span>
-        <div className="about-status">
-          <span className="badge badge--warning">{rightsStatusLabel(rights.status, t)}</span>
-          <span className="about-status__label">{t('rightsStatusLabel')}</span>
-        </div>
-        <p className="about-text about-text--muted">{t('rightsNoteCaption')}</p>
-        <p className="about-text about-text--arabic" lang="ar" dir="rtl">
-          {rights.summary}
-        </p>
-        <p className="about-text about-text--arabic about-text--muted" lang="ar" dir="rtl">
-          {rights.reviewNote}
-        </p>
-        <p className="about-text about-text--muted">{t('aboutIntro')}</p>
+        <span className="group__label">{t('textCheckTitle')}</span>
+        <p className="about-text about-text--lead">{t('textCheckLead')}</p>
+        <p className="about-text about-text--muted">{provenanceProgress(language)}</p>
       </section>
 
-      <h2 className="section-heading">{t('textCheckTitle')}</h2>
-      <p className="about-text about-text--muted">{provenanceSummary(language)}</p>
-      <ul className="provenance-list">
+      <details className="disclosure">
+        <summary className="disclosure__summary">
+          <span>{t('textCheckDetails')}</span>
+          <span className="disclosure__mark" aria-hidden="true">
+            <span className="disclosure__chevron" />
+          </span>
+        </summary>
+        <ul className="provenance-list">
         {hours.map((hour) => {
           const record = provenance[hour.id];
           if (!record) return null;
@@ -65,14 +61,17 @@ export function AboutScreen() {
                 {record.source.edition ? ` · ${record.source.edition}` : ''}
               </p>
               <p className="provenance__meta">
-                {t('colPage')}: {record.page ? formatNumber(record.page, language) : '—'} ·{' '}
+                {record.page ? `${t('colPage')}: ${formatNumber(record.page, language)} · ` : ''}
                 {t('colCheckedAt')}: {formatNumber(formatDate(record.checkedAt, language), language)}
               </p>
               <p className="provenance__note">{record.note[language] || record.note.ar}</p>
             </li>
           );
         })}
-      </ul>
+        </ul>
+      </details>
+
+      <CrossDivider />
 
       <h2 className="section-heading">{t('sourcesTitle')}</h2>
       <ul className="source-list">
@@ -87,7 +86,7 @@ export function AboutScreen() {
               {source.role}
             </p>
             <p className="source__note source__arabic" lang="ar" dir="rtl">
-              {source.rights.note}
+              {t('licenceShortOne')} {t('licenceShortTwo')}
             </p>
             <p className="source__meta">
               {t('accessedAtLabel')}: {formatNumber(formatDate(source.accessedAt, language), language)}
@@ -98,6 +97,8 @@ export function AboutScreen() {
           </li>
         ))}
       </ul>
+
+      <CrossDivider />
 
       <h2 className="section-heading">{t('coverageTitle')}</h2>
       <table className="coverage">
@@ -133,24 +134,6 @@ export function AboutScreen() {
           bilingual: hours.reduce((sum, hour) => sum + (coverage[hour.id]?.bilingualParagraphs ?? 0), 0),
         })}
       </p>
-
-      <h2 className="section-heading">{t('crossCheckTitle')}</h2>
-      <p className="about-text about-text--muted">{t('crossCheckBody')}</p>
-      <ul className="crosscheck">
-        {hours.map((hour) => {
-          const value = crossCheck.arabicSimilarityByHour[hour.id] ?? 0;
-          const pct = Math.round(value * 100);
-          return (
-            <li key={hour.id} className="crosscheck__row">
-              <span className="crosscheck__name">{localizedText(hour.name, language)}</span>
-              <span className="crosscheck__bar" aria-hidden="true">
-                <span className="crosscheck__fill" style={{ inlineSize: `${pct}%` }} />
-              </span>
-              <span className="crosscheck__value">{formatNumber(pct, language)}٪</span>
-            </li>
-          );
-        })}
-      </ul>
 
       <p className="settings__meta">
         {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}:{' '}

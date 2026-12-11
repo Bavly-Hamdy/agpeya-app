@@ -54,3 +54,20 @@ export function provenanceSummary(language: LanguageCode): string {
   }
   return `Of ${all.length} hours: ${full} fully verified against a printed page, ${partial} partly verified, ${web} from the web edition only.`;
 }
+
+/** سطر تقدّم واحد مختصر، بدل ما القارئ يقابل ثمانية أحكام في وشه. */
+export function provenanceProgress(language: LanguageCode): string {
+  const all = Object.values(file.hours);
+  const total = all.length;
+  const full = all.filter((h) => h.status === 'page-verified').length;
+  const partial = all.filter((h) => h.status === 'page-verified-partial').length;
+  if (language === 'ar') {
+    const ar = (n: number): string => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    if (full === 0 && partial === 1) return `روجعت ساعة واحدة من ${ar(total)} جزئيًا.`;
+    if (full === 0 && partial === 0) return `لم تُراجَع أي ساعة على الطبعة المطبوعة بعد، من ${ar(total)}.`;
+    return `روجعت ${ar(full)} من ${ar(total)} بالكامل، و${ar(partial)} جزئيًا.`;
+  }
+  if (full === 0 && partial === 1) return `One of ${total} hours has been partly reviewed.`;
+  if (full === 0 && partial === 0) return `No hour has been reviewed against the printed edition yet, out of ${total}.`;
+  return `${full} of ${total} fully reviewed, ${partial} partly.`;
+}
