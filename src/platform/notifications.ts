@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import type { HourReminderEntry } from '../core/settings/hourReminders';
 
 /** معرّفات ثابتة لتنبيهات الخطة، عشان الإلغاء يمسك اللي اتظبط قبل كده. */
 const ID_BASE = 4100;
@@ -8,6 +9,10 @@ const MAX_SLOTS = 7;
 /** آية اليوم ليها نطاق معرّفات منفصل، عشان الخطة وآية اليوم ما يلغوش بعض. */
 const VERSE_ID_BASE = 5100;
 const VERSE_DAYS = 7;
+
+/** معرّفات تذكير مواعيد الساعة، نطاق لوحده بعيد عن الخطة وآية اليوم. */
+const HOUR_ID_BASE = 6100;
+const HOUR_SLOTS = 120;
 
 export type ReminderStatus = 'scheduled' | 'inexact' | 'cancelled' | 'denied' | 'unsupported' | 'error';
 
@@ -130,6 +135,51 @@ export async function syncDailyVerse(options: {
           },
         ];
       });
+
+    if (notifications.length === 0) return 'cancelled';
+    const result = await LocalNotifications.schedule({ notifications });
+    return result.warning ? 'inexact' : 'scheduled';
+  } catch {
+    return 'error';
+  }
+}
+
+export type { HourReminderEntry };
+
+/**
+ * بيزامن تذكير مواعيد الساعة: بيلغي اللي متجدول قبل كده، وبعدين بيجدول
+ * الأيام الجاية كلها مرة واحدة. أندرويد هو اللي بيولّع التنبيه في وقته حتى
+ * لو التطبيق مقفول أو الجهاز اتعمله restart، لأن البلجن بيحفظ المواعيد
+ * وبيرجّعها بعد التشغيل.
+ */
+export async function syncHourReminders(options: {
+  enabled: boolean;
+  entries: HourReminderEntry[];
+}): Promise<ReminderStatus> {
+  if (!remindersSupported()) return 'unsupported';
+  try {
+    await LocalNotifications.cancel({
+      notifications: Array.from({ length: HOUR_SLOTS }, (_, index) => ({ id: HOUR_ID_BASE + index })),
+    });
+    if (!options.enabled || options.entries.length === 0) return 'cancelled';
+
+    const granted = await ensurePermission();
+    if (!granted) return 'denied';
+
+    const now = Date.now();
+    const notifications = options.entries.slice(0, HOUR_SLOTS).flatMap((entry, index) => {
+      const at = new Date(entry.atISO);
+      if (Number.isNaN(at.getTime()) || at.getTime() <= now) return [];
+      return [
+        {
+          id: HOUR_ID_BASE + index,
+          title: entry.title,
+          body: entry.body,
+          schedule: { at, allowWhileIdle: true, isExactNotification: true },
+          extra: { hash: `#/hour/${entry.hourId}` },
+        },
+      ];
+    });
 
     if (notifications.length === 0) return 'cancelled';
     const result = await LocalNotifications.schedule({ notifications });

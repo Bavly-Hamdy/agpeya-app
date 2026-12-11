@@ -1,9 +1,14 @@
-import type { LanguageCode } from '../agpeya/schema';
+import type { HourId, LanguageCode } from '../agpeya/schema';
+import { HOUR_IDS } from '../agpeya/schema';
 import type { KeyValueStorage } from '../storage';
 import { reportStorageError } from '../storage';
 import { clampFontStep, DEFAULT_FONT_STEP } from './fontScale';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
+
+/** دقايق التقديم المتاحة لتذكير مواعيد الساعة (٠ = في الموعد نفسه). */
+export const HOUR_REMINDER_OFFSETS = [0, 5, 10, 15] as const;
+export type HourReminderOffset = (typeof HOUR_REMINDER_OFFSETS)[number];
 
 export interface Settings {
   language: LanguageCode;
@@ -11,6 +16,12 @@ export interface Settings {
   fontStep: number;
   /** وقت إشعار «آية اليوم» بصيغة HH:MM، أو null لو الإشعار مقفول. */
   verseTime: string | null;
+  /** تذكير مواعيد الساعة: مفعّل أو مقفول. */
+  hourReminders: boolean;
+  /** قد إيه قبل موعد الساعة ييجي التذكير. */
+  hourReminderOffset: HourReminderOffset;
+  /** الساعات اللي المستخدم قفل تذكيرها هو بس. */
+  hourReminderMuted: HourId[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,6 +29,9 @@ export const DEFAULT_SETTINGS: Settings = {
   themeMode: 'system',
   fontStep: DEFAULT_FONT_STEP,
   verseTime: null,
+  hourReminders: false,
+  hourReminderOffset: 0,
+  hourReminderMuted: [],
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -53,8 +67,17 @@ export function parseSettings(raw: string | null): Settings {
       : 'system';
   const fontStep = typeof parsed.fontStep === 'number' ? clampFontStep(parsed.fontStep) : DEFAULT_FONT_STEP;
   const verseTime = parseTimeOfDay(parsed.verseTime);
+  const hourReminders = parsed.hourReminders === true;
+  const hourReminderOffset = HOUR_REMINDER_OFFSETS.includes(parsed.hourReminderOffset as HourReminderOffset)
+    ? (parsed.hourReminderOffset as HourReminderOffset)
+    : 0;
+  const hourReminderMuted = Array.isArray(parsed.hourReminderMuted)
+    ? (parsed.hourReminderMuted.filter(
+        (value) => typeof value === 'string' && (HOUR_IDS as readonly string[]).includes(value),
+      ) as HourId[])
+    : [];
 
-  return { language, themeMode, fontStep, verseTime };
+  return { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted };
 }
 
 function isSameSettings(a: Settings, b: Settings): boolean {
@@ -62,7 +85,10 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.language === b.language &&
     a.themeMode === b.themeMode &&
     a.fontStep === b.fontStep &&
-    a.verseTime === b.verseTime
+    a.verseTime === b.verseTime &&
+    a.hourReminders === b.hourReminders &&
+    a.hourReminderOffset === b.hourReminderOffset &&
+    a.hourReminderMuted.join(',') === b.hourReminderMuted.join(',')
   );
 }
 
@@ -121,6 +147,21 @@ export class SettingsStore {
 
   setVerseTime = (verseTime: string | null): void => {
     this.update({ ...this.state, verseTime: parseTimeOfDay(verseTime) });
+  };
+
+  setHourReminders = (hourReminders: boolean): void => {
+    this.update({ ...this.state, hourReminders });
+  };
+
+  setHourReminderOffset = (hourReminderOffset: HourReminderOffset): void => {
+    this.update({ ...this.state, hourReminderOffset });
+  };
+
+  /** يقفل أو يفتح تذكير ساعة واحدة، من غير ما يمس الباقي. */
+  toggleHourReminder = (hourId: HourId): void => {
+    const muted = this.state.hourReminderMuted;
+    const next = muted.includes(hourId) ? muted.filter((id) => id !== hourId) : [...muted, hourId];
+    this.update({ ...this.state, hourReminderMuted: next });
   };
 
   increaseFontStep = (): void => {

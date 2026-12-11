@@ -4,6 +4,7 @@ import {
   ReadingStore,
   SettingsStore,
   type HourId,
+  type HourReminderOffset,
   type HourProgress,
   type LanguageCode,
   type ReadingState,
@@ -87,6 +88,9 @@ export interface SettingsActions {
   setThemeMode: (mode: ThemeMode) => void;
   setFontStep: (step: number) => void;
   setVerseTime: (time: string | null) => void;
+  setHourReminders: (enabled: boolean) => void;
+  setHourReminderOffset: (offset: HourReminderOffset) => void;
+  toggleHourReminder: (hourId: HourId) => void;
   increaseFontStep: () => void;
   decreaseFontStep: () => void;
   reset: () => void;
@@ -100,6 +104,9 @@ export function useSettingsActions(): SettingsActions {
       setThemeMode: settings.setThemeMode,
       setFontStep: settings.setFontStep,
       setVerseTime: settings.setVerseTime,
+      setHourReminders: settings.setHourReminders,
+      setHourReminderOffset: settings.setHourReminderOffset,
+      toggleHourReminder: settings.toggleHourReminder,
       increaseFontStep: settings.increaseFontStep,
       decreaseFontStep: settings.decreaseFontStep,
       reset: settings.reset,

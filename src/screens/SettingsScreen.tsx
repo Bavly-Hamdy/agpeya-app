@@ -1,20 +1,40 @@
 import { useState } from 'react';
-import { formatDate, formatNumber, meta } from '../core';
+import { clockMinutes, formatDate, formatNumber, hours, meta } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { CrossDivider } from '../components/CrossDivider';
 import { IconButton } from '../components/IconButton';
 import { Segmented } from '../components/Segmented';
 import { InfoIcon } from '../components/icons';
 import { FontStepper } from '../components/FontStepper';
+import { Toggle } from '../components/Toggle';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
+import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
 
-export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: ReminderStatus | null }) {
+export function SettingsScreen({
+  verseReminderStatus,
+  hourReminderStatus,
+}: {
+  verseReminderStatus?: ReminderStatus | null;
+  hourReminderStatus?: ReminderStatus | null;
+}) {
   const t = useT();
-  const { language, themeMode, fontStep, verseTime } = useSettings();
-  const { setLanguage, setThemeMode, increaseFontStep, decreaseFontStep, setVerseTime } = useSettingsActions();
+  const { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted } =
+    useSettings();
+  const {
+    setLanguage,
+    setThemeMode,
+    increaseFontStep,
+    decreaseFontStep,
+    setVerseTime,
+    setHourReminders,
+    setHourReminderOffset,
+    toggleHourReminder,
+  } = useSettingsActions();
+  const timedHours = hours.filter((hour) => clockMinutes(hour.time) !== null);
+  const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
@@ -123,6 +143,70 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
         </p>
         {verseReminderStatus === 'inexact' ? <p className="row__hint">{t('verseNotifyInexact')}</p> : null}
         <p className="row__hint">{t('verseNotifyMobileOnly')}</p>
+      </section>
+
+
+      <section className="group">
+        <span className="group__label">{t('hourRemindersTitle')}</span>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('hourRemindersToggle')}</span>
+            <span className="row__hint">{t('hourRemindersHint')}</span>
+          </div>
+          <div className="row__control">
+            <Toggle checked={hourReminders} onChange={setHourReminders} label={t('hourRemindersToggle')} />
+          </div>
+        </div>
+        {hourReminders ? (
+          <>
+            <div className="row row--stacked">
+              <div className="row__main">
+                <span className="row__label">{t('hourRemindersOffset')}</span>
+                <span className="row__hint">{t('hourRemindersOffsetHint')}</span>
+              </div>
+              <div className="row__control">
+                <Segmented
+                  ariaLabel={t('hourRemindersOffset')}
+                  value={String(hourReminderOffset)}
+                  onChange={(value) => setHourReminderOffset(Number(value) as HourReminderOffset)}
+                  options={[
+                    { value: '0', label: t('hourRemindersOffsetAt') },
+                    { value: '5', label: t('hourRemindersOffset5') },
+                    { value: '10', label: t('hourRemindersOffset10') },
+                    { value: '15', label: t('hourRemindersOffset15') },
+                  ]}
+                />
+              </div>
+            </div>
+            <p className="settings__subhead">
+              {t('hourRemindersHours')}
+              <span className="settings__subhead-hint">{t('hourRemindersHoursHint')}</span>
+            </p>
+            <div className="hour-reminders">
+              {timedHours.map((hour) => {
+                const on = !hourReminderMuted.includes(hour.id);
+                return (
+                  <div className={['hour-reminders__row', on ? 'is-on' : ''].filter(Boolean).join(' ')} key={hour.id}>
+                    <div className="hour-reminders__main">
+                      <span className="hour-reminders__name">{hour.name[language] ?? hour.name.ar}</span>
+                      <span className="hour-reminders__time">{hour.time[language] ?? hour.time.ar}</span>
+                    </div>
+                    <Toggle
+                      checked={on}
+                      onChange={() => toggleHourReminder(hour.id)}
+                      label={hour.name[language] ?? hour.name.ar ?? hour.id}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            {activeHourCount === 0 ? <p className="row__hint">{t('hourRemindersNone')}</p> : null}
+            {hourReminderStatus === 'denied' ? <p className="row__hint">{t('planReminderDenied')}</p> : null}
+            {hourReminderStatus === 'inexact' ? <p className="row__hint">{t('verseNotifyInexact')}</p> : null}
+            <p className="row__hint">{t('hourRemindersNote')}</p>
+            <p className="row__hint">{t('verseNotifyMobileOnly')}</p>
+          </>
+        ) : null}
       </section>
 
       <section className="group">

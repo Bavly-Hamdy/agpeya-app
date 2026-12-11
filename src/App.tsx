@@ -18,6 +18,7 @@ import { TasbehaScreen } from './screens/TasbehaScreen';
 import { BottomNav } from './components/BottomNav';
 import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
+import { useHourReminders } from './hooks/useHourReminders';
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
 import { useT } from './hooks/useT';
 
@@ -27,6 +28,7 @@ function AppShell() {
   useNotificationRoutes();
   useAndroidBackButton();
   const verseReminderStatus = useDailyVerseNotifications();
+  const hourReminderStatus = useHourReminders();
   const hydrated = useHydrated();
   const route = useRoute();
 
@@ -64,7 +66,7 @@ function AppShell() {
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
       {route.name === 'tasbeha' ? <TasbehaScreen /> : null}
-      {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} /> : null}
+      {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} hourReminderStatus={hourReminderStatus} /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
       {showNav ? <BottomNav current={route.name} /> : null}
     </main>
