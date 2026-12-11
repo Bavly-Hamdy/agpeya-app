@@ -15,6 +15,7 @@ import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
 import { HourRow } from '../components/HourRow';
 import { ProgressBar } from '../components/ProgressBar';
+import { TodayTeaser } from '../components/TodayTeaser';
 import { ChevronIcon } from '../components/icons';
 
 export function HomeScreen() {
@@ -65,6 +66,7 @@ export function HomeScreen() {
     <div className="screen screen--home">
       <HomeMasthead />
       <DayRule />
+      <TodayTeaser />
 
       {lastHour && lastProgress ? (
         <button
