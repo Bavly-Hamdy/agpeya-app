@@ -62,6 +62,7 @@ export function DailyVerseCard() {
       sectionTitle,
       slotLabel,
       reference: psalmReference(verse, imageLanguage),
+      appName: t('appName'),
     };
   }, [verse, text, language, sectionTitle, slotLabel, t]);
 

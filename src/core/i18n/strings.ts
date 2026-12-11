@@ -215,10 +215,12 @@ const ar = {
 
   // مشاركة الصورة
   shareTitle: 'مشاركة الآية كصورة',
-  shareNote: 'الصورة بورق الأجبية وخطها، من غير أي علامة أو رابط زيادة.',
+  shareNote: 'الصورة لوحة الأجبية: إطار ذهبي، الآية بخط المتن، واسم التطبيق في القدم.',
   shareAction: 'مشاركة',
-  shareSave: 'حفظ الصورة',
+  shareSave: 'حفظ في الصور',
   shareDownloaded: 'الصورة اتحفظت في التنزيلات.',
+  shareSaved: 'الصورة اتحفظت في صور الجهاز، في ألبوم «أجبية السواعي».',
+  shareSaveFailed: 'مش قادر أحفظ الصورة في صور الجهاز.',
   shareShared: 'اتفتحت نافذة المشاركة.',
   shareFailed: 'مش قادر أجهّز الصورة على الجهاز ده.',
 
@@ -554,10 +556,12 @@ const en: Record<StringKey, string> = {
   verseNotifySetup: 'Set a time',
 
   shareTitle: 'Share the verse as an image',
-  shareNote: 'The image uses the Agpeya’s paper and type, with no logo or link added.',
+  shareNote: 'An Agpeya plate: gold frame, the verse in the body face, the app name at the foot.',
   shareAction: 'Share',
-  shareSave: 'Save the image',
+  shareSave: 'Save to photos',
   shareDownloaded: 'The image was saved to your downloads.',
+  shareSaved: 'Saved to your photos, in the Agpeya album.',
+  shareSaveFailed: 'Could not save the image to your photos.',
   shareShared: 'The share sheet opened.',
   shareFailed: 'Could not prepare the image on this device.',
 
