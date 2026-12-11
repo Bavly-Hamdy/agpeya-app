@@ -427,6 +427,14 @@ html[lang='en'] .continue__name {
   border-bottom: var(--hairline) solid var(--rule-strong);
 }
 
+.prayers__intro {
+  margin: 0 0 18px;
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
 .ledger__title {
   font-family: var(--font-ui);
   font-size: 11.5px;

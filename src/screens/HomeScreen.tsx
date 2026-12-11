@@ -15,7 +15,6 @@ import { useFavorites, useReading, useSettings } from '../state/AppState';
 import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
-import { HourRow } from '../components/HourRow';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, SearchIcon } from '../components/icons';
@@ -28,7 +27,6 @@ export function HomeScreen() {
 
   const lastHour = reading.lastHourId ? getHourSummary(reading.lastHourId) : undefined;
   const lastProgress = reading.lastHourId ? reading.progress[reading.lastHourId] : undefined;
-  const savedHours = Object.keys(reading.progress).length;
 
   const storedTitles = lastProgress?.titles;
   const [legacyTitle, setLegacyTitle] = useState<string | null>(null);
@@ -72,6 +70,12 @@ export function HomeScreen() {
       <TodayTeaser />
 
       <DailyVerseCard />
+
+      <button type="button" className="search-entry" onClick={() => navigate({ name: 'prayers' })}>
+        <ListIcon size={15} />
+        <span>{t('prayersEntry')}</span>
+        <span className="search-entry__count">{formatNumber(hours.length, language)}</span>
+      </button>
 
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'search' })}>
         <SearchIcon size={15} />
@@ -118,31 +122,6 @@ export function HomeScreen() {
           />
         </button>
       ) : null}
-
-      <section className="ledger" aria-labelledby="hours-heading">
-        <div className="ledger__head">
-          <h2 className="ledger__title" id="hours-heading">
-            {t('hoursTitle')}
-          </h2>
-          <p className="ledger__note">
-            {savedHours > 0 ? t('savedShort', { hours: savedHours }) : t('offlineShort')}
-          </p>
-        </div>
-        <ul>
-          {hours.map((hour) => {
-            const saved = reading.progress[hour.id];
-            return (
-              <li key={hour.id}>
-                <HourRow
-                  hour={hour}
-                  progress={saved ? progressRatio(saved.sectionIndex, hour.sectionCount) : null}
-                  onOpen={() => navigate({ name: 'hour', hourId: hour.id })}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
 
       <footer className="home-footer">
         <p>

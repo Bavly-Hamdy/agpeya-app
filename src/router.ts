@@ -9,7 +9,8 @@ export type Route =
   | { name: 'search' }
   | { name: 'plan' }
   | { name: 'settings' }
-  | { name: 'about' };
+  | { name: 'about' }
+  | { name: 'prayers' };
 
 /** توجيه بالـ hash: يعمل في الويب وفي Capacitor بدون إعداد سيرفر. */
 export function parseRoute(hash: string): Route {
@@ -20,6 +21,7 @@ export function parseRoute(hash: string): Route {
   if (path === 'plan') return { name: 'plan' };
   if (path === 'settings') return { name: 'settings' };
   if (path === 'about') return { name: 'about' };
+  if (path === 'prayers') return { name: 'prayers' };
   if (path === 'day') return { name: 'day' };
   if (path === 'favorites') return { name: 'favorites' };
 
@@ -57,6 +59,8 @@ export function routeToHash(route: Route): string {
       return '#/settings';
     case 'about':
       return '#/about';
+    case 'prayers':
+      return '#/prayers';
   }
 }
 
