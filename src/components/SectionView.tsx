@@ -136,7 +136,9 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               </p>
               {coptic ? (
                 <p className="paragraph-coptic" lang={coptic.language} dir={coptic.dir}>
-                  {coptic.text}
+                  {/* السطر القبطي بين قوسين زي طبعة المستخدم. رابط الكلمة الواحدة
+                      (U+2060) بيمنع القوس إنه يقع لوحده في آخر السطر أو أوله. */}
+                  {`(\u2060${coptic.text}\u2060)`}
                 </p>
               ) : null}
               {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
