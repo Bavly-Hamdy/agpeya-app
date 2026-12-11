@@ -48,13 +48,22 @@ export function AboutScreen() {
                 <span className="provenance__name">{localizedText(hour.name, language)}</span>
                 <span className="badge">{verificationLabel(record.status, language)}</span>
               </div>
-              <p className="provenance__meta">
+              {/* الاقتباس مصدر لاتيني جوه صفحة عربية: بيتعزل LTR وبيتقري كامل. */}
+              <p className="provenance__source" dir="ltr" lang="en">
                 {record.source.name}
                 {record.source.edition ? ` · ${record.source.edition}` : ''}
               </p>
               <p className="provenance__meta">
-                {record.page ? `${t('colPage')}: ${formatNumber(record.page, language)} · ` : ''}
-                {t('colCheckedAt')}: {formatNumber(formatDate(record.checkedAt, language), language)}
+                {record.page ? (
+                  <span className="provenance__fact">
+                    <span className="provenance__key">{t('colPage')}</span>
+                    {formatNumber(record.page, language)}
+                  </span>
+                ) : null}
+                <span className="provenance__fact">
+                  <span className="provenance__key">{t('colCheckedAt')}</span>
+                  {formatNumber(formatDate(record.checkedAt, language), language)}
+                </span>
               </p>
               <p className="provenance__note">{record.note[language] || record.note.ar}</p>
             </li>
