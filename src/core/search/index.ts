@@ -29,6 +29,8 @@ interface Doc {
   flat: string;
   tokens: string[];
   length: number;
+  /** كلمات نص الفقرة بس، من غير عنوان القسم. */
+  bodyWords: number;
 }
 
 interface SearchIndex {
@@ -58,9 +60,13 @@ async function build(): Promise<SearchIndex> {
       const sectionTitle = title(section.title, localizedText(summary.name, 'ar'));
       for (const paragraph of section.paragraphs) {
         const text = { ar: paragraph.ar ?? '', en: paragraph.en ?? '' };
-        const flat = normalizeArabic(`${text.ar} ${text.en}`);
-        const tokens = tokenize(`${text.ar} ${text.en}`);
-        if (!tokens.length) continue;
+        const body = tokenize(`${text.ar} ${text.en}`);
+        if (!body.length) continue;
+        // عنوان القسم جزء من الفهرس: من غيره البحث عن «المزمور السادس» أو
+        // «قانون الإيمان» مش بيلاقي حاجة، لأن العنوان مش مكتوب في نص الفقرة.
+        const titleTokens = tokenize(`${sectionTitle.ar} ${sectionTitle.en}`);
+        const tokens = titleTokens.length ? [...body, ...titleTokens, ...titleTokens, ...titleTokens] : body;
+        const flat = normalizeArabic(`${text.ar} ${text.en} ${sectionTitle.ar} ${sectionTitle.en}`);
         docs.push({
           hourId: summary.id,
           hourOrder: summary.order,
@@ -71,6 +77,7 @@ async function build(): Promise<SearchIndex> {
           flat,
           tokens,
           length: tokens.length,
+          bodyWords: body.length,
         });
       }
     });
@@ -161,7 +168,7 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
   const weighted = [...scores.entries()]
     .map(([docIndex, score]) => {
       const doc = index.docs[docIndex];
-      const fullness = 0.85 + 0.15 * (Math.min(doc.length, 60) / 60);
+      const fullness = 0.85 + 0.15 * (Math.min(doc.bodyWords, 60) / 60);
       return [docIndex, score * fullness] as [number, number];
     })
     .sort((a, b) => b[1] - a[1]);
@@ -178,7 +185,7 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
       sectionTitle: doc.sectionTitle,
       text: doc.text,
       score,
-      words: doc.length,
+      words: doc.bodyWords,
       alsoIn: (index.byText.get(doc.flat) ?? [])
         .map((other) => index.docs[other])
         .filter((other) => other.hourId !== doc.hourId || other.sectionIndex !== doc.sectionIndex)
