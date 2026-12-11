@@ -12,6 +12,8 @@ import {
   type Settings,
   type ThemeMode,
   type CardStyle,
+  type ReadingFont,
+  type SectionNumerals,
 } from '../core';
 import { browserStorage } from '../platform/storage';
 import { MarksStore } from '../core/marks/store';
@@ -92,6 +94,8 @@ export interface SettingsActions {
   setHourReminders: (enabled: boolean) => void;
   setHourReminderOffset: (offset: HourReminderOffset) => void;
   setCardStyle: (style: CardStyle) => void;
+  setReadingFont: (font: ReadingFont) => void;
+  setSectionNumerals: (numerals: SectionNumerals) => void;
   toggleHourReminder: (hourId: HourId) => void;
   increaseFontStep: () => void;
   decreaseFontStep: () => void;
@@ -109,6 +113,8 @@ export function useSettingsActions(): SettingsActions {
       setHourReminders: settings.setHourReminders,
       setHourReminderOffset: settings.setHourReminderOffset,
       setCardStyle: settings.setCardStyle,
+      setReadingFont: settings.setReadingFont,
+      setSectionNumerals: settings.setSectionNumerals,
       toggleHourReminder: settings.toggleHourReminder,
       increaseFontStep: settings.increaseFontStep,
       decreaseFontStep: settings.decreaseFontStep,

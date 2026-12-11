@@ -19,6 +19,15 @@ import { useReadingActions, useSettings, useSettingsActions } from '../state/App
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
 
+/** خطوط نص الصلاة: كل اسم بيتكتب بخطه عشان القارئ يشوف الفرق قبل ما يختار. */
+const FONT_OPTIONS = [
+  { id: 'amiri', label: 'fontAmiri', face: 'amiri' },
+  { id: 'naskh', label: 'fontNaskh', face: 'naskh' },
+  { id: 'scheherazade', label: 'fontScheherazade', face: 'scheherazade' },
+  { id: 'lateef', label: 'fontLateef', face: 'lateef' },
+  { id: 'cairo', label: 'fontCairo', face: 'cairo' },
+] as const;
+
 /** أنماط كارت الآية بالترتيب اللي بتظهر بيه في الإعدادات. */
 const CARD_STYLE_OPTIONS = [
   { id: 'a', name: 'cardStyleModern', desc: 'cardStyleModernHint' },
@@ -34,8 +43,18 @@ export function SettingsScreen({
   hourReminderStatus?: ReminderStatus | null;
 }) {
   const t = useT();
-  const { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted, cardStyle } =
-    useSettings();
+  const {
+    language,
+    themeMode,
+    fontStep,
+    verseTime,
+    hourReminders,
+    hourReminderOffset,
+    hourReminderMuted,
+    cardStyle,
+    readingFont,
+    sectionNumerals,
+  } = useSettings();
   const {
     setLanguage,
     setThemeMode,
@@ -46,6 +65,8 @@ export function SettingsScreen({
     setHourReminderOffset,
     setCardStyle,
     toggleHourReminder,
+    setReadingFont,
+    setSectionNumerals,
   } = useSettingsActions();
   const timedHours = hours.filter((hour) => clockMinutes(hour.time) !== null);
   const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
@@ -199,6 +220,51 @@ export function SettingsScreen({
         <p className="settings__preview" lang={language}>
           {t('sampleText')}
         </p>
+      </section>
+
+      <section className="group">
+        <span className="group__label">{t('typeGroup')}</span>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('readingFont')}</span>
+            <span className="row__hint">{t('readingFontHint')}</span>
+          </div>
+        </div>
+        <div className="font-list" role="radiogroup" aria-label={t('readingFont')}>
+          {FONT_OPTIONS.map((option) => {
+            const selected = readingFont === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={selected ? 'font-opt is-active' : 'font-opt'}
+                onClick={() => setReadingFont(option.id)}
+              >
+                <span className={`font-opt__name font-face--${option.face}`}>{t(option.label)}</span>
+                <span className={`font-opt__sample font-face--${option.face}`}>يا رب ارحم</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="row row--stacked">
+          <div className="row__main">
+            <span className="row__label">{t('numeralsTitle')}</span>
+            <span className="row__hint">{t('numeralsHint')}</span>
+          </div>
+          <div className="row__control">
+            <Segmented
+              ariaLabel={t('numeralsTitle')}
+              value={sectionNumerals}
+              onChange={setSectionNumerals}
+              options={[
+                { value: 'coptic', label: t('numeralsCoptic') },
+                { value: 'arabic', label: t('numeralsArabic') },
+              ]}
+            />
+          </div>
+        </div>
       </section>
 
       <CrossDivider />

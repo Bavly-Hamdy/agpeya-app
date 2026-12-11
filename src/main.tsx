@@ -10,6 +10,10 @@ import '@fontsource/ibm-plex-sans-arabic/500.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/aref-ruqaa/400.css';
+import '@fontsource/noto-naskh-arabic/arabic-400.css';
+import '@fontsource/scheherazade-new/arabic-400.css';
+import '@fontsource/lateef/arabic-400.css';
+import '@fontsource/cairo/arabic-400.css';
 import '@fontsource/aref-ruqaa/700.css';
 // خطوط كارت الآية: بنحمّل مجموعة «arabic» لوحدها، لأن ملفات الـ subsets
 // المتعددة بتخلّي التشكيل يتشكّل من ملف تاني وبيطلع مفصول عن الحروف.

@@ -1,4 +1,6 @@
 import { formatNumber } from '../core';
+import { toCopticNumeral } from '../core/liturgy/numerals';
+import { CopticCross } from './Ornament';
 import {
   isDividerSection,
   locateMark,
@@ -11,7 +13,7 @@ import {
 } from '../core';
 import type { HourId, LanguageCode, Section } from '../core';
 import { useT } from '../hooks/useT';
-import { useMarks, useMarksActions } from '../state/AppState';
+import { useMarks, useMarksActions, useSettings } from '../state/AppState';
 
 interface SectionViewProps {
   section: Section;
@@ -38,8 +40,30 @@ function EditorialNote({ text, gap = false }: { text: string; gap?: boolean }) {
   );
 }
 
+/** رقم القسم: قبطي كبير وتحته العربي، أو عربي بس حسب اختيار القارئ. */
+function SectionNumeral({
+  value,
+  language,
+  numerals,
+}: {
+  value: number;
+  language: LanguageCode;
+  numerals: 'coptic' | 'arabic';
+}) {
+  const coptic = numerals === 'coptic' ? toCopticNumeral(value) : null;
+  const arabic = formatNumber(value, language);
+  if (!coptic) return <span className="numeral numeral--arabic">{arabic}</span>;
+  return (
+    <span className="numeral numeral--coptic">
+      <span className="numeral__coptic">{coptic}</span>
+      <span className="numeral__arabic">{arabic}</span>
+    </span>
+  );
+}
+
 export function SectionView({ section, language, index, hourId, onOpenNote }: SectionViewProps) {
   const t = useT();
+  const { sectionNumerals } = useSettings();
   const marks = useMarks();
   const { addParagraph } = useMarksActions();
   const title = resolveSectionTitle(section, language);
@@ -67,7 +91,9 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
   return (
     <section className="reader-section" id={`section-${index}`} aria-labelledby={`section-title-${index}`}>
       <header className="reader-section__header">
-        <span className="reader-section__kicker">{formatNumber(index + 1, language)}</span>
+        <span className="reader-section__kicker">
+          <SectionNumeral value={index + 1} language={language} numerals={sectionNumerals} />
+        </span>
         <h2 className="reader-section__title" id={`section-title-${index}`}>
           {title}
         </h2>
@@ -176,6 +202,14 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                 dir={isLatin ? 'ltr' : 'rtl'}
                 data-mark-text=""
               >
+                {/* إضاءة أول القسم: صليب في ميدالية مذهّبة، وأول سطر بيلتفّ
+                    حواليها. الحرف الأول نفسه ما بيتغيّرش — فصله بيكسر وصل
+                    الحروف العربية ويخلي الكلمة تبان غلط. */}
+                {paragraphIndex === 0 ? (
+                  <span className="reader-illum" aria-hidden="true">
+                    <CopticCross size={17} />
+                  </span>
+                ) : null}
                 {copticLead}
                 {segmentByMarks(text, paragraphMarks).map((segment, segmentIndex) =>
                   segment.markId ? (

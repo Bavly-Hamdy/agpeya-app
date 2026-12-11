@@ -68,6 +68,19 @@ export function HomeMasthead() {
 
   const saved = current ? reading.progress[current.hour.id] : undefined;
 
+  /**
+   * المواعيد المكتوبة في البيانات هي «الساعة الحادية عشرة · ٦ مساءً»، والتسمية
+   * الطقسية لوحدها بتتلخبط مع الساعة على الحيطة. فالكارت بيقول نافذة الساعة
+   * بالساعات العادية (٦ مساءً – ٩ مساءً) والعداد بيسمّي الصلاة الجاية.
+   */
+  const clockOf = (hour: (typeof hours)[number]) => {
+    const text = localizedText(hour.time, language);
+    const parts = text.split('·');
+    return (parts.length > 1 ? parts[parts.length - 1] : text).trim();
+  };
+  const window = current ? `${clockOf(current.hour)} – ${clockOf(current.next)}` : '';
+  const nextName = current ? localizedText(current.next.name, language) : '';
+
   return (
     <header className="masthead">
       <div className="masthead__top">
@@ -87,6 +100,10 @@ export function HomeMasthead() {
         </span>
       </div>
 
+      <span className="masthead__seal" aria-hidden="true">
+        <CopticCross size={26} />
+      </span>
+
       <div className="masthead__title">
         <h1 className="masthead__word">{t('appName')}</h1>
         <p className="masthead__date">{today}</p>
@@ -102,7 +119,7 @@ export function HomeMasthead() {
           </p>
           <div className="nowcard__row">
             <span className="nowcard__name">{localizedText(current.hour.name, language)}</span>
-            <span className="nowcard__time">{localizedText(current.hour.time, language)}</span>
+            <span className="nowcard__time">{window}</span>
           </div>
           <ProgressBar
             value={current.ratio}
@@ -110,7 +127,9 @@ export function HomeMasthead() {
             label={t('progressLabel', { pct: Math.round(current.ratio * 100) })}
           />
           <div className="nowcard__foot">
-            <span className="nowcard__hint">{t('nowHourLeft', { n: formatNumber(current.minutesLeft, language) })}</span>
+            <span className="nowcard__hint">
+              {t('nowHourLeftTo', { n: formatNumber(current.minutesLeft, language), name: nextName })}
+            </span>
             <button
               type="button"
               className="nowcard__go"

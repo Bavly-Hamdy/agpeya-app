@@ -10,6 +10,14 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export const CARD_STYLES = ['a', 'b', 'c'] as const;
 export type CardStyle = (typeof CARD_STYLES)[number];
 
+/** خطوط نص الصلاة المتاحة — كلها برخصة SIL OFL ومحمّلة محليًا. */
+export const READING_FONTS = ['amiri', 'naskh', 'scheherazade', 'lateef', 'cairo'] as const;
+export type ReadingFont = (typeof READING_FONTS)[number];
+
+/** شكل رقم القسم في الميدالية: قبطي (ⲁ ⲃ ⲅ) أو عربي (١ ٢ ٣). */
+export const SECTION_NUMERALS = ['coptic', 'arabic'] as const;
+export type SectionNumerals = (typeof SECTION_NUMERALS)[number];
+
 /** دقايق التقديم المتاحة لتذكير مواعيد الساعة (٠ = في الموعد نفسه). */
 export const HOUR_REMINDER_OFFSETS = [0, 5, 10, 15] as const;
 export type HourReminderOffset = (typeof HOUR_REMINDER_OFFSETS)[number];
@@ -28,6 +36,10 @@ export interface Settings {
   hourReminderMuted: HourId[];
   /** شكل كارت الآية اللي بيتشارك، والمستخدم بيختاره من الإعدادات. */
   cardStyle: CardStyle;
+  /** خط نص الصلاة. */
+  readingFont: ReadingFont;
+  /** شكل أرقام الأقسام في الميداليات. */
+  sectionNumerals: SectionNumerals;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -39,6 +51,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hourReminderOffset: 0,
   hourReminderMuted: [],
   cardStyle: 'b',
+  readingFont: 'amiri',
+  sectionNumerals: 'coptic',
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -88,6 +102,13 @@ export function parseSettings(raw: string | null): Settings {
     ? (parsed.cardStyle as CardStyle)
     : 'b';
 
+  const readingFont: ReadingFont = (READING_FONTS as readonly unknown[]).includes(parsed.readingFont)
+    ? (parsed.readingFont as ReadingFont)
+    : 'amiri';
+  const sectionNumerals: SectionNumerals = (SECTION_NUMERALS as readonly unknown[]).includes(parsed.sectionNumerals)
+    ? (parsed.sectionNumerals as SectionNumerals)
+    : 'coptic';
+
   return {
     language,
     themeMode,
@@ -97,6 +118,8 @@ export function parseSettings(raw: string | null): Settings {
     hourReminderOffset,
     hourReminderMuted,
     cardStyle,
+    readingFont,
+    sectionNumerals,
   };
 }
 
@@ -109,7 +132,9 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.hourReminders === b.hourReminders &&
     a.hourReminderOffset === b.hourReminderOffset &&
     a.hourReminderMuted.join(',') === b.hourReminderMuted.join(',') &&
-    a.cardStyle === b.cardStyle
+    a.cardStyle === b.cardStyle &&
+    a.readingFont === b.readingFont &&
+    a.sectionNumerals === b.sectionNumerals
   );
 }
 
@@ -172,6 +197,14 @@ export class SettingsStore {
 
   setCardStyle = (cardStyle: CardStyle): void => {
     this.update({ ...this.state, cardStyle });
+  };
+
+  setReadingFont = (readingFont: ReadingFont): void => {
+    this.update({ ...this.state, readingFont });
+  };
+
+  setSectionNumerals = (sectionNumerals: SectionNumerals): void => {
+    this.update({ ...this.state, sectionNumerals });
   };
 
   setHourReminders = (hourReminders: boolean): void => {
