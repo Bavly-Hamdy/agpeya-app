@@ -177,7 +177,7 @@ const ar = {
   planReminderOn: 'التنبيه متظبط على أيام الخطة.',
   planReminderInexact: 'التنبيه متظبط، بس أندرويد مش سامح بالتوقيت المضبوط، فممكن يتأخر دقايق.',
   planReminderDenied: 'إذن الإشعارات مرفوض، فالتنبيه مش هيوصل. تقدر تفتحه من إعدادات الجهاز.',
-  planReminderWeb: 'الإشعارات بتشتغل في نسخة الموبايل بس.',
+  planReminderWeb: 'الإشعارات تعمل في نسخة الموبايل فقط.',
   planReminderError: 'مش قادر أظبط التنبيه.',
   planReminderBody: 'وقت الخطة.',
   planWeek: 'الأسبوع الجاي',
