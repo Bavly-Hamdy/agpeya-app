@@ -1,5 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { clockMinutes, formatDate, formatNumber, hours, meta } from '../core';
+import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
+import { applyBackup, createBackup, parseBackup } from '../core/backup/backup';
+import type { ParsedBackup } from '../core/backup/backup';
+import { browserStorage } from '../platform/storage';
+import { readTextFile, saveBackupFile } from '../platform/backupFile';
 import { AppHeader } from '../components/AppHeader';
 import { CrossDivider } from '../components/CrossDivider';
 import { IconButton } from '../components/IconButton';
@@ -47,6 +52,50 @@ export function SettingsScreen({
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<Extract<ParsedBackup, { status: 'ok' }> | null>(null);
+
+  const exportBackup = async () => {
+    setBackupStatus(null);
+    try {
+      const { text, summary } = await createBackup(browserStorage, APP_VERSION_NAME, APP_VERSION_CODE);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const result = await saveBackupFile(text, `agpeya-backup-${stamp}.json`, t('backupTitle'));
+      if (result === 'failed') setBackupStatus(t('backupExportFailed'));
+      else if (result !== 'cancelled') {
+        setBackupStatus(
+          t('backupExported', { n: formatNumber(summary.marks, language), notes: formatNumber(summary.notes, language) }),
+        );
+      }
+    } catch {
+      setBackupStatus(t('backupExportFailed'));
+    }
+  };
+
+  const pickBackup = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupStatus(null);
+    try {
+      const text = await readTextFile(file);
+      const parsed = parseBackup(text);
+      if (parsed.status !== 'ok') {
+        setBackupStatus(t('backupImportFailed'));
+        return;
+      }
+      setPendingImport(parsed);
+    } catch {
+      setBackupStatus(t('backupImportFailed'));
+    }
+  };
+
+  const runImport = async () => {
+    if (!pendingImport) return;
+    await applyBackup(browserStorage, pendingImport.keys);
+    setPendingImport(null);
+    // إعادة تحميل كاملة: كل المخازن بتقرأ من جديد، فمفيش حالة قديمة فاضلة.
+    window.location.reload();
+  };
 
   return (
     <div className="screen screen--settings">
@@ -249,6 +298,57 @@ export function SettingsScreen({
 
       <section className="group">
         <span className="group__label">{t('groupData')}</span>
+        <div className="row row--stacked">
+          <div className="row__main">
+            <span className="row__label">{t('backupTitle')}</span>
+            <span className="row__hint">{t('backupHint')}</span>
+          </div>
+          <div className="row__control backup__actions">
+            <button type="button" className="btn" onClick={() => void exportBackup()}>
+              {t('backupExport')}
+            </button>
+            <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+              {t('backupImport')}
+            </button>
+          </div>
+          <input
+            ref={fileRef}
+            className="backup__input"
+            type="file"
+            accept="application/json,.json"
+            aria-label={t('backupImport')}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              void pickBackup(file);
+            }}
+          />
+        </div>
+        {backupStatus ? (
+          <p className="row__hint" role="status">
+            {backupStatus}
+          </p>
+        ) : null}
+        {pendingImport ? (
+          <div className="confirm" role="alertdialog" aria-label={t('backupImportConfirm')}>
+            <p className="confirm__title">{t('backupImportConfirm')}</p>
+            <p className="confirm__body">
+              {t('backupImportConfirmBody', {
+                n: formatNumber(pendingImport.summary.marks, language),
+                notes: formatNumber(pendingImport.summary.notes, language),
+                date: pendingImport.exportedAt.slice(0, 10),
+              })}
+            </p>
+            <div className="confirm__actions">
+              <button type="button" className="btn btn--danger" onClick={() => void runImport()}>
+                {t('confirm')}
+              </button>
+              <button type="button" className="btn" onClick={() => setPendingImport(null)}>
+                {t('cancel')}
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div className="row">
           <div className="row__main">
             <span className="row__label">{t('readingProgressTitle')}</span>
