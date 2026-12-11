@@ -427,6 +427,55 @@ html[lang='en'] .continue__name {
   border-bottom: var(--hairline) solid var(--rule-strong);
 }
 
+/* صفحة اختيار الصلاة: رقم الهامش هو العمود الفقري، واسم الصلاة بحجم حقيقي
+   مقابل سطر البيانات الصغير. مفيش كروت ولا ظلال، بس مسافات ووزن خط. */
+.screen--prayers .ledger {
+  margin-bottom: 30px;
+}
+
+.screen--prayers .ledger__head {
+  padding-bottom: 9px;
+  border-bottom: var(--hairline) solid var(--rule-strong);
+  align-items: baseline;
+}
+
+.screen--prayers .ledger__title {
+  font-size: 21px;
+  letter-spacing: 0;
+}
+
+.screen--prayers .hour-row {
+  grid-template-columns: 2.9rem 1fr 1rem;
+  column-gap: 14px;
+  padding: 22px 0 20px;
+}
+
+.screen--prayers .hour-row__num {
+  font-family: var(--font-text);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.05;
+  padding-top: 1px;
+  color: var(--ink-3);
+}
+
+.screen--prayers .hour-row__name {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.screen--prayers .hour-row__meta {
+  margin-top: 7px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.screen--prayers .hour-row__theme {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
 .prayers__intro {
   margin: 0 0 18px;
   max-width: 46ch;

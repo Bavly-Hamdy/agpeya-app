@@ -187,6 +187,27 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
             ›
           </span>
         </button>
+        {([
+          ['license', 'legalLicenseTitle', 'settingsLicenseHint'],
+          ['policy', 'legalPolicyTitle', 'settingsPolicyHint'],
+          ['copyright', 'legalCopyrightTitle', 'settingsCopyrightHint'],
+        ] as const).map(([routeName, title, hint]) => (
+          <button
+            key={routeName}
+            type="button"
+            className="row row--link"
+            aria-label={t(title)}
+            onClick={() => navigate({ name: routeName })}
+          >
+            <div className="row__main">
+              <span className="row__label">{t(title)}</span>
+              <span className="row__hint">{t(hint)}</span>
+            </div>
+            <span className="row__go" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        ))}
       </section>
 
       <p className="settings__meta">

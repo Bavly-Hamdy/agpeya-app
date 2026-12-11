@@ -125,7 +125,10 @@ export function HomeScreen() {
 
       <footer className="home-footer">
         <p>
-          {t('offlineNote')} · {t('personalUseNote')}
+          {t('offlineNote')} ·{' '}
+          <button type="button" className="link-btn link-btn--tap" onClick={() => navigate({ name: 'license' })}>
+            {t('homeCredit')}
+          </button>
         </p>
         <p className="home-footer__version">
           {t('versionLabel')}: {meta.contentVersion}
