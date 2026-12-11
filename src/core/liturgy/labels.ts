@@ -242,11 +242,9 @@ export function formatReference(reference: string, lang: LanguageCode): string {
       // الشرطة بين الأرقام شرطة طويلة، زي ما بتتطبع في الكتاب.
       .replace(/([\d\u0660-\u0669])\s*-\s*(?=[\d\u0660-\u0669])/g, '$1\u2013');
     const label = bookLabel(book, lang) ?? book;
-    // المرجع أرقام ورموز محايدة، فجوه سطر عربي بيتقلب ترتيبه. العزل في LTR
-    // بيخلي الأصحاح والآيات يتقرأوا زي الكتاب.
-    // الأرقام العربية (AN) بتاخد اتجاه RTL حتى جوه عزل LTR، فبنستخدم
-    // override صريح (LRO...PDF) عشان المرجع يتقرأ بالترتيب المطبوع.
-    const isolated = `\u202D${numbers}\u202C`;
+    // المرجع كله (الأجزاء والفواصل جواه) بيتعزل عزل LTR واحد، عشان ترتيب
+    // الأجزاء والشرطة ما يتقلبش جوه سطر عربي. اسم السفر بره العزل.
+    const isolated = `\u2066${numbers}\u2069`;
     if (book === previousBook) {
       out.push(isolated);
     } else {
