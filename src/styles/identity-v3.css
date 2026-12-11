@@ -587,8 +587,8 @@ html[data-theme='dark'] .screen--settings .group::after {
 
 .screen--home .masthead__seal {
   position: absolute;
-  top: 46px;
-  inset-inline-start: 16px;
+  top: 48px;
+  inset-inline-end: 16px;
   display: grid;
   place-items: center;
   width: 42px;
