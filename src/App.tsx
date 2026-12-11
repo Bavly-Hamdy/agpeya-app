@@ -9,6 +9,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { PlanScreen } from './screens/PlanScreen';
 
 function AppShell() {
   useDocumentChrome();
@@ -31,6 +32,7 @@ function AppShell() {
       {route.name === 'hour' ? <HourScreen key={route.hourId} hourId={route.hourId} /> : null}
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
+      {route.name === 'plan' ? <PlanScreen /> : null}
       {route.name === 'settings' ? <SettingsScreen /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
     </div>
