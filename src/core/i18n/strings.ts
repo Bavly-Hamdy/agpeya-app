@@ -262,7 +262,7 @@ const ar = {
   verseNotifyOff: 'قافل',
   verseNotifyClear: 'اقفله',
   verseNotifyGapNote:
-    'في الأيام اللي مزمور وردها مش في نسخة الأجبية دي مفيش إشعار، لأن الإشعار بيوصل بنص الآية نفسها.',
+    'مفيش إشعار في الأيام اللي مزمورها مش في النسخة دي، لأن الإشعار بيوصل بنص الآية.',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -517,7 +517,7 @@ const en: Record<StringKey, string> = {
   verseNotifyOff: 'Off',
   verseNotifyClear: 'Turn off',
   verseNotifyGapNote:
-    'On days whose psalm is not in this edition of the Agpeya there is no notification, because the notification carries the verse itself.',
+    'Days whose psalm is not in this edition get no notification, because the notification carries the verse.',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };
