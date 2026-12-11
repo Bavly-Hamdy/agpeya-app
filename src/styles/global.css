@@ -2276,6 +2276,23 @@ html[lang='en'] .today__coptic {
   color: var(--ink-3);
 }
 
+.favorites__empty p {
+  margin: 0;
+}
+
+.favorites__empty .link-btn {
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+
+.favorites__cap {
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
 .favorites {
   margin-top: 8px;
 }

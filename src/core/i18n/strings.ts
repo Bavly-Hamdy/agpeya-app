@@ -144,6 +144,8 @@ const ar = {
   verseNoPsalm: 'ورد النهاردة مفيش فيه مزمور مسجّل في البيانات.',
   verseNotInCorpus:
     'مزمور النهاردة ({ref}) مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
+  verseNotifyPrompt: 'مفيش تنبيه متظبط لآية اليوم.',
+  verseNotifySetup: 'ظبّط التنبيه',
 
   // مشاركة الصورة
   shareTitle: 'مشاركة الآية كصورة',
@@ -165,6 +167,9 @@ const ar = {
   favoritesClear: 'فضّي الكل',
   favoritesClearConfirm: 'هيتشال كل السطور المحفوظة. متأكد؟',
   favoritesSavedAt: 'اتحفظ في {date}',
+  favoritesEmptyAction: 'افتح ورد اليوم كامل',
+  favoritesCapNote: 'السقف {n} سطر، والأحدث بيظهر فوق.',
+  favoritesFull: 'المفضلة وصلت سقفها ({n} سطر). شيل سطر قديم عشان تحفظ ده.',
 
   // حفظ السطر من القارئ
   a11ySaveLine: 'حفظ السطر اللي بتقراه',
@@ -180,6 +185,7 @@ const ar = {
   dayError: 'مش قادر أحمّل الساعات على الجهاز.',
   dayEnd: 'خلصت ورد اليوم.',
   dayHourSections: '{n} قسم',
+  dayNoLine: 'مفيش سطر عند علامة القراءة دلوقتي. حرّك الصفحة شوية وجرب تاني.',
   dayNote: 'الترتيب هو ترتيب الأجبية: باكر ← الستار. الموضع بيتحفظ لوحده.',
 
   // الجاي
@@ -200,6 +206,8 @@ const ar = {
   verseNotifyOn: 'متظبط على {time}، ومتجدول لـ ٧ أيام.',
   verseNotifyOff: 'قافل',
   verseNotifyClear: 'اقفله',
+  verseNotifyGapNote:
+    'في الأيام اللي مزمور وردها مش في نسخة الأجبية دي مفيش إشعار، لأن الإشعار بيوصل بنص الآية نفسها.',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -342,6 +350,8 @@ const en: Record<StringKey, string> = {
   verseNoPsalm: 'Today’s psalmody has no psalm recorded in the data.',
   verseNotInCorpus:
     'Today’s psalm ({ref}) is not in this edition of the Agpeya, so there is no verse from today’s psalmody rather than substituting a different one.',
+  verseNotifyPrompt: 'No notification is set for the verse of the day.',
+  verseNotifySetup: 'Set a time',
 
   shareTitle: 'Share the verse as an image',
   shareNote: 'The image uses the Agpeya’s paper and type, with no logo or link added.',
@@ -361,6 +371,9 @@ const en: Record<StringKey, string> = {
   favoritesClear: 'Clear all',
   favoritesClearConfirm: 'Every saved line will be removed. Are you sure?',
   favoritesSavedAt: 'Saved {date}',
+  favoritesEmptyAction: 'Open the whole day’s rite',
+  favoritesCapNote: 'The limit is {n} lines, newest first.',
+  favoritesFull: 'Favourites are at their limit of {n} lines. Remove an older line to save this one.',
 
   a11ySaveLine: 'Save the line you are reading',
   a11yLineSaved: 'That line is saved',
@@ -374,6 +387,7 @@ const en: Record<StringKey, string> = {
   dayError: 'Could not load the hours on this device.',
   dayEnd: 'You have reached the end of the day’s rite.',
   dayHourSections: '{n} sections',
+  dayNoLine: 'There is no line at the reading mark right now. Scroll a little and try again.',
   dayNote: 'The order is the Agpeya’s own: Prime to the Veil. The place saves itself.',
 
   upcomingTitle: 'Coming up',
@@ -392,6 +406,8 @@ const en: Record<StringKey, string> = {
   verseNotifyOn: 'Set to {time}, scheduled for 7 days.',
   verseNotifyOff: 'Off',
   verseNotifyClear: 'Turn off',
+  verseNotifyGapNote:
+    'On days whose psalm is not in this edition of the Agpeya there is no notification, because the notification carries the verse itself.',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };

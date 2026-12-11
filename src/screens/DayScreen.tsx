@@ -7,7 +7,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { useT } from '../hooks/useT';
-import { favoriteId } from '../core/favorites/store';
+import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
 import { navigate } from '../router';
 import { useDayRead, useDayReadActions, useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
 
@@ -132,6 +132,9 @@ export function DayScreen() {
       } else {
         window.scrollTo({ top: 0 });
       }
+      // علامة القراءة بعد الرجوع، عشان زرار الحفظ يعرف السطر اللي تحتها.
+      const at = currentLine();
+      if (at) setActiveLine(at);
     };
     const fonts = document.fonts;
     void (fonts?.ready ?? Promise.resolve()).then(() => window.setTimeout(apply, 40));
@@ -179,6 +182,12 @@ export function DayScreen() {
     return () => window.clearTimeout(timer);
   }, [restoredTitle]);
 
+  useEffect(() => {
+    if (!status) return;
+    const timer = window.setTimeout(() => setStatus(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
   const total = entries.length;
   const ratio = total > 0 ? Math.min(1, (active + 1) / total) : 0;
 
@@ -191,7 +200,7 @@ export function DayScreen() {
     const section = entry.hour.sections[sectionIndex] ?? entry.section;
     const paragraph = section.paragraphs[paragraphIndex];
     if (!paragraph?.ar) {
-      setStatus(t('verseAlreadySaved'));
+      setStatus(t('dayNoLine'));
       return;
     }
     const added = add({
@@ -202,7 +211,13 @@ export function DayScreen() {
       en: paragraph.en,
       sectionTitle: { ar: section.title.ar, en: section.title.en },
     });
-    setStatus(added ? t('verseSaved') : t('verseAlreadySaved'));
+    setStatus(
+      added === 'added'
+        ? t('verseSaved')
+        : added === 'full'
+          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
+          : t('verseAlreadySaved'),
+    );
   };
 
   const activeEntry = entries[active];

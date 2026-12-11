@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  formatNumber,
   getHourSummary,
   loadHour,
   localizedText,
@@ -17,7 +18,7 @@ import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
 import { ArrowUpIcon, ListIcon } from '../components/icons';
-import { favoriteId } from '../core/favorites/store';
+import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useFavorites, useFavoritesActions, useReadingActions, useSettings } from '../state/AppState';
@@ -259,7 +260,13 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
       en: paragraph.en,
       sectionTitle: { ar: current.title.ar, en: current.title.en },
     });
-    setSaveStatus(added ? t('verseSaved') : t('verseAlreadySaved'));
+    setSaveStatus(
+      added === 'added'
+        ? t('verseSaved')
+        : added === 'full'
+          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
+          : t('verseAlreadySaved'),
+    );
   };
 
   const lineSaved = favorites.some(

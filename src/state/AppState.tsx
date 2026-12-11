@@ -13,7 +13,7 @@ import {
 } from '../core';
 import { browserStorage } from '../platform/storage';
 import { FavoritesStore } from '../core/favorites/store';
-import type { FavoriteDraft, FavoriteLine } from '../core/favorites/store';
+import type { FavoriteAddResult, FavoriteDraft, FavoriteLine } from '../core/favorites/store';
 import { DayReadStore } from '../core/dayread/store';
 import type { DayReadState } from '../core/dayread/store';
 
@@ -137,7 +137,7 @@ export function useFavorites(): FavoriteLine[] {
 }
 
 export interface FavoritesActions {
-  add: (draft: FavoriteDraft) => boolean;
+  add: (draft: FavoriteDraft) => FavoriteAddResult;
   remove: (id: string) => void;
   clear: () => void;
 }
