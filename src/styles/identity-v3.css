@@ -585,22 +585,12 @@ html[data-theme='dark'] .screen--settings .group::after {
     0 3px 10px rgba(0, 0, 0, 0.32);
 }
 
-.screen--home .masthead__seal {
-  position: absolute;
-  top: 48px;
-  inset-inline-end: 16px;
+.screen--home .masthead__device {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  margin: 0 auto 4px;
   color: var(--gold-bright);
-  border: 1px solid rgba(232, 207, 152, 0.5);
-  box-shadow:
-    inset 0 0 0 3px rgba(61, 14, 24, 0.9),
-    inset 0 0 0 4px rgba(232, 207, 152, 0.32);
-  opacity: 0.72;
-  pointer-events: none;
+  opacity: 0.9;
 }
 
 /* الخطّان تحت اسم الأجبية بقوا ورق ذهبي بدل لون واحد. */
@@ -616,28 +606,24 @@ html[data-theme='dark'] .screen--settings .group::after {
 /* ========================================================================== *
  * ١٠. فواصل مضفّرة بدل الخطوط المستقيمة.
  * ========================================================================== */
+/* فاصل ذهبي مزدوج نضيف تحت الهيدر وتحت عنوان القسم. */
 .screen--reader .app-header::after,
 .screen--reader .reader-section__header::after {
-  height: 10px;
-  bottom: -6px;
-  background-image: var(--gold-leaf);
-  background-size: 100% 100%;
-  -webkit-mask-image: var(--braid);
-  -webkit-mask-size: 28px 10px;
-  -webkit-mask-repeat: repeat-x;
-  -webkit-mask-position: center;
-  mask-image: var(--braid);
-  mask-size: 28px 10px;
-  mask-repeat: repeat-x;
-  mask-position: center;
+  height: 5px;
+  bottom: -3px;
+  background-image: var(--gold-leaf), var(--gold-leaf);
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 0, 0 4px;
+  background-repeat: no-repeat;
 }
 
 .screen--reader .app-header::after {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .screen--reader .reader-section__header::after {
-  opacity: 0.5;
+  inset-inline: 24%;
+  opacity: 0.6;
 }
 
 .screen--reader .reader-section__header::before {
@@ -829,6 +815,43 @@ html[data-reading-font='cairo'] {
   --reading-lh: 2.05;
 }
 
+
+html[data-reading-font='plex'] {
+  --font-ar-text: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 17.5px;
+  --reading-lh: 1.95;
+}
+
+html[data-reading-font='almarai'] {
+  --font-ar-text: 'Almarai', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 17px;
+  --reading-lh: 2;
+}
+
+html[data-reading-font='tajawal'] {
+  --font-ar-text: 'Tajawal', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 18px;
+  --reading-lh: 1.95;
+}
+
+html[data-reading-font='readex'] {
+  --font-ar-text: 'Readex Pro', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 17px;
+  --reading-lh: 2;
+}
+
+html[data-reading-font='messiri'] {
+  --font-ar-text: 'El Messiri', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 18px;
+  --reading-lh: 1.95;
+}
+
+html[data-reading-font='alexandria'] {
+  --font-ar-text: 'Alexandria', 'Noto Naskh Arabic', sans-serif;
+  --reading-size: 16.5px;
+  --reading-lh: 2.05;
+}
+
 .paragraph {
   font-size: calc(var(--reading-size, 19px) * var(--font-scale));
   line-height: var(--reading-lh, 1.95);
@@ -859,6 +882,44 @@ html[data-reading-font='cairo'] {
 }
 .font-face--cairo {
   font-family: 'Cairo', sans-serif;
+}
+.font-face--plex {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+.font-face--almarai {
+  font-family: 'Almarai', sans-serif;
+}
+.font-face--tajawal {
+  font-family: 'Tajawal', sans-serif;
+}
+.font-face--readex {
+  font-family: 'Readex Pro', sans-serif;
+}
+.font-face--messiri {
+  font-family: 'El Messiri', sans-serif;
+}
+.font-face--alexandria {
+  font-family: 'Alexandria', sans-serif;
+}
+
+/* قسمان في قائمة الخطوط: تقليدية وحديثة. */
+.font-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.font-group + .font-group {
+  margin-top: 14px;
+}
+
+.font-group__label {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  padding-inline-start: 2px;
 }
 
 .font-list {

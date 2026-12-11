@@ -21,11 +21,23 @@ import type { ReminderStatus } from '../platform/notifications';
 
 /** خطوط نص الصلاة: كل اسم بيتكتب بخطه عشان القارئ يشوف الفرق قبل ما يختار. */
 const FONT_OPTIONS = [
-  { id: 'amiri', label: 'fontAmiri', face: 'amiri' },
-  { id: 'naskh', label: 'fontNaskh', face: 'naskh' },
-  { id: 'scheherazade', label: 'fontScheherazade', face: 'scheherazade' },
-  { id: 'lateef', label: 'fontLateef', face: 'lateef' },
-  { id: 'cairo', label: 'fontCairo', face: 'cairo' },
+  { id: 'amiri', label: 'fontAmiri', face: 'amiri', group: 'traditional' },
+  { id: 'naskh', label: 'fontNaskh', face: 'naskh', group: 'traditional' },
+  { id: 'scheherazade', label: 'fontScheherazade', face: 'scheherazade', group: 'traditional' },
+  { id: 'lateef', label: 'fontLateef', face: 'lateef', group: 'traditional' },
+  { id: 'plex', label: 'fontPlex', face: 'plex', group: 'modern' },
+  { id: 'almarai', label: 'fontAlmarai', face: 'almarai', group: 'modern' },
+  { id: 'tajawal', label: 'fontTajawal', face: 'tajawal', group: 'modern' },
+  { id: 'readex', label: 'fontReadex', face: 'readex', group: 'modern' },
+  { id: 'messiri', label: 'fontMessiri', face: 'messiri', group: 'modern' },
+  { id: 'alexandria', label: 'fontAlexandria', face: 'alexandria', group: 'modern' },
+  { id: 'cairo', label: 'fontCairo', face: 'cairo', group: 'modern' },
+] as const;
+
+/** قسمين في قائمة الخطوط: خطوط الصلاة التقليدية، والخطوط الحديثة. */
+const FONT_GROUPS = [
+  { id: 'traditional', label: 'fontsTraditional' },
+  { id: 'modern', label: 'fontsModern' },
 ] as const;
 
 /** أنماط كارت الآية بالترتيب اللي بتظهر بيه في الإعدادات. */
@@ -231,22 +243,27 @@ export function SettingsScreen({
           </div>
         </div>
         <div className="font-list" role="radiogroup" aria-label={t('readingFont')}>
-          {FONT_OPTIONS.map((option) => {
-            const selected = readingFont === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                className={selected ? 'font-opt is-active' : 'font-opt'}
-                onClick={() => setReadingFont(option.id)}
-              >
-                <span className={`font-opt__name font-face--${option.face}`}>{t(option.label)}</span>
-                <span className={`font-opt__sample font-face--${option.face}`}>يا رب ارحم</span>
-              </button>
-            );
-          })}
+          {FONT_GROUPS.map((group) => (
+            <div className="font-group" key={group.id}>
+              <span className="font-group__label">{t(group.label)}</span>
+              {FONT_OPTIONS.filter((option) => option.group === group.id).map((option) => {
+                const selected = readingFont === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={selected ? 'font-opt is-active' : 'font-opt'}
+                    onClick={() => setReadingFont(option.id)}
+                  >
+                    <span className={`font-opt__name font-face--${option.face}`}>{t(option.label)}</span>
+                    <span className={`font-opt__sample font-face--${option.face}`}>يا رب ارحم</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
         <div className="row row--stacked">
           <div className="row__main">

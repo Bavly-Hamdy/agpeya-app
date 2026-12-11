@@ -11,7 +11,19 @@ export const CARD_STYLES = ['a', 'b', 'c'] as const;
 export type CardStyle = (typeof CARD_STYLES)[number];
 
 /** خطوط نص الصلاة المتاحة — كلها برخصة SIL OFL ومحمّلة محليًا. */
-export const READING_FONTS = ['amiri', 'naskh', 'scheherazade', 'lateef', 'cairo'] as const;
+export const READING_FONTS = [
+  'amiri',
+  'naskh',
+  'scheherazade',
+  'lateef',
+  'plex',
+  'almarai',
+  'tajawal',
+  'readex',
+  'messiri',
+  'alexandria',
+  'cairo',
+] as const;
 export type ReadingFont = (typeof READING_FONTS)[number];
 
 /** شكل رقم القسم في الميدالية: قبطي (ⲁ ⲃ ⲅ) أو عربي (١ ٢ ٣). */
@@ -52,7 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hourReminderMuted: [],
   cardStyle: 'b',
   readingFont: 'amiri',
-  sectionNumerals: 'coptic',
+  sectionNumerals: 'arabic',
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -107,7 +119,7 @@ export function parseSettings(raw: string | null): Settings {
     : 'amiri';
   const sectionNumerals: SectionNumerals = (SECTION_NUMERALS as readonly unknown[]).includes(parsed.sectionNumerals)
     ? (parsed.sectionNumerals as SectionNumerals)
-    : 'coptic';
+    : 'arabic';
 
   return {
     language,
