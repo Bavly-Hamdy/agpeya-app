@@ -15,6 +15,14 @@ const BANDS: { key: 'day' | 'evening' | 'night'; hours: HourId[] }[] = [
   { key: 'night', hours: ['midnight', 'veil'] },
 ];
 
+/**
+ * وقت نصف الليل في البيانات مكتوب «نصف الليل · ١٢ بعد منتصف الليل»، والاسم فوقه
+ * أصلاً «صلاة نصف الليل»، فبيتكرر. هنا بنعرض الساعة بس.
+ */
+const TIME_OVERRIDES: Partial<Record<HourId, { ar: string; en: string }>> = {
+  midnight: { ar: '١٢:٠٠ ص', en: '12:00 AM' },
+};
+
 /** صفحة اختيار الصلاة: الثماني ساعات مجمّعة على أوقاتها، بنفس لغة الفهرس. */
 export function PrayersScreen() {
   const t = useT();
@@ -45,7 +53,11 @@ export function PrayersScreen() {
                 return (
                   <li key={hour.id}>
                     <HourRow
-                      hour={hour}
+                      hour={
+                        TIME_OVERRIDES[hour.id]
+                          ? { ...hour, time: TIME_OVERRIDES[hour.id] as typeof hour.time }
+                          : hour
+                      }
                       progress={saved ? progressRatio(saved.sectionIndex, hour.sectionCount) : null}
                       onOpen={() => navigate({ name: 'hour', hourId: hour.id })}
                     />
