@@ -27,6 +27,28 @@ export function clampRange(range: Range, length: number): Range | null {
   return { start, end };
 }
 
+/**
+ * مكان التحديد بعد أي تغيير في نص الفقرة.
+ *
+ * الموضع لوحده مش كفاية: لو فقرة اتغيّر ترتيبها أو نصها، الإزاحات القديمة
+ * بتقع على كلام تاني. فبنتأكد إن النص عند الموضع هو نفسه الاقتباس المحفوظ،
+ * ولو اختلف بندوّر على الاقتباس نفسه في الفقرة، ولو مش موجود منعلّمش حاجة
+ * بدل ما نعلّم كلام غلط. التحديد بيفضل في القايمة على أي حال.
+ */
+export function locateMark(
+  text: string,
+  mark: { start: number; end: number; quote?: string | null },
+): Range | null {
+  const quote = logicalText(mark.quote ?? '');
+  const exact = clampRange(mark, text.length);
+  if (exact && (!quote || text.slice(exact.start, exact.end) === quote)) return exact;
+  if (quote) {
+    const at = text.indexOf(quote);
+    if (at >= 0) return { start: at, end: at + quote.length };
+  }
+  return null;
+}
+
 export interface Segment {
   text: string;
   /** معرّف التحديد لو القطعة دي متعلمة، وإلا null. */
