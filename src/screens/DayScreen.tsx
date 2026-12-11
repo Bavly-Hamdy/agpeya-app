@@ -7,9 +7,9 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { useT } from '../hooks/useT';
-import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
+import { MAX_MARKS } from '../core/marks/store';
 import { navigate, goBack } from '../router';
-import { useDayRead, useDayReadActions, useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
+import { useDayRead, useDayReadActions, useMarks, useMarksActions, useSettings } from '../state/AppState';
 
 type LoadState =
   | { status: 'loading' }
@@ -31,8 +31,8 @@ export function DayScreen() {
   const { language } = useSettings();
   const dayRead = useDayRead();
   const { save } = useDayReadActions();
-  const favorites = useFavorites();
-  const { add } = useFavoritesActions();
+  const marks = useMarks();
+  const { addParagraph } = useMarksActions();
 
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [active, setActive] = useState(0);
@@ -203,27 +203,33 @@ export function DayScreen() {
       setStatus(t('dayNoLine'));
       return;
     }
-    const added = add({
+    // التحديد بيتحسب على النص المنطقي بعد شيل علامات الاتجاه، زي القارئ بالظبط.
+    const lang: 'ar' | 'en' = language === 'en' && paragraph.en ? 'en' : 'ar';
+    const text = lang === 'en' ? (paragraph.en ?? '') : paragraph.ar;
+    const added = addParagraph({
       hourId: entry.hour.id,
       sectionIndex,
       paragraphIndex,
-      ar: paragraph.ar,
-      en: paragraph.en,
+      lang,
+      text,
       sectionTitle: { ar: section.title.ar, en: section.title.en },
     });
     setStatus(
       added === 'added'
-        ? t('verseSaved')
+        ? t('markAdded')
         : added === 'full'
-          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
-          : t('verseAlreadySaved'),
+          ? t('marksFull', { n: formatNumber(MAX_MARKS, language) })
+          : t('markExists'),
     );
   };
 
   const activeEntry = entries[active];
   const lineSaved = activeEntry
-    ? favorites.some(
-        (line) => line.id === favoriteId(activeEntry.hour.id, activeLine.sectionIndex, activeLine.paragraphIndex),
+    ? marks.some(
+        (mark) =>
+          mark.hourId === activeEntry.hour.id &&
+          mark.sectionIndex === activeLine.sectionIndex &&
+          mark.paragraphIndex === activeLine.paragraphIndex,
       )
     : false;
   const progressText = t('dayProgress', {
@@ -285,7 +291,12 @@ export function DayScreen() {
                           sectionRefs.current[global] = element;
                         }}
                       >
-                        <SectionView section={section} language={language} index={sectionIndex} />
+                        <SectionView
+                          section={section}
+                          language={language}
+                          index={sectionIndex}
+                          hourId={hour.id}
+                        />
                       </div>
                     );
                   })}

@@ -3,8 +3,8 @@ import { formatReference } from '../core/liturgy';
 import { formatNumber } from '../core';
 import { psalmReference, referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
-import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
-import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
+import { MAX_MARKS } from '../core/marks/store';
+import { useMarks, useMarksActions, useSettings } from '../state/AppState';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { ShareIcon } from './icons';
@@ -20,8 +20,8 @@ type State = { status: 'loading' } | { status: 'ready'; result: DailyVerseResult
 export function DailyVerseCard() {
   const t = useT();
   const { language, verseTime } = useSettings();
-  const favorites = useFavorites();
-  const { add } = useFavoritesActions();
+  const marks = useMarks();
+  const { addParagraph } = useMarksActions();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [status, setStatus] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -45,7 +45,12 @@ export function DailyVerseCard() {
   const sectionTitle = verse ? verse.sectionTitle[language] || verse.sectionTitle.ar : '';
   const slotLabel = verse ? verse.slotLabel[language] : '';
   const saved = verse
-    ? favorites.some((line) => line.id === favoriteId(verse.hourId, verse.sectionIndex, verse.paragraphIndex))
+    ? marks.some(
+        (mark) =>
+          mark.hourId === verse.hourId &&
+          mark.sectionIndex === verse.sectionIndex &&
+          mark.paragraphIndex === verse.paragraphIndex,
+      )
     : false;
 
   const shareInput = useMemo<VerseImageInput | null>(() => {
@@ -65,20 +70,21 @@ export function DailyVerseCard() {
 
   const saveLine = () => {
     if (!verse) return;
-    const added = add({
+    const lang: 'ar' | 'en' = language === 'en' && verse.en ? 'en' : 'ar';
+    const added = addParagraph({
       hourId: verse.hourId,
       sectionIndex: verse.sectionIndex,
       paragraphIndex: verse.paragraphIndex,
-      ar: verse.ar,
-      en: verse.en,
+      lang,
+      text: lang === 'en' ? (verse.en ?? '') : verse.ar,
       sectionTitle: verse.sectionTitle,
     });
     setStatus(
       added === 'added'
-        ? t('verseSaved')
+        ? t('markAdded')
         : added === 'full'
-          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
-          : t('verseAlreadySaved'),
+          ? t('marksFull', { n: formatNumber(MAX_MARKS, language) })
+          : t('markExists'),
     );
   };
 

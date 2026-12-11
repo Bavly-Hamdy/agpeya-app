@@ -1,22 +1,28 @@
 import { formatNumber } from '../core';
 import {
   isDividerSection,
+  logicalText,
   resolveCopticText,
   resolveParagraphText,
   resolveReference,
   resolveSectionTitle,
+  segmentByMarks,
 } from '../core';
-import type { LanguageCode, Section } from '../core';
+import type { HourId, LanguageCode, Section } from '../core';
 import { useT } from '../hooks/useT';
+import { useMarks, useMarksActions } from '../state/AppState';
 
 interface SectionViewProps {
   section: Section;
   language: LanguageCode;
   index: number;
+  hourId: HourId;
 }
 
-export function SectionView({ section, language, index }: SectionViewProps) {
+export function SectionView({ section, language, index, hourId }: SectionViewProps) {
   const t = useT();
+  const marks = useMarks();
+  const { addParagraph } = useMarksActions();
   const title = resolveSectionTitle(section, language);
   const reference = resolveReference(section, language);
 
@@ -66,15 +72,73 @@ export function SectionView({ section, language, index }: SectionViewProps) {
             .filter(Boolean)
             .join(' ');
 
+          const marked = marks.some(
+            (mark) =>
+              mark.hourId === hourId &&
+              mark.sectionIndex === index &&
+              mark.paragraphIndex === paragraphIndex &&
+              mark.lang === resolved.language,
+          );
+
           return (
             <div
               key={`${section.id}-p-${paragraphIndex}`}
-              className="paragraph-wrap"
+              className={paragraph.count ? 'paragraph-wrap paragraph-wrap--counted' : 'paragraph-wrap'}
+              data-hour={hourId}
               data-section={index}
               data-p={paragraphIndex}
             >
-              <p className={classes} lang={resolved.language} dir={isLatin ? 'ltr' : 'rtl'}>
-                {resolved.text}
+              {paragraph.count ? (
+                <span className="paragraph__count" aria-hidden="true">
+                  {formatNumber(paragraph.count.index, language)}
+                </span>
+              ) : (
+                /* مسار من غير سحب: زرار لكل سطر، بيظهر لما الكيبورد يوصله بس. */
+                <button
+                  type="button"
+                  className="paragraph__mark"
+                  aria-pressed={marked}
+                  aria-label={marked ? t('a11yLineMarked') : t('a11yMarkLine')}
+                  onClick={() =>
+                    addParagraph({
+                      hourId,
+                      sectionIndex: index,
+                      paragraphIndex,
+                      lang: resolved.language,
+                      text: resolved.text,
+                      sectionTitle: { ar: section.title.ar, en: section.title.en },
+                    })
+                  }
+                >
+                  {marked ? t('a11yLineMarked') : t('a11yMarkLine')}
+                </button>
+              )}
+              <p
+                className={classes}
+                lang={resolved.language}
+                dir={isLatin ? 'ltr' : 'rtl'}
+                data-mark-text=""
+              >
+                {segmentByMarks(
+                  logicalText(resolved.text),
+                  marks
+                    .filter(
+                      (mark) =>
+                        mark.hourId === hourId &&
+                        mark.sectionIndex === index &&
+                        mark.paragraphIndex === paragraphIndex &&
+                        mark.lang === resolved.language,
+                    )
+                    .map((mark) => ({ id: mark.id, start: mark.start, end: mark.end })),
+                ).map((segment, segmentIndex) =>
+                  segment.markId ? (
+                    <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
+                      {segment.text}
+                    </mark>
+                  ) : (
+                    <span key={`plain-${segmentIndex}`}>{segment.text}</span>
+                  ),
+                )}
               </p>
               {coptic ? (
                 <p className="paragraph-coptic" lang={coptic.language} dir={coptic.dir}>

@@ -12,15 +12,15 @@ import {
   type ThemeMode,
 } from '../core';
 import { browserStorage } from '../platform/storage';
-import { FavoritesStore } from '../core/favorites/store';
-import type { FavoriteAddResult, FavoriteDraft, FavoriteLine } from '../core/favorites/store';
+import { MarksStore } from '../core/marks/store';
+import type { Mark, MarkAddResult, MarkDraft } from '../core/marks/store';
 import { DayReadStore } from '../core/dayread/store';
 import type { DayReadState } from '../core/dayread/store';
 
 export interface AppStores {
   settings: SettingsStore;
   reading: ReadingStore;
-  favorites: FavoritesStore;
+  marks: MarksStore;
   dayread: DayReadStore;
 }
 
@@ -28,7 +28,7 @@ function createStores(): AppStores {
   return {
     settings: new SettingsStore(browserStorage),
     reading: new ReadingStore(browserStorage),
-    favorites: new FavoritesStore(browserStorage),
+    marks: new MarksStore(browserStorage),
     dayread: new DayReadStore(browserStorage),
   };
 }
@@ -46,7 +46,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     void Promise.all([
       stores.settings.hydrate(),
       stores.reading.hydrate(),
-      stores.favorites.hydrate(),
+      stores.marks.hydrate(),
       stores.dayread.hydrate(),
     ]).finally(() => {
       if (alive) setHydrated(true);
@@ -55,7 +55,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       alive = false;
       void stores.settings.flush();
       void stores.reading.flush();
-      void stores.favorites.flush();
+      void stores.marks.flush();
       void stores.dayread.flush();
     };
   }, [stores]);
@@ -131,26 +131,40 @@ export function useReadingActions(): ReadingActions {
   );
 }
 
-export function useFavorites(): FavoriteLine[] {
-  const { favorites } = useStores();
-  return useSyncExternalStore(favorites.subscribe, favorites.getState, favorites.getState);
+export function useMarks(): Mark[] {
+  const { marks } = useStores();
+  return useSyncExternalStore(marks.subscribe, marks.getState, marks.getState);
 }
 
-export interface FavoritesActions {
-  add: (draft: FavoriteDraft) => FavoriteAddResult;
+export interface MarksActions {
+  add: (draft: MarkDraft) => MarkAddResult;
+  addParagraph: (draft: {
+    hourId: HourId;
+    sectionIndex: number;
+    paragraphIndex: number;
+    lang: 'ar' | 'en';
+    text: string;
+    sectionTitle: { ar: string | null; en: string | null };
+    note?: string | null;
+  }) => MarkAddResult;
+  hasParagraph: (hourId: HourId, sectionIndex: number, paragraphIndex: number, lang: 'ar' | 'en') => boolean;
+  setNote: (id: string, note: string) => void;
   remove: (id: string) => void;
   clear: () => void;
 }
 
-export function useFavoritesActions(): FavoritesActions {
-  const { favorites } = useStores();
-  return useMemo<FavoritesActions>(
+export function useMarksActions(): MarksActions {
+  const { marks } = useStores();
+  return useMemo<MarksActions>(
     () => ({
-      add: favorites.add,
-      remove: favorites.remove,
-      clear: favorites.clear,
+      add: marks.add,
+      addParagraph: marks.addParagraph,
+      hasParagraph: marks.hasParagraph,
+      setNote: marks.setNote,
+      remove: marks.remove,
+      clear: marks.clear,
     }),
-    [favorites],
+    [marks],
   );
 }
 

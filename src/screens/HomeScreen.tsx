@@ -11,7 +11,7 @@ import {
 } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
-import { useFavorites, useReading, useSettings } from '../state/AppState';
+import { useMarks, useReading, useSettings } from '../state/AppState';
 import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
@@ -23,7 +23,7 @@ export function HomeScreen() {
   const t = useT();
   const { language } = useSettings();
   const reading = useReading();
-  const favorites = useFavorites();
+  const marks = useMarks();
 
   const lastHour = reading.lastHourId ? getHourSummary(reading.lastHourId) : undefined;
   const lastProgress = reading.lastHourId ? reading.progress[reading.lastHourId] : undefined;
@@ -94,9 +94,9 @@ export function HomeScreen() {
 
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'favorites' })}>
         <BookmarkIcon size={15} />
-        <span>{t('favoritesTitle')}</span>
-        {favorites.length > 0 ? (
-          <span className="search-entry__count">{formatNumber(favorites.length, language)}</span>
+        <span>{t('marksTitle')}</span>
+        {marks.length > 0 ? (
+          <span className="search-entry__count">{formatNumber(marks.length, language)}</span>
         ) : null}
       </button>
 
