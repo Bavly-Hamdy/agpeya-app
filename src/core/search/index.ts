@@ -26,7 +26,10 @@ interface Doc {
   sectionIndex: number;
   sectionTitle: { ar: string; en: string };
   text: { ar: string; en: string };
+  /** نص الفقرة وحده بعد التطبيع - ده مفتاح التجميع. */
   flat: string;
+  /** نص الفقرة + عنوان القسم، لمكافأة تطابق الجملة زي ما هي. */
+  haystack: string;
   tokens: string[];
   length: number;
   /** كلمات نص الفقرة بس، من غير عنوان القسم. */
@@ -66,7 +69,8 @@ async function build(): Promise<SearchIndex> {
         // «قانون الإيمان» مش بيلاقي حاجة، لأن العنوان مش مكتوب في نص الفقرة.
         const titleTokens = tokenize(`${sectionTitle.ar} ${sectionTitle.en}`);
         const tokens = titleTokens.length ? [...body, ...titleTokens, ...titleTokens, ...titleTokens] : body;
-        const flat = normalizeArabic(`${text.ar} ${text.en} ${sectionTitle.ar} ${sectionTitle.en}`);
+        const flat = normalizeArabic(`${text.ar} ${text.en}`);
+        const haystack = `${flat} ${normalizeArabic(`${sectionTitle.ar} ${sectionTitle.en}`)}`.trim();
         docs.push({
           hourId: summary.id,
           hourOrder: summary.order,
@@ -75,6 +79,7 @@ async function build(): Promise<SearchIndex> {
           sectionTitle,
           text,
           flat,
+          haystack,
           tokens,
           length: tokens.length,
           bodyWords: body.length,
@@ -153,7 +158,7 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
 
   if (normalized.length >= 4) {
     index.docs.forEach((doc, docIndex) => {
-      if (doc.flat.includes(normalized)) {
+      if (doc.haystack.includes(normalized)) {
         scores.set(docIndex, (scores.get(docIndex) ?? 0) + 6);
       }
     });
