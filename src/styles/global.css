@@ -1008,36 +1008,6 @@ html[lang='en'] .reader-section__title {
   position: relative;
 }
 
-/* سلسلة معدودة (كيرياليسون ٤١ مرة): الرقم في الهامش، والنص عمود واحد. */
-.paragraph-wrap--counted {
-  display: grid;
-  grid-template-columns: 2.1em minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: baseline;
-  /* ٤١ سطر ورا بعض: بنقرّب المسافة بينهم شوية عشان مايبقوش حيطة فراغ. */
-  margin-block: calc(-0.3em);
-}
-
-.paragraph-wrap--counted .paragraph {
-  line-height: 1.55;
-}
-
-.counted-end {
-  display: block;
-  height: var(--hairline);
-  background: var(--rule-2);
-  margin: 10px 0 2px;
-}
-
-.paragraph__count {
-  font-family: var(--font-ui);
-  font-size: calc(11.5px * var(--font-scale));
-  line-height: 1.55;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
 .paragraph__mark {
   position: absolute;
   inset-inline-start: 0;

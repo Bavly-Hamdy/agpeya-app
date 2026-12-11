@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { formatNumber } from '../core';
 import {
   isDividerSection,
@@ -81,43 +80,33 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               mark.lang === resolved.language,
           );
 
-          // آخر صف في سلسلة معدودة بياخد خط شعري يقفلها، عشان مايتلخبطش
-          // مع القسم اللي بعدها وهو بيقرأ بأكبر خط.
-          const closesCount = Boolean(paragraph.count) && !section.paragraphs[paragraphIndex + 1]?.count;
-
           return (
-            <Fragment key={`${section.id}-p-${paragraphIndex}`}>
             <div
-              className={paragraph.count ? 'paragraph-wrap paragraph-wrap--counted' : 'paragraph-wrap'}
+              key={`${section.id}-p-${paragraphIndex}`}
+              className="paragraph-wrap"
               data-hour={hourId}
               data-section={index}
               data-p={paragraphIndex}
             >
-              {paragraph.count ? (
-                <span className="paragraph__count" aria-hidden="true">
-                  {formatNumber(paragraph.count.index, language)}
-                </span>
-              ) : (
-                /* مسار من غير سحب: زرار لكل سطر، بيظهر لما الكيبورد يوصله بس. */
-                <button
-                  type="button"
-                  className="paragraph__mark"
-                  aria-pressed={marked}
-                  aria-label={marked ? t('a11yLineMarked') : t('a11yMarkLine')}
-                  onClick={() =>
-                    addParagraph({
-                      hourId,
-                      sectionIndex: index,
-                      paragraphIndex,
-                      lang: resolved.language,
-                      text: resolved.text,
-                      sectionTitle: { ar: section.title.ar, en: section.title.en },
-                    })
-                  }
-                >
-                  {marked ? t('a11yLineMarked') : t('a11yMarkLine')}
-                </button>
-              )}
+              {/* مسار من غير سحب: زرار لكل سطر، بيظهر لما الكيبورد يوصله بس. */}
+              <button
+                type="button"
+                className="paragraph__mark"
+                aria-pressed={marked}
+                aria-label={marked ? t('a11yLineMarked') : t('a11yMarkLine')}
+                onClick={() =>
+                  addParagraph({
+                    hourId,
+                    sectionIndex: index,
+                    paragraphIndex,
+                    lang: resolved.language,
+                    text: resolved.text,
+                    sectionTitle: { ar: section.title.ar, en: section.title.en },
+                  })
+                }
+              >
+                {marked ? t('a11yLineMarked') : t('a11yMarkLine')}
+              </button>
               <p
                 className={classes}
                 lang={resolved.language}
@@ -152,8 +141,6 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               ) : null}
               {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
             </div>
-            {closesCount ? <span className="counted-end" aria-hidden="true" /> : null}
-            </Fragment>
           );
         })}
         {bodyGaps > 0 ? (
