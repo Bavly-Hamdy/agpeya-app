@@ -57,6 +57,20 @@ export function SearchScreen() {
     navigate({ name: 'hour', hourId: hit.hourId });
   };
 
+  const alsoIn = (hit: SearchHit) => {
+    if (!hit.alsoIn.length) return null;
+    const own = hit.hourName[language];
+    const names: string[] = [];
+    for (const place of hit.alsoIn) {
+      const name = place.hourName[language];
+      if (name && name !== own && !names.includes(name)) names.push(name);
+    }
+    if (!names.length) return null;
+    const shown = names.slice(0, 3).join('، ');
+    const rest = names.length - Math.min(names.length, 3);
+    return rest > 0 ? `${shown} +${formatNumber(rest, language)}` : shown;
+  };
+
   const snippet = (hit: SearchHit) => {
     const text = language === 'ar' ? hit.text.ar : hit.text.en;
     return text.length > 220 ? `${text.slice(0, 220)}…` : text;
@@ -107,6 +121,11 @@ export function SearchScreen() {
                 <span>{hit.sectionTitle[language]}</span>
               </span>
               <span className="search__hit-text">{snippet(hit)}</span>
+              {alsoIn(hit) ? (
+                <span className="search__hit-also">
+                  {t('searchAlsoIn', { hours: alsoIn(hit) ?? '' })}
+                </span>
+              ) : null}
             </button>
           </li>
         ))}

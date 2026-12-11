@@ -1935,6 +1935,15 @@ html[lang='en'] .today__coptic {
   color: var(--ink);
 }
 
+.search__hit-also {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+
 .search__field::-webkit-search-cancel-button,
 .search__field::-webkit-search-decoration {
   -webkit-appearance: none;
