@@ -3067,3 +3067,82 @@ html[data-theme='dark'] {
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------- 13. فاصل الصليب المذهَّب */
+
+.cross-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px 0 18px;
+}
+
+.cross-divider__rule {
+  flex: 1;
+  height: var(--hairline);
+  background: linear-gradient(to left, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+}
+
+[dir='rtl'] .cross-divider__rule {
+  background: linear-gradient(to right, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+}
+
+.cross-divider__mark {
+  inline-size: 19px;
+  block-size: 19px;
+  flex: none;
+}
+
+/* نص تمهيدي أهدى من باقي الفقرات */
+.about-text--lead {
+  font-family: var(--font-text);
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+/* كشف تفاصيل المراجعة، مقفول في الأصل */
+.disclosure {
+  margin-top: 18px;
+  border-top: var(--hairline) solid var(--rule-2);
+}
+
+.disclosure__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure__chevron {
+  display: block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-inline-end: 1.5px solid var(--ink-3);
+  border-block-end: 1.5px solid var(--ink-3);
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+[dir='rtl'] .disclosure__chevron {
+  transform: rotate(-45deg);
+}
+
+.disclosure[open] .disclosure__chevron {
+  transform: rotate(-135deg);
+}
+
+[dir='rtl'] .disclosure[open] .disclosure__chevron {
+  transform: rotate(135deg);
+}
