@@ -123,6 +123,27 @@ export function prepareSearch(): Promise<SearchIndex> {
   return pending;
 }
 
+/** بيلاقي مكان قسم بالعنوان، عشان فهرس الحالات يقدر يفتح الفصل. */
+export async function locateSection(sectionAr: string): Promise<SearchPlacement | null> {
+  const index = await prepareSearch();
+  const doc = index.docs.find((item) => item.sectionTitle.ar === sectionAr);
+  if (!doc) return null;
+  return {
+    hourId: doc.hourId,
+    hourOrder: doc.hourOrder,
+    hourName: doc.hourName,
+    sectionIndex: doc.sectionIndex,
+    sectionTitle: doc.sectionTitle,
+  };
+}
+
+/** نص الفقرة اللي فيها السطر ده، بلغتيه، عشان الاقتراح يظهر بلغة الواجهة. */
+export async function locateQuote(sectionAr: string, quoteAr: string): Promise<{ ar: string; en: string } | null> {
+  const index = await prepareSearch();
+  const doc = index.docs.find((item) => item.sectionTitle.ar === sectionAr && item.text.ar.includes(quoteAr));
+  return doc ? doc.text : null;
+}
+
 const K1 = 1.2;
 const B = 0.75;
 
