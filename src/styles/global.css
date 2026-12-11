@@ -24,22 +24,42 @@
   --measure: 31rem;
   --hairline: 1px;
 
-  --paper: #fbfaf6;
-  --paper-sunk: #f2f0e9;
-  --ink: #171613;
-  --ink-2: #4d4a43;
-  /* اتغمّق من #8b867b: كان ٣٫٤٧:١ على الورق، ودلوقتي ٥٫٤٦:١ (AA للنص الصغير). */
-  --ink-3: #6b665c;
-  --rule: #e6e2d8;
-  --rule-2: #cfc9bb;
-  --rule-strong: #1c1a16;
-  --accent: #973a2c;
-  --accent-wash: rgba(151, 58, 44, 0.07);
-  /* القلم الفسفوري: دفعة دافية من نفس أحمر الرُّبريك، مش لون تاني. */
-  --mark-wash: rgba(151, 58, 44, 0.16);
-  --accent-on: #fbfaf6;
+  /* رَقّ دافي بدل الأبيض: سطح القراءة يفكّر بالكتاب مش بالشاشة. */
+  --paper: #f8f2e6;
+  --paper-sunk: #efe7d6;
+  --ink: #17130e;
+  --ink-2: #4a4034;
+  /* ٥٫٣:١ على الرَّق (AA للنص الصغير). */
+  --ink-3: #6e6353;
+  --rule: #e3d9c6;
+  --rule-2: #cbbca3;
+  --rule-strong: #17130e;
+  /* الأحمر الدموي هو لون التأكيد: بيتقرأ (٩:١ على الرَّق) ومش بينافس النص. */
+  --accent: #6b2020;
+  --accent-wash: rgba(107, 32, 32, 0.06);
+  /* الذهب للزخرفة والخطوط الدقيقة بس، ومش بيتكتب بيه نص صغير. */
+  --gold: #b8892b;
+  --gold-ink: #8a6a22;
+  /* القلم الفسفوري: غسلة ذهب خفيفة على الرَّق. */
+  --mark-wash: rgba(184, 137, 43, 0.3);
+  --accent-on: #f8f2e6;
+
+  /* مقياس المسافات والحواف — كل الشاشات بتستهلكه. */
+  --space-1: 6px;
+  --space-2: 10px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 36px;
+  --radius-1: 3px;
+  --radius-2: 6px;
+  --radius-3: 12px;
 
   --font-scale: 1;
+
+  /* هوامش النظام (شريط الحالة فوق، شريط الإيماءات تحت). كاباسيتور بيحط
+     --safe-area-inset-* على أندرويد، و env() بتشتغل على iOS والويب. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 
   color-scheme: light;
 }
@@ -50,19 +70,21 @@ html[lang='en'] {
 }
 
 html[data-theme='dark'] {
-  --paper: #111110;
-  --paper-sunk: #191816;
-  --ink: #ece8de;
-  --ink-2: #b3ada0;
-  /* اتفتّح من #7c766b: كان ٤٫١٩:١ على الورق الغامق، ودلوقتي ٥٫٨٠:١. */
-  --ink-3: #948e82;
-  --rule: #262421;
-  --rule-2: #3a3630;
-  --rule-strong: #514b42;
-  --accent: #cf7a5f;
-  --accent-wash: rgba(207, 122, 95, 0.1);
-  --mark-wash: rgba(207, 122, 95, 0.22);
-  --accent-on: #111110;
+  --paper: #12100c;
+  --paper-sunk: #1a1712;
+  --ink: #efe7d6;
+  --ink-2: #c0b6a2;
+  --ink-3: #9a9080;
+  --rule: #2a261e;
+  --rule-2: #3d372c;
+  --rule-strong: #564e40;
+  /* في الغامق التأكيد بيولّع دهبي دافي بدل الأحمر الغامق. */
+  --accent: #d9a45e;
+  --accent-wash: rgba(217, 164, 94, 0.1);
+  --gold: #c9a227;
+  --gold-ink: #d8b45e;
+  --mark-wash: rgba(201, 162, 39, 0.28);
+  --accent-on: #12100c;
 
   color-scheme: dark;
 }
@@ -150,11 +172,11 @@ a {
   width: 100%;
   max-width: var(--measure);
   margin-inline: auto;
-  padding: 0 var(--pad) calc(34px + env(safe-area-inset-bottom));
+  padding: 0 var(--pad) calc(34px + var(--safe-bottom));
 }
 
 .screen--reader {
-  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  padding-bottom: calc(86px + var(--safe-bottom));
 }
 
 .boot {
@@ -182,14 +204,25 @@ a {
 /* ------------------------------------------------------------ 4. masthead */
 
 .masthead {
-  padding-top: calc(14px + env(safe-area-inset-top));
+  padding-top: calc(14px + var(--safe-top));
 }
 
 .masthead__top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  padding-bottom: 14px;
+  padding-bottom: 10px;
+}
+
+.masthead__tag {
+  order: 3;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  text-align: start;
 }
 
 .masthead__mark {
@@ -216,16 +249,18 @@ a {
 
 .masthead__title {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   padding-bottom: 12px;
 }
 
 .masthead__word {
-  font-family: var(--font-ui);
-  font-size: 34px;
-  font-weight: 500;
+  order: 1;
+  /* اسم الأجبية بخط النسخ بوزن تقيل — هو عنوان الهوية، مش ليبل واجهة. */
+  font-family: var(--font-text);
+  font-size: 36px;
+  font-weight: 700;
   line-height: 1.2;
   color: var(--ink);
 }
@@ -238,11 +273,13 @@ html[lang='en'] .masthead__word {
 }
 
 .masthead__date {
+  order: 2;
   font-family: var(--font-ui);
   font-size: 11px;
   line-height: 1.3;
   color: var(--ink-3);
-  text-align: end;
+  text-align: start;
+  margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -628,13 +665,14 @@ html[lang='en'] .hour-row__name {
 
 .app-header {
   background: var(--paper);
+  /* العنوان الأول وتحته العنوان الفرعي، والاتنين تحت شريط الحالة على كل صفحة. */
+  padding-top: calc(var(--safe-top) + 4px);
 }
 
 .app-header--sticky {
   position: sticky;
   top: 0;
   z-index: 20;
-  padding-top: env(safe-area-inset-top);
 }
 
 .app-header__row {
@@ -642,7 +680,7 @@ html[lang='en'] .hour-row__name {
   grid-template-columns: 2.25rem 1fr 2.25rem;
   align-items: center;
   gap: 6px;
-  padding: 10px 0 10px;
+  padding: 8px 0 10px;
 }
 
 .app-header__titles {
@@ -682,7 +720,7 @@ html[lang='en'] .app-header__title {
 }
 
 .app-header__subtitle {
-  margin-top: 1px;
+  margin-top: 3px;
   font-family: var(--font-ui);
   font-size: 11.5px;
   line-height: 1.3;
@@ -945,7 +983,7 @@ html[lang='en'] .app-header__title {
 }
 
 .reader__section-slot {
-  scroll-margin-top: calc(78px + env(safe-area-inset-top));
+  scroll-margin-top: calc(78px + var(--safe-top));
 }
 
 .reader-section {
@@ -1134,6 +1172,14 @@ html[lang='en'] .reader-section__title {
   margin: 0;
 }
 
+.about-credit {
+  margin: 14px 0 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 .reader-note--gap {
   margin-top: 6px;
 }
@@ -1314,7 +1360,7 @@ html[lang='en'] .reader-section__title {
   flex-direction: column;
   background: var(--paper);
   border-top: var(--hairline) solid var(--rule-strong);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
   animation: slide-up 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
@@ -1930,6 +1976,15 @@ html[lang='en'] .reader-section__title {
   }
 }
 
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes slide-up {
   from {
     transform: translateY(14px);
@@ -1937,6 +1992,21 @@ html[lang='en'] .reader-section__title {
   to {
     transform: translateY(0);
   }
+}
+
+/* انتقال الشاشة: شفافية بس، عشان مفيش إعادة تخطيط ولا كسر للـ sticky. */
+.app > .screen {
+  animation: screen-in 180ms ease both;
+}
+
+/* لمس أنضف: من غير وميض أزرق ومن غير سحب المطاط فوق وتحت. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* --------------------------------------------------------- 17. wide screens */
@@ -2448,7 +2518,14 @@ html[lang='en'] .today__coptic {
 /* ------------------------------------------------- 20. آية اليوم والمشاركة */
 
 .verse {
+  /* الكارت بيتبني بعد ما آية اليوم تتحسب، فكان بيزق اللي تحته ~٢٥٠px.
+     الحجز ده بيمنع القفزة (CLS). */
+  contain: layout style;
   margin-top: 0;
+}
+
+.verse--loading {
+  min-height: 300px;
 }
 
 .verse__head {
@@ -2823,4 +2900,65 @@ html[lang='en'] .today__coptic {
     max-width: 38rem;
     margin-inline: auto;
   }
+}
+
+
+/* ============================================ 18. الهوية الكنسية الهادية */
+
+.app-header__title {
+  font-family: var(--font-text);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.app-header {
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.reader-section__title,
+.verse__title,
+.section-heading {
+  font-family: var(--font-text);
+  letter-spacing: 0;
+}
+
+.reader-section__kicker {
+  /* الذهب الفاتح نسبة تباينه ٢٫٨:١ على الرَّق، فالرقم بياخد الذهب الغامق. */
+  color: var(--gold-ink);
+}
+
+.group__label,
+.caption {
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  border-bottom-color: var(--gold);
+}
+
+.paragraph-coptic,
+.paragraph-coptic--lead {
+  color: var(--gold-ink);
+}
+
+.reader-section__header {
+  border-bottom-color: var(--gold);
+}
+
+.hour-row {
+  border-bottom-color: var(--rule);
+}
+
+.link-btn {
+  color: var(--accent);
+}
+
+.badge {
+  background: var(--paper-sunk);
+  border: var(--hairline) solid var(--rule-2);
+  border-radius: var(--radius-1);
+}
+
+.badge--warning {
+  border-color: var(--gold);
+  color: var(--accent);
 }

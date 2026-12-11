@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">الأجبية</string>
-    <string name="title_activity_main">الأجبية</string>
+    <string name="app_name">أجبية السواعي</string>
+    <string name="title_activity_main">أجبية السواعي</string>
     <string name="package_name">com.agpeya.hours</string>
     <string name="custom_url_scheme">com.agpeya.hours</string>
 </resources>

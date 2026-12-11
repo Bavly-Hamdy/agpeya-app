@@ -27,6 +27,10 @@ export function AboutScreen() {
         subtitle={t('appTagline')}
       />
 
+      <p className="about-credit" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+        {t('creditsLine')}
+      </p>
+
       <section className="group">
         <span className="group__label">{t('rightsTitle')}</span>
         <div className="about-status">

@@ -6,8 +6,9 @@ import type { LanguageCode } from '../agpeya/schema';
  * المفاتيح نفسها في اللغتين، فأي مفتاح ناقص يظهر كخطأ في TypeScript.
  */
 const ar = {
-  appName: 'الأجبية',
+  appName: 'أجبية السواعي',
   appTagline: 'صلوات الساعات القبطية الأرثوذكسية',
+  creditsLine: 'إعداد وتطوير: بافلي حمدي',
   hoursTitle: 'الساعات',
   legalLicenseTitle: 'الترخيص',
   legalPolicyTitle: 'الخصوصية',
@@ -289,8 +290,9 @@ const ar = {
 export type StringKey = keyof typeof ar;
 
 const en: Record<StringKey, string> = {
-  appName: 'The Agpeya',
+  appName: 'Agpeya · Book of Hours',
   appTagline: 'Coptic Orthodox Book of Hours',
+  creditsLine: 'Prepared and developed by Bavly Hamdy',
   hoursTitle: 'The Hours',
   legalLicenseTitle: 'License',
   legalPolicyTitle: 'Privacy',
