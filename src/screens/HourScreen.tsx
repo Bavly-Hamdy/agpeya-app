@@ -337,10 +337,15 @@ export function HourScreen({
       }
       const start = offsetWithin(paragraph, range.startContainer, range.startOffset);
       const end = offsetWithin(paragraph, range.endContainer, range.endOffset);
-      const from = Math.min(start, end);
-      const to = Math.max(start, end);
+      const full = paragraph.textContent ?? '';
+      const isGap = (ch: string | undefined): boolean => !ch || /\s/.test(ch);
+      let from = Math.min(start, end);
+      let to = Math.max(start, end);
+      // التحديد بيتوسّع لحدود الكلمة: مفيش اقتباس بيبدأ أو بيخلص في نص كلمة.
+      while (from > 0 && !isGap(full[from - 1])) from -= 1;
+      while (to < full.length && !isGap(full[to])) to += 1;
       // المسافات على الأطراف بتتشال من الحدود نفسها، عشان التحديد يلزق في الكلمة.
-      const raw = (paragraph.textContent ?? '').slice(from, to);
+      const raw = full.slice(from, to);
       const lead = raw.length - raw.trimStart().length;
       const quote = raw.trim();
       if (quote.length < 2) {
