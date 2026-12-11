@@ -6,7 +6,7 @@ import { navigate } from '../router';
 import { useReading, useSettings } from '../state/AppState';
 import { IconButton } from './IconButton';
 import { ProgressBar } from './ProgressBar';
-import { CopticCross } from './Ornament';
+import { CopticCross, CoverMark } from './Ornament';
 import { ChevronIcon, InfoIcon, SearchIcon, SettingsIcon } from './icons';
 
 /**
@@ -84,9 +84,6 @@ export function HomeMasthead() {
   return (
     <header className="masthead">
       <div className="masthead__top">
-        <span className="masthead__mark" aria-hidden="true">
-          <CopticCross size={22} />
-        </span>
         <span className="masthead__actions">
           <IconButton label={t('searchTitle')} onClick={() => navigate({ name: 'search' })}>
             <SearchIcon size={17} />
@@ -100,11 +97,10 @@ export function HomeMasthead() {
         </span>
       </div>
 
-      <span className="masthead__seal" aria-hidden="true">
-        <CopticCross size={26} />
-      </span>
-
       <div className="masthead__title">
+        <span className="masthead__device" aria-hidden="true">
+          <CoverMark size={42} />
+        </span>
         <h1 className="masthead__word">{t('appName')}</h1>
         <p className="masthead__date">{today}</p>
         <p className="masthead__tag">{t('appTagline')}</p>

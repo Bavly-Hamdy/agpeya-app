@@ -27,6 +27,24 @@ export function resolveParagraphText(
   return null;
 }
 
+/**
+ * الإشارة بين قوسين زي «(٢٥:١-١٣)» أرقام ورموز محايدة، فجوه سطر عربي بيتقلب
+ * ترتيبها. بنعزلها في LTR isolate ونحوّل الشرطة لشرطة طويلة، فتتقرأ زي ما هي
+ * في الكتاب: الأصحاح، ثم الآيات.
+ */
+const NUMERIC_PARENS = /\(([\u0660-\u0669\d\s:.\-\u2013\u2014]+)\)/g;
+const DIGIT = '[\\d\\u0660-\\u0669]';
+
+export function isolateReferences(text: string): string {
+  return text.replace(NUMERIC_PARENS, (whole, inner: string) => {
+    const dashed = inner.replace(
+      new RegExp(`(${DIGIT})\\s*[-\\u2013\\u2014]\\s*(?=${DIGIT})`, 'g'),
+      '$1\u2013',
+    );
+    return `\u2066(${dashed})\u2069`;
+  });
+}
+
 export function resolveSectionTitle(section: Section, lang: 'ar' | 'en'): string {
   const primary = section.title[lang];
   if (nonEmpty(primary)) return primary;

@@ -3,6 +3,7 @@ import { toCopticNumeral } from '../core/liturgy/numerals';
 import { CopticCross } from './Ornament';
 import {
   isDividerSection,
+  isolateReferences,
   locateMark,
   logicalText,
   resolveCopticText,
@@ -66,7 +67,7 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
   const { sectionNumerals } = useSettings();
   const marks = useMarks();
   const { addParagraph } = useMarksActions();
-  const title = resolveSectionTitle(section, language);
+  const title = isolateReferences(resolveSectionTitle(section, language));
   const reference = resolveReference(section, language);
 
   if (isDividerSection(section)) {
