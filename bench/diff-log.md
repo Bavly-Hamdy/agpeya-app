@@ -264,3 +264,26 @@
   - `midnight-46a` المزمور الخمسون — **كان عنده ترجمة إنجليزية كاملة أصلًا** (٧/٧) ومطابقة حرف بحرف لـ`midnight-04`. مفيش شغل فيه.
 - **مسجّل مش متغيّر:** `midnight-45` و`midnight-62` العربي فيهم بقى «تسبحة نصف الليل المبارك…» بعد شيل «الخدمة الثانية/الثالثة من»، لكن `en` لسه بيقول "The service of the second/third watch of the blessed Midnight Hour" — الترجمة بقت مش مطابقة للعربي. محتاج قرار بافلي.
 - **اتظبطت (٧:٢٧ م):** `midnight-45` و`midnight-62` الترجمة الإنجليزية بقت "The blessed Midnight Praise we offer unto Christ our King and our God, beseeching Him to forgive us our sins." بدل "The service of the second/third watch of the blessed Midnight Hour" — قرار بافلي إن الترجمة تتبع العربي. عنواني القسمين سيبتهم زي ما هما («الخدمة الثانية»/"Second Watch"، «الخدمة الثالثة»/"Third Watch") لأنهم لافتة الساعة نفسها.
+
+### الترجمة الإنجليزية الكاملة — ٢٠٠ فقرة (٧:٢٩ م، بموافقة بافلي «ماشي اعمل اللي انت شايفه صح»)
+القاعدة: اللي عنده ترجمة موجودة في التطبيق يتنقل حرف بحرف؛ الجديد بس يترجم بنفس الأسلوب ويتسجّل بمصدره.
+
+**١) ١٥٤ فقرة — تكرارات كيريي إيليسون (٦ جمل مختلفة، في ١٢ قسم):**
+`midnight-41/58/77/80`، `compline-25`، `none-20`، `prime-35`، `sext-20`، `terce-20`، `veil-50`، `vespers-20`.
+- «كيريي إيليسون، كيريي إيليسون، يا رب ارحم.» → "Kyrie eleison, Kyrie eleison, Lord have mercy."
+- «… ارحمنا يا الله.» → "Kyrie eleison, Kyrie eleison, have mercy on us, O God."
+- «… اسمعنا وارحمنا.» → "Kyrie eleison, Kyrie eleison, hear us and have mercy on us."
+- «كيريي إيليسون، كيريي إيليسون.» → "Kyrie eleison, Kyrie eleison."
+- «كيريي إيليسون، كيريي إيليسون، كيريي إيليسون.» → "Kyrie eleison, Kyrie eleison, Kyrie eleison."
+- نسخة vespers بأربع مرات → نفس الصيغة أربع مرات.
+- المصدر: «Kyrie eleison» سايبها منقولة زي فتحة كل ساعة (`midnight-01`: "Kyrie eleison. Lord have mercy, Lord have mercy, Lord bless us. Amen.")؛ «have mercy on us, O God» موجودة حرفيًا في `midnight-42`/`compline-26`؛ «hear us and have mercy on us» في `midnight-41` ¶1.
+
+**٢) ١٨ فقرة — تحليل الكهنوت `midnight-83b`: ترجمة جديدة.** مفيش نسخة إنجليزية موجودة. المفردات متسندة على `midnight-43b` (نفس عيلة التحليل: "O Lord and Master, Jesus Christ, the Living and Eternal Son of God, enlighten our minds") وعلى ختامات التطبيق الثابتة ("unto the ages of all ages. Amen."). الـ`(...)` في ¶6 (اسم البطريرك) اتسابت زي ما هي.
+
+**٣) ٢٦ فقرة + ١٢ عنوان — `other.json` (صلوات التوبة/الاعتراف/التناول/الأكل/طلب المشورة): ترجمة جديدة.** المصدر عربي `user-edition`. ختامات المجد متظبطة على صيغة التطبيق الموجودة ("with Your good Father and the Holy Spirit")، والآيات المقتبسة (مز٣٢، مز١٤٣…) بصياغة قريبة من الترجمات الإنجليزية الموجودة في التطبيق. عناوين الأقسام الـ١٢ كانت `en: null` واتترجمت.
+
+**٤) ١ فقرة منقولة حرف بحرف — `veil-44` ¶3:** سطر الدوكسولوجي القبطي المعرّب؛ الترجمة منقولة من ¶4 في نفس القسم: "We worship You O Christ with Your Good Father and the Holy Spirit, for You have come and saved us."
+
+**٥) ١ فقرة — `veil-47` ¶3 («السلام لك أيها العذراء الملكة الحقيقية…»): ترجمة جديدة** بمفردات موجودة في نفس القسم (Hail to you / the pride of our race / the trusted advocate / that He may forgive us our sins).
+
+**النتيجة:** صفر فقرة من غير إنجليزي في الملفات التسعة (كان ٢٠٠). tsc نضيف، vite build نجح. ملاحظة: `other.json` كل عناوينه وأقسامه كانت بلا إنجليزي خالص — دلوقتي كاملة.
