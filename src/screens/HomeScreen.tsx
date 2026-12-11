@@ -12,13 +12,13 @@ import {
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useMarks, useReading, useSettings } from '../state/AppState';
-import { CrossDivider } from '../components/CrossDivider';
+import { Braid } from '../components/Ornament';
 import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
-import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, SearchIcon } from '../components/icons';
+import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
 export function HomeScreen() {
   const t = useT();
@@ -64,6 +64,47 @@ export function HomeScreen() {
     title: sectionTitle ? `${sectionTitle} · ${sectionLabel}` : sectionLabel,
   });
 
+  const quick = [
+    {
+      key: 'prayers',
+      label: t('prayersTitle'),
+      meta: formatNumber(hours.length, language),
+      icon: <ListIcon size={15} />,
+      go: () => navigate({ name: 'prayers' }),
+    },
+    {
+      key: 'search',
+      label: t('searchTitle'),
+      icon: <SearchIcon size={15} />,
+      go: () => navigate({ name: 'search' }),
+    },
+    {
+      key: 'plan',
+      label: t('planTitle'),
+      icon: <BookmarkIcon size={15} />,
+      go: () => navigate({ name: 'plan' }),
+    },
+    {
+      key: 'day',
+      label: t('dayTitle'),
+      icon: <BookIcon size={15} />,
+      go: () => navigate({ name: 'day' }),
+    },
+    {
+      key: 'tasbeha',
+      label: t('tasbehaTitle'),
+      icon: <MarkIcon size={15} />,
+      go: () => navigate({ name: 'tasbeha' }),
+    },
+    {
+      key: 'marks',
+      label: t('marksTitle'),
+      meta: marks.length > 0 ? formatNumber(marks.length, language) : undefined,
+      icon: <BookmarkIcon size={15} />,
+      go: () => navigate({ name: 'favorites' }),
+    },
+  ];
+
   return (
     <div className="screen screen--home">
       <HomeMasthead />
@@ -72,36 +113,21 @@ export function HomeScreen() {
 
       <DailyVerseCard />
 
-      <CrossDivider />
+      <Braid />
 
-      <button type="button" className="search-entry" onClick={() => navigate({ name: 'prayers' })}>
-        <ListIcon size={15} />
-        <span>{t('prayersEntry')}</span>
-        <span className="search-entry__count">{formatNumber(hours.length, language)}</span>
-      </button>
-
-      <button type="button" className="search-entry" onClick={() => navigate({ name: 'search' })}>
-        <SearchIcon size={15} />
-        <span>{t('searchTitle')}</span>
-      </button>
-
-      <button type="button" className="search-entry" onClick={() => navigate({ name: 'plan' })}>
-        <ListIcon size={15} />
-        <span>{t('planTitle')}</span>
-      </button>
-
-      <button type="button" className="search-entry" onClick={() => navigate({ name: 'day' })}>
-        <BookIcon size={15} />
-        <span>{t('dayTitle')}</span>
-      </button>
-
-      <button type="button" className="search-entry" onClick={() => navigate({ name: 'favorites' })}>
-        <BookmarkIcon size={15} />
-        <span>{t('marksTitle')}</span>
-        {marks.length > 0 ? (
-          <span className="search-entry__count">{formatNumber(marks.length, language)}</span>
-        ) : null}
-      </button>
+      <nav className="quick" aria-label={t('quickTitle')}>
+        {quick.map((item) => (
+          <button key={item.key} type="button" className="quick__card" onClick={item.go}>
+            <span className="quick__icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span>
+              <span className="quick__label">{item.label}</span>
+              {item.meta ? <span className="quick__meta">{item.meta}</span> : null}
+            </span>
+          </button>
+        ))}
+      </nav>
 
       {lastHour && lastProgress ? (
         <button

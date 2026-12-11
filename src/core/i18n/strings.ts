@@ -296,6 +296,36 @@ const ar = {
   verseNotifyClear: 'اقفله',
   verseNotifyGapNote:
     'مفيش إشعار في الأيام اللي مزمورها مش في النسخة دي، لأن الإشعار بيوصل بنص الآية.',
+  // التبويب السفلي ولوحة الرئيسية
+  navHome: 'الرئيسية',
+  navHours: 'الصلوات',
+  navToday: 'الطقس',
+  navTasbeha: 'التسبيح',
+  navMarks: 'تحديداتي',
+  a11yPrimaryNav: 'التنقّل الأساسي',
+  nowHourLabel: 'الساعة الحالية',
+  nowHourLeft: 'فاضل {n} دقيقة',
+  nowHourStart: 'ابدأ الصلاة',
+  nowHourContinue: 'تابع من حيث وقفت',
+  quickTitle: 'اختصارات',
+
+  // التسبيح
+  tasbehaTitle: 'التسبيح',
+  tasbehaSubtitle: 'عدّاد التسبيحات',
+  tasbehaLead:
+    'اختار الهدف، واضغط الدايرة مع كل تسبيحة. وكل ما الهدف يخلص بتبدأ دورة جديدة، والعدّاد بيفضل محفوظ على جهازك.',
+  tasbehaTargetLabel: 'عدد التسبيحات في الدورة',
+  tasbehaTap: 'تسبيحة',
+  tasbehaUnit: 'من {target}',
+  tasbehaCycles: 'دورات: {n}',
+  tasbehaReset: 'ابدأ الدورة من الأول',
+  tasbehaResetAll: 'تصفير الكل',
+  tasbehaHint: 'العدّاد بيتحفظ لوحده، فلو قفلت التطبيق وفتحته تاني هتلاقيه زي ما هو.',
+
+  // وضع الصلاة
+  prayerMode: 'وضع الصلاة',
+  a11yPrayerMode: 'وضع الصلاة: نص بس والشاشة مابتقفلش',
+  prayerExit: 'إنهاء وضع الصلاة',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -585,6 +615,33 @@ const en: Record<StringKey, string> = {
   verseNotifyClear: 'Turn off',
   verseNotifyGapNote:
     'Days whose psalm is not in this edition get no notification, because the notification carries the verse.',
+  navHome: 'Home',
+  navHours: 'Hours',
+  navToday: 'Today',
+  navTasbeha: 'Tasbeha',
+  navMarks: 'My marks',
+  a11yPrimaryNav: 'Main navigation',
+  nowHourLabel: 'Current hour',
+  nowHourLeft: '{n} min left',
+  nowHourStart: 'Begin the prayer',
+  nowHourContinue: 'Continue where you stopped',
+  quickTitle: 'Shortcuts',
+
+  tasbehaTitle: 'Tasbeha',
+  tasbehaSubtitle: 'Prayer-bead counter',
+  tasbehaLead:
+    'Pick a target, then tap the dial for each tasbeha. When the target is reached a new round starts, and the count is kept on your device.',
+  tasbehaTargetLabel: 'Tasbehas per round',
+  tasbehaTap: 'One tasbeha',
+  tasbehaUnit: 'of {target}',
+  tasbehaCycles: 'Rounds: {n}',
+  tasbehaReset: 'Restart the round',
+  tasbehaResetAll: 'Reset all',
+  tasbehaHint: 'The counter is saved as you go, so it is still here after you close the app.',
+
+  prayerMode: 'Prayer mode',
+  a11yPrayerMode: 'Prayer mode: text only, screen stays awake',
+  prayerExit: 'Exit prayer mode',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };

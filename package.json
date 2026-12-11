@@ -19,9 +19,11 @@
     "@capacitor/core": "^9.1.1",
     "@capacitor/local-notifications": "^9.0.0",
     "@fontsource/amiri": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
     "@fontsource/eb-garamond": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/noto-naskh-arabic": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

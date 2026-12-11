@@ -1,0 +1,1200 @@
+/* ==========================================================================
+   الأجبية — الهوية المذهّبة (v3)
+   --------------------------------------------------------------------------
+   اتجاه: صفحة مخطوط طقسي مذهّب. عنّابي غامق للأسطح الرسمية، ذهب عتيق للزخرفة
+   والخطوط الشعرية، عاج دافي للورق، وحبر شبه أسود للنص. الزخرفة مرسومة بخطوط
+   رفيعة (صليب قبطي، ضفيرة، ميدالية رقم) مش تدرّجات ولا ظلال.
+
+   الملف ده بييجي بعد global.css وبيسكن فوقه: بيغيّر الجلد (ألوان، خطوط،
+   أسطح، زخرفة) وبيسيب ميكانيكا القراءة والتخطيط زي ما هي.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. tokens */
+
+:root {
+  --font-display: 'Aref Ruqaa', 'Amiri', serif;
+
+  --paper: #fbf6ea;
+  --paper-2: #fffdf6;
+  --paper-sunk: #f2e8d4;
+  --ink: #1b1510;
+  --ink-2: #4a4034;
+  --ink-3: #6d6151;
+  --rule: #e7dbc1;
+  --rule-2: #d3c0a0;
+  --rule-strong: #1b1510;
+
+  /* العنّابي: سطح الهوية (الترويسة، الأزرار، التبويب النشط). */
+  --oxblood: #5b1622;
+  --oxblood-deep: #430f19;
+  --oxblood-soft: #7c2634;
+  /* الذهب: زخرفة وخطوط شعرية بس، ومش بيتكتب بيه نص صغير على الورق. */
+  --gold: #a8823a;
+  --gold-soft: #d9c08a;
+  --gold-bright: #e8cf98;
+
+  --accent: #8c2331;
+  --accent-wash: rgba(140, 35, 49, 0.06);
+  --gold-ink: #8a6a22;
+  --mark-wash: rgba(198, 158, 52, 0.2);
+  --accent-on: #fbf6ea;
+
+  /* أسطح */
+  --surface: var(--paper-2);
+  --surface-line: #e6d6b6;
+  --nav-bg: #fffdf6;
+  --on-oxblood: #f8eed8;
+  --on-oxblood-dim: rgba(248, 238, 216, 0.7);
+
+  --radius-1: 3px;
+  --radius-2: 5px;
+  --radius-3: 10px;
+
+  --nav-h: 60px;
+  --shadow-card: 0 1px 0 rgba(91, 22, 34, 0.05), 0 8px 20px -18px rgba(27, 21, 16, 0.5);
+}
+
+html[data-theme='dark'] {
+  --paper: #100d0a;
+  --paper-2: #17130f;
+  --paper-sunk: #1d1813;
+  --ink: #f0e6d2;
+  --ink-2: #c8bba4;
+  --ink-3: #9d9080;
+  --rule: #2b241b;
+  --rule-2: #3e352a;
+  --rule-strong: #6b5f4c;
+
+  --oxblood: #3d1017;
+  --oxblood-deep: #2b0a10;
+  --oxblood-soft: #6a2230;
+  --gold: #c39a4e;
+  --gold-soft: #8a733f;
+  --gold-bright: #e2c184;
+
+  --accent: #e0ac68;
+  --accent-wash: rgba(224, 172, 104, 0.1);
+  --gold-ink: #d8b45e;
+  --mark-wash: rgba(214, 166, 84, 0.24);
+  --accent-on: #100d0a;
+
+  --surface: var(--paper-2);
+  --surface-line: #362d22;
+  --nav-bg: #14110d;
+  --on-oxblood: #f4e9d4;
+  --on-oxblood-dim: rgba(244, 233, 212, 0.66);
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ------------------------------------------------------------------ 2. shell */
+
+body {
+  background: var(--paper);
+}
+
+.app--nav {
+  /* شريط التبويب السفلي ثابت، فالمحتوى بيسيب مساحته. */
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+}
+
+.screen {
+  padding-bottom: calc(30px + var(--safe-bottom));
+}
+
+.screen--reader {
+  padding-bottom: calc(120px + var(--safe-bottom));
+}
+
+/* زخرفة الرأس: صليب قبطي ذهبي رفيع. */
+.orn {
+  display: inline-flex;
+  color: var(--gold);
+  flex: none;
+}
+
+.orn--oxblood {
+  color: var(--gold-bright);
+}
+
+/* فاصل ضفيرة ذهبي بين الأقسام الكبيرة. */
+.braid {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 22px 0;
+  color: var(--gold-soft);
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------- 3. hero / home */
+
+.screen--home {
+  padding-top: 0;
+}
+
+.masthead {
+  position: relative;
+  margin: 0 calc(-1 * var(--pad)) 0;
+  padding: calc(var(--safe-top) + 14px) calc(var(--pad) + 2px) 18px;
+  background: var(--oxblood);
+  color: var(--on-oxblood);
+  border-bottom: 1px solid var(--gold-soft);
+  overflow: hidden;
+}
+
+/* إطار ذهبي داخلي مزدوج: خط رفيع عند الحافة وخط تاني جوّه. */
+.masthead::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(232, 207, 152, 0.28);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.masthead__top {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 12px;
+}
+
+.masthead__mark {
+  color: var(--gold-bright);
+}
+
+.masthead .icon-btn {
+  color: var(--on-oxblood-dim);
+}
+
+.masthead .icon-btn:hover:not(:disabled) {
+  color: var(--on-oxblood);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.masthead__title {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.masthead__word {
+  order: 1;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--on-oxblood);
+  letter-spacing: 0;
+}
+
+html[lang='en'] .masthead__word {
+  font-family: var(--font-text);
+  font-size: 33px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.masthead__tag {
+  order: 3;
+  flex: none;
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--on-oxblood-dim);
+  text-align: center;
+}
+
+.masthead__date {
+  order: 2;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--on-oxblood-dim);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.masthead__coptic {
+  order: 4;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border: 1px solid rgba(232, 207, 152, 0.4);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.masthead__rule {
+  display: none;
+}
+
+/* بطاقة الساعة الحالية جوه الترويسة. */
+.nowcard {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(232, 207, 152, 0.42);
+  border-radius: var(--radius-1);
+  background: rgba(0, 0, 0, 0.16);
+  text-align: start;
+}
+
+.nowcard__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+
+.nowcard__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.nowcard__name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--on-oxblood);
+}
+
+.nowcard__time {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--on-oxblood-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nowcard__bar {
+  margin-top: 10px;
+  height: 2px;
+  background: rgba(232, 207, 152, 0.22);
+}
+
+.nowcard__bar > span {
+  background: var(--gold-bright);
+}
+
+.nowcard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.nowcard__hint {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--on-oxblood-dim);
+}
+
+.nowcard__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 14px;
+  border: 1px solid var(--gold-bright);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-oxblood);
+  background: transparent;
+}
+
+.nowcard__go:hover {
+  background: rgba(232, 207, 152, 0.14);
+}
+
+/* --------------------------------------------------------------- 4. day rule */
+
+.dayrule {
+  padding: 22px 0 4px;
+}
+
+.dayrule__axis {
+  background: var(--gold-soft);
+}
+
+.dayrule__track {
+  background: none;
+}
+
+.dayrule__tick {
+  background: var(--gold);
+}
+
+.dayrule__marker {
+  background: var(--oxblood);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.dayrule__num {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dayrule__now {
+  color: var(--accent);
+}
+
+/* -------------------------------------------------------------- 5. cards */
+
+.today-teaser,
+.verse,
+.continue,
+.settings__preview,
+.disclosure {
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-1);
+}
+
+.plan__done {
+  border-radius: 999px;
+  border-color: var(--gold-soft);
+  color: var(--ink-2);
+}
+
+.plan__done--on {
+  border-color: var(--oxblood);
+  background: var(--oxblood);
+  color: var(--on-oxblood);
+}
+
+.plan__day {
+  color: var(--gold-ink);
+}
+
+.plan__hour {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.plan__chip--on,
+.plan__control {
+  border-radius: var(--radius-1);
+}
+
+.today-teaser {
+  padding: 13px 15px;
+}
+
+.verse {
+  position: relative;
+  margin-top: 4px;
+  padding: 20px 18px 16px;
+  border-color: var(--gold-soft);
+}
+
+/* أقواس ذهبية في الأركان: إشارة مخطوط، مش إطار كامل. */
+.verse::before,
+.verse::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--gold);
+  pointer-events: none;
+}
+
+.verse::before {
+  top: 6px;
+  inset-inline-start: 6px;
+  border-width: 1px 0 0 1px;
+}
+
+.verse::after {
+  bottom: 6px;
+  inset-inline-end: 6px;
+  border-width: 0 1px 1px 0;
+}
+
+[dir='rtl'] .verse::before {
+  border-width: 1px 1px 0 0;
+}
+
+[dir='rtl'] .verse::after {
+  border-width: 0 0 1px 1px;
+}
+
+.verse__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .verse__title {
+  color: var(--gold-bright);
+}
+
+.verse__where {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--gold-ink);
+}
+
+.verse__text {
+  font-family: var(--font-text);
+  font-size: 20px;
+  line-height: 1.95;
+}
+
+.verse__actions .link-btn {
+  color: var(--ink-2);
+}
+
+/* مدخلات سريعة: شبكة بطاقات بدل صفوف نصّية. */
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.quick__card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.quick__card:hover {
+  border-color: var(--gold-soft);
+  background: var(--paper-2);
+}
+
+.quick__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .quick__icon {
+  color: var(--gold-bright);
+}
+
+.quick__label {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.quick__meta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.continue {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 15px;
+  border-color: var(--oxblood);
+  text-align: start;
+}
+
+.continue__label {
+  color: var(--accent);
+}
+
+.continue__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.home-footer {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------- 6. header */
+
+.app-header {
+  margin: 0 calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  background: var(--oxblood);
+  color: var(--on-oxblood);
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+.app-header--sticky::after {
+  background: linear-gradient(to bottom, rgba(91, 22, 34, 0.5), transparent);
+}
+
+.app-header__row {
+  padding: 10px 0 11px;
+}
+
+.app-header__title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--on-oxblood);
+}
+
+html[lang='en'] .app-header__title {
+  font-family: var(--font-text);
+  font-size: 18px;
+}
+
+.app-header__eyebrow {
+  color: var(--gold-bright);
+}
+
+.app-header__subtitle {
+  color: var(--on-oxblood-dim);
+}
+
+.app-header .icon-btn {
+  color: var(--on-oxblood-dim);
+}
+
+.app-header .icon-btn:hover:not(:disabled) {
+  color: var(--on-oxblood);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-header__footer .progress__fill,
+.progress--hairline .progress__fill {
+  background: var(--gold-bright);
+}
+
+/* ---------------------------------------------------------------- 7. atoms */
+
+.btn {
+  border-radius: var(--radius-1);
+  border-color: var(--rule-2);
+  background: var(--surface);
+}
+
+.btn--primary {
+  background: var(--oxblood);
+  border-color: var(--oxblood);
+  color: var(--on-oxblood);
+}
+
+.btn--primary:hover {
+  background: var(--oxblood-deep);
+  border-color: var(--oxblood-deep);
+}
+
+.btn--danger {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.caption {
+  color: var(--ink-3);
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.badge {
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-ink);
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------- 8. ledger */
+
+.ledger {
+  margin-top: 18px;
+}
+
+.screen--prayers .ledger__head,
+.ledger__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+.ledger__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ledger__note {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.hour-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 2px 15px;
+  border-bottom: 1px solid var(--rule);
+  text-align: start;
+}
+
+.hour-row__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--oxblood);
+  background: var(--paper-2);
+}
+
+html[data-theme='dark'] .hour-row__num {
+  color: var(--gold-bright);
+}
+
+.hour-row__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.hour-row__meta {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-row__theme {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-text);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.hour-row__go {
+  color: var(--gold);
+  margin-top: 8px;
+}
+
+.hour-row__bar {
+  grid-column: 2 / -1;
+  margin-top: 9px;
+}
+
+.hour-row:hover .hour-row__name {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------- 9. reader */
+
+.reader-section__header {
+  padding-top: 26px;
+}
+
+.reader-section__header {
+  padding-top: 30px;
+  border-top: 1px solid var(--gold-soft);
+  margin-top: 26px;
+}
+
+.reader__section-slot:first-child .reader-section__header {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 6px;
+}
+
+.reader-section__kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--oxblood);
+  background: var(--paper-2);
+}
+
+html[data-theme='dark'] .reader-section__kicker {
+  color: var(--gold-bright);
+}
+
+.reader-section__title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .reader-section__title {
+  color: var(--gold-bright);
+}
+
+.reader-section__reference {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.reader-divider__line {
+  background: var(--gold-soft);
+}
+
+.reader-divider__label {
+  color: var(--gold-ink);
+}
+
+.reader-section__body {
+  font-family: var(--font-text);
+}
+
+.paragraph-coptic {
+  color: var(--gold-ink);
+}
+
+.hl {
+  background: var(--mark-wash);
+  border-radius: 3px;
+}
+
+.hl__note-dot {
+  background: var(--gold);
+}
+
+.reader-toolbar {
+  background: var(--nav-bg);
+  border-top: 1px solid var(--gold-soft);
+  border-radius: 0;
+}
+
+.reader-toolbar__count {
+  color: var(--ink-3);
+}
+
+/* وضع الصلاة: الشاشة كلها نص، والزخرفة تختفي. */
+.is-prayer .app-header,
+.is-prayer .reader-toolbar,
+.is-prayer .mark-bar,
+.is-prayer .reader-end,
+.is-prayer .reader-note,
+.is-prayer .banner {
+  display: none !important;
+}
+
+.screen--reader.is-prayer {
+  padding-bottom: calc(40px + var(--safe-bottom));
+}
+
+.reader--prayer .paragraph {
+  font-size: calc(21px * var(--font-scale));
+  line-height: 2.05;
+}
+
+.reader--prayer .reader-section__header {
+  padding-top: 34px;
+}
+
+.is-prayer {
+  padding-bottom: calc(40px + var(--safe-bottom)) !important;
+}
+
+.prayer-exit {
+  position: fixed;
+  top: calc(var(--safe-top) + 10px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------------ 10. sheets */
+
+.sheet__panel,
+.sheet__panel--note {
+  background: var(--paper-2);
+  border-top: 1px solid var(--gold-soft);
+  border-radius: var(--radius-3) var(--radius-3) 0 0;
+}
+
+.sheet__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.sheet__quote {
+  border-inline-start: 2px solid var(--gold-soft);
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------- 11. settings & lists */
+
+.group__label {
+  color: var(--gold-ink);
+  letter-spacing: 0.06em;
+}
+
+.row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.row__label {
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.row__hint {
+  color: var(--ink-3);
+}
+
+.settings__preview {
+  padding: 16px;
+}
+
+/* ------------------------------------------------------------ 12. bottom nav */
+
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: stretch;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--nav-bg);
+  border-top: 1px solid var(--gold-soft);
+  backdrop-filter: saturate(120%);
+}
+
+.nav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1.1;
+  transition: color 120ms ease;
+}
+
+.nav__item svg {
+  opacity: 0.85;
+}
+
+.nav__item[aria-current='page'] {
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .nav__item[aria-current='page'] {
+  color: var(--gold-bright);
+}
+
+.nav__item[aria-current='page'] svg {
+  opacity: 1;
+}
+
+.nav__item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 0 0 2px 2px;
+}
+
+.nav__item:hover {
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------- 13. tasbeha */
+
+.tasbeha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 18px;
+}
+
+.tasbeha__lead {
+  max-width: 26rem;
+  margin-bottom: 18px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.tasbeha__targets {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.tasbeha__chip {
+  min-width: 62px;
+  padding: 7px 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbeha__chip[aria-pressed='true'] {
+  border-color: var(--oxblood);
+  background: var(--oxblood);
+  color: var(--on-oxblood);
+}
+
+.tasbeha__dial {
+  position: relative;
+  width: min(74vw, 268px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--gold-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.tasbeha__dial::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tasbeha__ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.tasbeha__ring circle {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.tasbeha__ring .track {
+  stroke: var(--paper-sunk);
+}
+
+.tasbeha__ring .fill {
+  stroke: var(--oxblood);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 160ms ease;
+}
+
+html[data-theme='dark'] .tasbeha__ring .fill {
+  stroke: var(--gold);
+}
+
+.tasbeha__count {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tasbeha__num {
+  /* الأرقام العربية-الهندية مش في خط العرض، فالعدد بخط النص. */
+  font-family: var(--font-text);
+  font-size: 60px;
+  line-height: 1.1;
+  color: var(--oxblood);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbeha__unit {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.tasbeha__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.tasbeha__cycles {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbeha__hint {
+  margin-top: 16px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- 14. wide screens */
+
+@media (min-width: 640px) {
+  .masthead {
+    border-radius: 0 0 var(--radius-2) var(--radius-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasbeha__ring .fill {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------- 15. الطقس (تقويم اليوم) */
+
+.screen--today .today__section {
+  border: 0;
+  background: none;
+  border-radius: 0;
+  margin-top: 26px;
+}
+
+.screen--today .today__section-head {
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+.screen--today .today__section-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .screen--today .today__section-title {
+  color: var(--gold-bright);
+}
+
+.screen--today .today__reading {
+  border-bottom: 1px solid var(--rule);
+}
+
+.screen--today .today__slot {
+  color: var(--ink-3);
+}
+
+.today__coptic {
+  margin-top: 20px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--gold-soft);
+  border-bottom: 2px solid var(--gold);
+  /* التاريخ أرقام عربية-هندية: خط النص بيقراها أوضح من خط العرض. */
+  font-family: var(--font-text);
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--oxblood);
+  text-align: center;
+}
+
+html[data-theme='dark'] .today__coptic {
+  color: var(--gold-bright);
+}
+
+.today__key {
+  color: var(--gold-ink);
+}
+
+/* وضع الصلاة: مساحة تحت زر الخروج عشان ما يغطّيش أول سطر. */
+.is-prayer .reader {
+  padding-top: 34px;
+}
+
+/* التسبيح في نص الشاشة عموديًا. */
+.tasbeha {
+  justify-content: center;
+  min-height: calc(100dvh - 240px);
+}

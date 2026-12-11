@@ -14,6 +14,8 @@ import { DayScreen } from './screens/DayScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrayersScreen } from './screens/PrayersScreen';
 import { LegalScreen } from './screens/LegalScreen';
+import { TasbehaScreen } from './screens/TasbehaScreen';
+import { BottomNav } from './components/BottomNav';
 import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
@@ -34,12 +36,15 @@ function AppShell() {
     window.scrollTo({ top: 0 });
   }, [routeKey(route), route.name]);
 
+  // القارئ ووضع الصلاة بياخدوا الشاشة كلها؛ شريط التبويب بيختفي.
+  const showNav = route.name !== 'hour';
+
   if (!hydrated) {
     return <div className="boot" aria-busy="true" aria-label={t('appLoading')} />;
   }
 
   return (
-    <main className="app">
+    <main className={showNav ? 'app app--nav' : 'app'}>
       {route.name === 'home' ? <HomeScreen /> : null}
       {route.name === 'hour' ? (
         <HourScreen
@@ -58,8 +63,10 @@ function AppShell() {
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
+      {route.name === 'tasbeha' ? <TasbehaScreen /> : null}
       {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
+      {showNav ? <BottomNav current={route.name} /> : null}
     </main>
   );
 }

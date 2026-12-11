@@ -21,7 +21,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
-import { ArrowUpIcon, ListIcon } from '../components/icons';
+import { ArrowUpIcon, CloseIcon, ListIcon, MarkIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { useT } from '../hooks/useT';
@@ -65,6 +65,34 @@ export function HourScreen({
   const pendingRef = useRef<PendingSelection | null>(null);
   const clearTimer = useRef<number | null>(null);
   const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null);
+  const [prayerMode, setPrayerMode] = useState(false);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+
+  /**
+   * وضع الصلاة: نص بس والشاشة مابتقفلش. قفل الشاشة بيتبعت من المتصفح/الويب-فيو
+   * وبيترجع لوحده لما الوضع يتقفل أو الصفحة تختفي.
+   */
+  useEffect(() => {
+    if (!prayerMode) return;
+    let released = false;
+    const wakeLock = (navigator as Navigator & {
+      wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+    }).wakeLock;
+    wakeLock
+      ?.request('screen')
+      .then((lock) => {
+        if (released) void lock.release();
+        else wakeLockRef.current = lock;
+      })
+      .catch(() => {
+        // الجهاز مش سامح بقفل الشاشة؛ الوضع بيفضل شغال بدون القفل.
+      });
+    return () => {
+      released = true;
+      void wakeLockRef.current?.release();
+      wakeLockRef.current = null;
+    };
+  }, [prayerMode]);
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
   const offsetsRef = useRef<number[]>([]);
@@ -483,7 +511,13 @@ export function HourScreen({
   const nextSummary = nextId ? getHourSummary(nextId) : undefined;
 
   return (
-    <div className="screen screen--reader">
+    <div className={prayerMode ? 'screen screen--reader is-prayer' : 'screen screen--reader'}>
+      {prayerMode ? (
+        <button type="button" className="prayer-exit" onClick={() => setPrayerMode(false)}>
+          <CloseIcon size={12} />
+          {t('prayerExit')}
+        </button>
+      ) : null}
       <AppHeader
         sticky
         onBack={goBack}
@@ -491,9 +525,14 @@ export function HourScreen({
         title={hourName}
         subtitle={time}
         actions={
-          <IconButton label={t('a11yContents')} onClick={() => setContentsOpen(true)}>
-            <ListIcon size={18} />
-          </IconButton>
+          <>
+            <IconButton label={t('a11yPrayerMode')} onClick={() => setPrayerMode(true)}>
+              <MarkIcon size={17} />
+            </IconButton>
+            <IconButton label={t('a11yContents')} onClick={() => setContentsOpen(true)}>
+              <ListIcon size={18} />
+            </IconButton>
+          </>
         }
         footer={
           state.status === 'ready' ? (
@@ -537,7 +576,7 @@ export function HourScreen({
       {state.status === 'ready' ? (
         <>
 
-          <div className="reader" onClick={onReaderClick}>
+          <div className={prayerMode ? 'reader reader--prayer' : 'reader'} onClick={onReaderClick}>
             {state.hour.sections.map((section, index) => (
               <div
                 key={section.id}
