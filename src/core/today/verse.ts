@@ -15,6 +15,7 @@
 import { loadHour } from '../agpeya';
 import psalmIndexJson from '../agpeya/psalmIndex.json';
 import type { HourId, LanguageCode, Paragraph, Section } from '../agpeya/schema';
+import { formatNumber } from '../i18n/strings';
 import { READING_SLOTS, loadLiturgyDay } from '../liturgy';
 import type { LiturgyDay, Localized, ReadingKey } from '../liturgy';
 
@@ -168,6 +169,15 @@ export async function resolveDailyVerse(date: Date): Promise<DailyVerseResult> {
   const day = await loadLiturgyDay(date);
   if (!day) return { status: 'no-day', dateISO };
   return verseForDay(day, dateISO);
+}
+
+/**
+ * مرجع السطر نفسه: المزمور اللي السطر مطبوع فيه، من غير أرقام آيات — لأن
+ * نسخة الأجبية دي مش مرقّمة بالآيات، وقراءة اليوم ممكن تكون جزء من المزمور
+ * مش السطر المختار. المرجع بيغطي السطر لأنه المزمور كله.
+ */
+export function psalmReference(verse: DailyVerse, language: LanguageCode): string {
+  return language === 'ar' ? `مزمور ${formatNumber(verse.psalmNumber, 'ar')}` : `Psalm ${verse.psalmNumber}`;
 }
 
 /** نص الآية بلغة القارئ، مع بيان إن مكنش ليها ترجمة إنجليزية في النص. */

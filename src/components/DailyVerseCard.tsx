@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatReference } from '../core/liturgy';
 import { formatNumber } from '../core';
-import { resolveDailyVerse, verseText } from '../core/today/verse';
+import { psalmReference, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
 import { favoriteId } from '../core/favorites/store';
 import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
@@ -57,7 +57,7 @@ export function DailyVerseCard() {
       header: t('verseTitle'),
       sectionTitle,
       slotLabel,
-      reference: formatNumber(formatReference(verse.readingReference, imageLanguage), imageLanguage),
+      reference: psalmReference(verse, imageLanguage),
     };
   }, [verse, text, language, sectionTitle, slotLabel, t]);
 
@@ -118,9 +118,6 @@ export function DailyVerseCard() {
             «{text.text}»
           </p>
           {text.missingEnglish ? <p className="verse__note">{t('verseNoEnglish')}</p> : null}
-          <p className="verse__ref">
-            {t('verseRefLabel', { ref: formatNumber(formatReference(verse.readingReference, language), language) })}
-          </p>
 
           <div className="verse__actions">
             <button
@@ -146,7 +143,13 @@ export function DailyVerseCard() {
         </>
       ) : null}
 
-      <p className="verse__rule">{t('verseRule')}</p>
+      <p className="verse__rule">
+        {t('verseRule', {
+          ref: verse
+            ? formatNumber(formatReference(verse.readingReference, language), language)
+            : '—',
+        })}
+      </p>
 
       <VerseShareSheet
         open={shareOpen}
