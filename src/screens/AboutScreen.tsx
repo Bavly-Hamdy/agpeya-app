@@ -74,6 +74,9 @@ export function AboutScreen() {
       <CrossDivider />
 
       <h2 className="section-heading">{t('sourcesTitle')}</h2>
+      <p className="about-text about-text--muted" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+        {t('licenceShortOne')} {t('licenceShortTwo')}
+      </p>
       <ul className="source-list">
         {sources.map((source) => (
           <li key={source.id} className="source">
@@ -84,9 +87,6 @@ export function AboutScreen() {
             <p className="source__edition">{source.edition}</p>
             <p className="source__role source__arabic" lang="ar" dir="rtl">
               {source.role}
-            </p>
-            <p className="source__note source__arabic" lang="ar" dir="rtl">
-              {t('licenceShortOne')} {t('licenceShortTwo')}
             </p>
             <p className="source__meta">
               {t('accessedAtLabel')}: {formatNumber(formatDate(source.accessedAt, language), language)}
