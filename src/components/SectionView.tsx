@@ -18,9 +18,27 @@ interface SectionViewProps {
   language: LanguageCode;
   index: number;
   hourId: HourId;
+  /** فتح ملاحظة مربوطة بتحديد من جوه الصلاة نفسها. */
+  onOpenNote?: (markId: string) => void;
 }
 
-export function SectionView({ section, language, index, hourId }: SectionViewProps) {
+/** ملاحظة تحريرية: مقفولة في الأصل، وبتتفتح بس لما القارئ يلمس أيقونة المعلومات. */
+function EditorialNote({ text, gap = false }: { text: string; gap?: boolean }) {
+  const t = useT();
+  return (
+    <details className={gap ? 'reader-note-details reader-note-details--gap' : 'reader-note-details'}>
+      <summary className="reader-note-details__summary">
+        <span className="reader-note-details__icon" aria-hidden="true">
+          i
+        </span>
+        <span className="reader-note-details__label">{t('editorialNoteLabel')}</span>
+      </summary>
+      <p className="reader-note-details__body">{text}</p>
+    </details>
+  );
+}
+
+export function SectionView({ section, language, index, hourId, onOpenNote }: SectionViewProps) {
   const t = useT();
   const marks = useMarks();
   const { addParagraph } = useMarksActions();
@@ -56,7 +74,7 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
         {reference ? <p className="reader-section__reference">{reference}</p> : null}
       </header>
 
-      {section.note ? <p className="reader-note">{section.note}</p> : null}
+      {section.note ? <EditorialNote text={section.note} /> : null}
 
       <div className="reader-section__body">
         {section.paragraphs.map((paragraph, paragraphIndex) => {
@@ -86,10 +104,21 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
             )
             .map((mark) => {
               const range = locateMark(text, mark);
-              return range ? { id: mark.id, start: range.start, end: range.end } : null;
+              return range
+                ? {
+                    id: mark.id,
+                    start: range.start,
+                    end: range.end,
+                    hasNote: Boolean(mark.note && mark.note.trim()),
+                  }
+                : null;
             })
-            .filter((item): item is { id: string; start: number; end: number } => item !== null);
+            .filter(
+              (item): item is { id: string; start: number; end: number; hasNote: boolean } =>
+                item !== null,
+            );
           const marked = paragraphMarks.length > 0;
+          const notedIds = new Set(paragraphMarks.filter((m) => m.hasNote).map((m) => m.id));
 
           // القبطي بين قوسين زي طبعة المستخدم. رابط الكلمة الواحدة (U+2060)
           // بيمنع القوس إنه يقع لوحده في آخر السطر أو أوله.
@@ -150,25 +179,49 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
                 {copticLead}
                 {segmentByMarks(text, paragraphMarks).map((segment, segmentIndex) =>
                   segment.markId ? (
-                    <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
-                      {segment.text}
-                    </mark>
+                    notedIds.has(segment.markId) ? (
+                      <mark
+                        className="hl hl--noted"
+                        key={`${segment.markId}-${segmentIndex}`}
+                        data-mark-id={segment.markId}
+                        role="button"
+                        tabIndex={0}
+                        title={t('openNoteHint')}
+                        onClick={() => onOpenNote?.(segment.markId as string)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            onOpenNote?.(segment.markId as string);
+                          }
+                        }}
+                      >
+                        {segment.text}
+                        <span className="hl__note-dot" aria-hidden="true" />
+                      </mark>
+                    ) : (
+                      <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
+                        {segment.text}
+                      </mark>
+                    )
                   ) : (
                     <span key={`plain-${segmentIndex}`}>{segment.text}</span>
                   ),
                 )}
               </p>
               {coptic && !paragraph.copticBefore ? copticNode : null}
-              {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
+              {paragraph.note ? <EditorialNote text={paragraph.note} /> : null}
             </div>
           );
         })}
         {bodyGaps > 0 ? (
-          <p className="reader-note reader-note--gap">
-            {language === 'ar'
-              ? t('missingArabicLines', { n: formatNumber(bodyGaps, language) })
-              : t('missingEnglishLines', { n: formatNumber(bodyGaps, language) })}
-          </p>
+          <EditorialNote
+            text={
+              language === 'ar'
+                ? t('missingArabicLines', { n: formatNumber(bodyGaps, language) })
+                : t('missingEnglishLines', { n: formatNumber(bodyGaps, language) })
+            }
+            gap
+          />
         ) : null}
       </div>
     </section>

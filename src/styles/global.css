@@ -41,7 +41,7 @@
   --gold: #b8892b;
   --gold-ink: #8a6a22;
   /* القلم الفسفوري: غسلة ذهب خفيفة على الرَّق. */
-  --mark-wash: rgba(184, 137, 43, 0.3);
+  --mark-wash: rgba(184, 137, 43, 0.34);
   --accent-on: #f8f2e6;
 
   /* مقياس المسافات والحواف — كل الشاشات بتستهلكه. */
@@ -83,7 +83,7 @@ html[data-theme='dark'] {
   --accent-wash: rgba(217, 164, 94, 0.1);
   --gold: #c9a227;
   --gold-ink: #d8b45e;
-  --mark-wash: rgba(201, 162, 39, 0.28);
+  --mark-wash: rgba(201, 162, 39, 0.3);
   --accent-on: #12100c;
 
   color-scheme: dark;
@@ -1129,17 +1129,21 @@ html[lang='en'] .reader-section__title {
    box-decoration-break بيخلي الشريط يمشي مع السطر لما النص يلتف. */
 .hl {
   background-color: transparent;
+  /* قلم فسفوري: ذهبي شفاف على الورق، ماسك الحروف مش صندوق السطر. */
   background-image: linear-gradient(
     to bottom,
-    transparent 0,
-    var(--mark-wash) 15%,
-    var(--mark-wash) 86%,
-    transparent 100%
+    transparent 14%,
+    var(--mark-wash) 24%,
+    var(--mark-wash) 84%,
+    transparent 93%
   );
-  -webkit-box-decoration-break: clone;
+  border-radius: 3px;
+  padding: 0.02em 0.08em;
+  margin: 0 -0.04em;
   box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   color: inherit;
-  padding: 0.04em 0;
+  cursor: pointer;
 }
 
 .hl:active {
@@ -3145,4 +3149,76 @@ html[data-theme='dark'] {
 
 [dir='rtl'] .disclosure[open] .disclosure__chevron {
   transform: rotate(135deg);
+}
+
+/* علامة صغيرة على التحديد اللي عليه ملاحظة */
+.hl--noted {
+  position: relative;
+}
+
+.hl__note-dot {
+  display: inline-block;
+  inline-size: 5px;
+  block-size: 5px;
+  margin-inline-start: 3px;
+  vertical-align: 0.35em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* الملاحظات التحريرية مقفولة، وبتتفتح من أيقونة المعلومات */
+.reader-note-details {
+  margin: 10px 0 2px;
+}
+
+.reader-note-details__summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.reader-note-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+.reader-note-details__label {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.reader-note-details__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  border: var(--hairline) solid var(--rule-2);
+  border-radius: 50%;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.reader-note-details[open] .reader-note-details__label {
+  display: none;
+}
+
+.reader-note-details__body {
+  margin: 2px 0 0;
+  padding-inline-start: 23px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
 }
