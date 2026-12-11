@@ -6,15 +6,6 @@ import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
 
-function rightsStatusLabel(
-  status: 'unverified' | 'cleared' | 'public_domain',
-  t: ReturnType<typeof useT>,
-): string {
-  if (status === 'cleared') return t('rightsCleared');
-  if (status === 'public_domain') return t('rightsPublicDomain');
-  return t('rightsUnverified');
-}
-
 export function AboutScreen() {
   const t = useT();
   const { language } = useSettings();
@@ -82,7 +73,6 @@ export function AboutScreen() {
           <li key={source.id} className="source">
             <div className="source__head">
               <p className="source__name">{source.name}</p>
-              <span className="badge">{rightsStatusLabel(source.rights.status, t)}</span>
             </div>
             <p className="source__edition">{source.edition}</p>
             <p className="source__role source__arabic" lang="ar" dir="rtl">
