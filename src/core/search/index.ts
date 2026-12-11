@@ -15,6 +15,8 @@ export interface SearchHit extends SearchPlacement {
   score: number;
   /** نفس الفقرة بالحرف في ساعات تانية. */
   alsoIn: SearchPlacement[];
+  /** عدد كلمات الفقرة، مستخدم في قاعدة ترتيب التهليل القصير. */
+  words: number;
 }
 
 interface Doc {
@@ -176,6 +178,7 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
       sectionTitle: doc.sectionTitle,
       text: doc.text,
       score,
+      words: doc.length,
       alsoIn: (index.byText.get(doc.flat) ?? [])
         .map((other) => index.docs[other])
         .filter((other) => other.hourId !== doc.hourId || other.sectionIndex !== doc.sectionIndex)
@@ -191,5 +194,15 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
     grouped.push(hit);
   }
 
-  return grouped.slice(0, limit);
+  // قاعدة مقصودة: الفقرة الكاملة بتسبق التهليل القصير (زي «هلليلويا») اللي
+  // طابق نفس البحث، والتهليل بيفضل ظاهر تحت مش بيتشال.
+  const REFRAIN_TOKENS = 3;
+  const full: SearchHit[] = [];
+  const refrains: SearchHit[] = [];
+  for (const hit of grouped) {
+    if (hit.words <= REFRAIN_TOKENS) refrains.push(hit);
+    else full.push(hit);
+  }
+
+  return [...full, ...refrains].slice(0, limit);
 }
