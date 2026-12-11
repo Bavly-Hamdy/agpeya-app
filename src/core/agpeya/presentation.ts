@@ -36,7 +36,7 @@ const NUMERIC_PARENS = /\(([\u0660-\u0669\d\s:.\-\u2013\u2014]+)\)/g;
 const DIGIT = '[\\d\\u0660-\\u0669]';
 
 export function isolateReferences(text: string): string {
-  return text.replace(NUMERIC_PARENS, (whole, inner: string) => {
+  return text.replace(NUMERIC_PARENS, (_whole, inner: string) => {
     const dashed = inner.replace(
       new RegExp(`(${DIGIT})\\s*[-\\u2013\\u2014]\\s*(?=${DIGIT})`, 'g'),
       '$1\u2013',
