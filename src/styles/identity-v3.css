@@ -1100,6 +1100,24 @@ html[data-theme='dark'] .tasbeha__num {
   color: var(--gold-bright);
 }
 
+/* الصفر العربي نقطة، فبنحطّه في ميدالية ذهبية تخلّيه يتقري رقم. */
+.tasbeha__num--zero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55em;
+  height: 1.55em;
+  font-size: 64px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background-color: rgba(176, 138, 60, 0.07);
+}
+
+html[data-theme='dark'] .tasbeha__num--zero {
+  border-color: #6b5a34;
+  background-color: rgba(201, 162, 76, 0.1);
+}
+
 /* البحث: خانة بإطار، والنتيجة على ورق أفتح. */
 /* خانة البحث سطر تحته خط ذهبي، زي سطر في الكتاب — مش صندوق. */
 .search__field {

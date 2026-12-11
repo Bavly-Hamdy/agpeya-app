@@ -111,7 +111,11 @@ export function TasbehaScreen() {
             />
           </svg>
           <span className="tasbeha__count" key={pulse}>
-            <span className="tasbeha__num">{formatNumber(state.count, language)}</span>
+            <span
+              className={`tasbeha__num${state.count === 0 ? ' tasbeha__num--zero' : ''}`}
+            >
+              {formatNumber(state.count, language)}
+            </span>
             <span className="tasbeha__unit">
               {t('tasbehaUnit', { target: formatNumber(state.target, language) })}
             </span>
