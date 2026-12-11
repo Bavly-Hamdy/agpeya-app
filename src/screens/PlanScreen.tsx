@@ -3,16 +3,17 @@ import { formatNumber, hours, loadHour, localizedText } from '../core';
 import type { HourId } from '../core';
 import {
   buildWeek,
+  readingDaysThisYear,
   getPlanState,
   markDone,
   settleWeek,
   subscribePlan,
   updatePlan,
-  yearLogCount,
   type HourMeta,
   type PlanEntry,
 } from '../core/plan';
 import { AppHeader } from '../components/AppHeader';
+import { syncPlanReminder, type ReminderStatus } from '../platform/notifications';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useReading, useReadingActions, useSettings } from '../state/AppState';
@@ -26,6 +27,7 @@ export function PlanScreen() {
   const { savePosition } = useReadingActions();
   const plan = useSyncExternalStore(subscribePlan, getPlanState, getPlanState);
   const [metas, setMetas] = useState<HourMeta[] | null>(null);
+  const [reminderStatus, setReminderStatus] = useState<ReminderStatus | null>(null);
 
   // بيانات الساعات: عدد الأقسام وأرقام المزمور والإنجيل في كل ساعة.
   useEffect(() => {
@@ -63,12 +65,15 @@ export function PlanScreen() {
       return;
     }
     const entries = Object.entries(reading.progress).filter(([, value]) => value?.updatedAt);
-    const hourPriority = entries
-      .sort((a, b) => (b[1]?.updatedAt ?? '').localeCompare(a[1]?.updatedAt ?? ''))
-      .map(([hourId]) => hourId as HourId);
-    const historyWeekdays = entries.map(([, value]) =>
-      new Date(value?.updatedAt ?? Date.now()).getDay(),
-    );
+    const recentEvents = reading.events.slice(-120);
+    const hourPriority = [...new Set([...recentEvents].reverse().map((event) => event.hourId))].concat(
+      entries
+        .sort((a, b) => (b[1]?.updatedAt ?? '').localeCompare(a[1]?.updatedAt ?? ''))
+        .map(([hourId]) => hourId as HourId),
+    ).filter((id, index, all) => all.indexOf(id) === index);
+    const historyWeekdays = recentEvents.length
+      ? recentEvents.map((event) => new Date(event.at).getDay())
+      : entries.map(([, value]) => new Date(value?.updatedAt ?? Date.now()).getDay());
     const lastSectionIndex: Partial<Record<HourId, number>> = {};
     for (const [hourId, value] of entries) {
       if (typeof value?.sectionIndex === 'number') lastSectionIndex[hourId as HourId] = value.sectionIndex;
@@ -83,6 +88,21 @@ export function PlanScreen() {
     });
     updatePlan({ ...settled, week });
   }, [metas, plan, reading.progress, today]);
+
+  // تنبيه الخطة: بيتزامن كل مرة الوقت أو الأيام يتغيّروا، وبيطلب الإذن في اللحظة دي.
+  useEffect(() => {
+    if (!plan.settings.reminder || !plan.week.length) {
+      void syncPlanReminder({ time: null, weekdays: [], title: '', body: '' }).then(setReminderStatus);
+      return;
+    }
+    const weekdays = [...new Set(plan.week.map((entry) => new Date(`${entry.date}T00:00:00`).getDay()))];
+    void syncPlanReminder({
+      time: plan.settings.reminder,
+      weekdays,
+      title: t('planTitle'),
+      body: t('planReminderBody'),
+    }).then(setReminderStatus);
+  }, [plan.settings.reminder, plan.week, t]);
 
   const hourName = (id: HourId) => {
     const summary = hours.find((hour) => hour.id === id);
@@ -176,7 +196,17 @@ export function PlanScreen() {
                 })
               }
             />
-            <span className="today__sub">{t('planReminderNote')}</span>
+            <span className="today__sub">
+              {reminderStatus === 'scheduled'
+                ? t('planReminderOn')
+                : reminderStatus === 'denied'
+                  ? t('planReminderDenied')
+                  : reminderStatus === 'unsupported'
+                    ? t('planReminderWeb')
+                    : reminderStatus === 'error'
+                      ? t('planReminderError')
+                      : t('planReminderNote')}
+            </span>
           </dd>
         </div>
       </dl>
@@ -217,7 +247,7 @@ export function PlanScreen() {
       </section>
 
       <footer className="today__notes">
-        <p>{t('planLogNote', { n: yearLogCount(plan, today.getFullYear()) })}</p>
+        <p>{t('planLogNote', { n: readingDaysThisYear(reading.events, today.getFullYear()) })}</p>
         <p>{t('planAdjustNote')}</p>
       </footer>
     </div>

@@ -199,6 +199,18 @@ export function markDone(state: PlanState, date: string): PlanState {
   };
 }
 
+/** عدد الأيام اللي فيها قراءة فعلية في سنة معيّنة، من سجل القراءة الحقيقي. */
+export function readingDaysThisYear(
+  events: { at: string }[],
+  year: number,
+): number {
+  const days = new Set<string>();
+  for (const event of events) {
+    if (event.at.startsWith(String(year))) days.add(event.at.slice(0, 10));
+  }
+  return days.size;
+}
+
 export function yearLogCount(state: PlanState, year: number): number {
   return state.log.filter((entry) => entry.done && entry.date.startsWith(String(year))).length;
 }
