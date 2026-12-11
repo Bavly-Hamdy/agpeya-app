@@ -2,11 +2,21 @@ import { HOUR_IDS, type HourId } from '../agpeya/schema';
 import type { KeyValueStorage } from '../storage';
 import { reportStorageError } from '../storage';
 
+/** عنوان القسم باللغتين، فيُعرض في الشاشة الرئيسية بلغة القارئ الحالية. */
+export interface SectionTitles {
+  ar: string | null;
+  en: string | null;
+}
+
 export interface HourProgress {
   /** رقم القسم الذي وصل إليه القارئ (0-based). */
   sectionIndex: number;
-  /** عنوان القسم وقت الحفظ، لعرضه في الشاشة الرئيسية. */
-  sectionTitle: string | null;
+  /**
+   * عنوان القسم وقت الحفظ بالعربية والإنجليزية معًا.
+   * غيابه يعني موضعًا محفوظًا بنسخة قديمة من التطبيق (كان يحفظ لغة واحدة فقط)،
+   * والشاشة الرئيسية بتحلّ العنوان من ملف الساعة نفسه في الحالة دي.
+   */
+  titles?: SectionTitles;
   /** وقت الحفظ بصيغة ISO. */
   updatedAt: string;
 }
@@ -47,9 +57,15 @@ export function parseReadingState(raw: string | null): ReadingState {
       if (!isHourIdValue(key) || !isRecord(value)) continue;
       const sectionIndex = value.sectionIndex;
       if (typeof sectionIndex !== 'number' || !Number.isFinite(sectionIndex) || sectionIndex < 0) continue;
+      const titles = isRecord(value.titles)
+        ? {
+            ar: typeof value.titles.ar === 'string' ? value.titles.ar : null,
+            en: typeof value.titles.en === 'string' ? value.titles.en : null,
+          }
+        : undefined;
       progress[key] = {
         sectionIndex: Math.floor(sectionIndex),
-        sectionTitle: typeof value.sectionTitle === 'string' ? value.sectionTitle : null,
+        ...(titles ? { titles } : {}),
         updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : new Date().toISOString(),
       };
     }
@@ -104,14 +120,15 @@ export class ReadingStore {
 
   progressFor = (hourId: HourId): HourProgress | undefined => this.state.progress[hourId];
 
-  savePosition = (hourId: HourId, sectionIndex: number, sectionTitle: string | null): void => {
+  savePosition = (hourId: HourId, sectionIndex: number, titles: SectionTitles | null): void => {
     if (!Number.isFinite(sectionIndex) || sectionIndex < 0) return;
     const index = Math.floor(sectionIndex);
     const previous = this.state.progress[hourId];
     if (
       previous &&
       previous.sectionIndex === index &&
-      previous.sectionTitle === sectionTitle &&
+      previous.titles?.ar === titles?.ar &&
+      previous.titles?.en === titles?.en &&
       this.state.lastHourId === hourId
     ) {
       return;
@@ -121,7 +138,11 @@ export class ReadingStore {
       lastHourId: hourId,
       progress: {
         ...this.state.progress,
-        [hourId]: { sectionIndex: index, sectionTitle, updatedAt: new Date().toISOString() },
+        [hourId]: {
+          sectionIndex: index,
+          ...(titles ? { titles } : {}),
+          updatedAt: new Date().toISOString(),
+        },
       },
     };
     this.commit(next);

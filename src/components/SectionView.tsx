@@ -1,3 +1,4 @@
+import { formatNumber } from '../core';
 import { isDividerSection, resolveParagraphText, resolveReference, resolveSectionTitle } from '../core';
 import type { LanguageCode, Section } from '../core';
 import { useT } from '../hooks/useT';
@@ -27,7 +28,7 @@ export function SectionView({ section, language, index }: SectionViewProps) {
   return (
     <section className="reader-section" id={`section-${index}`} aria-labelledby={`section-title-${index}`}>
       <header className="reader-section__header">
-        <p className="reader-section__kicker">{t('tocSection', { n: index + 1 })}</p>
+        <span className="reader-section__kicker">{formatNumber(index + 1, language)}</span>
         <h2 className="reader-section__title" id={`section-title-${index}`}>
           {title}
         </h2>

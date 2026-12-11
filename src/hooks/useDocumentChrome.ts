@@ -19,6 +19,6 @@ export function useDocumentChrome(): void {
     root.style.setProperty('--font-scale', String(fontMultiplier(fontStep)));
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', isDark ? '#12100D' : '#F7F2E8');
+    if (themeColor) themeColor.setAttribute('content', isDark ? '#111110' : '#FBFAF6');
   }, [language, isDark, fontStep]);
 }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { resolveSectionTitle } from '../core';
+import { formatNumber, resolveSectionTitle } from '../core';
 import type { Hour, LanguageCode } from '../core';
 import { useT } from '../hooks/useT';
 import { CloseIcon } from './icons';
@@ -52,7 +52,7 @@ export function ContentsDialog({
         <div className="sheet__header">
           <h2 className="sheet__title">{t('contents')}</h2>
           <IconButton label={t('close')} onClick={onClose}>
-            <CloseIcon />
+            <CloseIcon size={18} />
           </IconButton>
         </div>
         <ol className="sheet__list">
@@ -68,7 +68,7 @@ export function ContentsDialog({
                   onClick={() => onSelect(index)}
                 >
                   <span className="sheet__item-index" aria-hidden="true">
-                    {new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en-US').format(index + 1)}
+                    {formatNumber(index + 1, language)}
                   </span>
                   <span className="sheet__item-title">{title}</span>
                 </button>

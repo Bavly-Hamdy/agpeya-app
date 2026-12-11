@@ -6,6 +6,7 @@
  * واحدة) فيمرّ على نفس `parseAgpeyaData` الموجود في الـ schema بدون تعديل عليه.
  */
 import catalogJson from './catalog.json';
+export { clockMinutes, nowMinutes } from './clock';
 import { HOUR_IDS, parseAgpeyaData } from './schema';
 import type { AgpeyaData, Hour, HourCoverage, HourId, LanguageCode } from './schema';
 

@@ -29,17 +29,19 @@ export function AppHeader({
       <div className="app-header__row">
         {onBack ? (
           <IconButton label={backLabel ?? 'Back'} onClick={onBack} className="icon-btn--back">
-            <BackIcon />
+            <BackIcon size={19} />
           </IconButton>
-        ) : null}
+        ) : (
+          <span />
+        )}
         <div className="app-header__titles">
           {eyebrow ? <p className="app-header__eyebrow">{eyebrow}</p> : null}
           <h1 className="app-header__title">{title}</h1>
           {subtitle ? <p className="app-header__subtitle">{subtitle}</p> : null}
         </div>
-        {actions ? <div className="app-header__actions">{actions}</div> : null}
+        <div className="app-header__actions">{actions}</div>
       </div>
-      {footer}
+      {footer ? <div className="app-header__footer">{footer}</div> : null}
     </header>
   );
 }
