@@ -1,31 +1,46 @@
 import { useState } from 'react';
 import { formatDate, formatNumber, getHourSummary, localizedText } from '../core';
 import { shorten } from '../core/today/verse';
-import { MAX_FAVORITES } from '../core/favorites/store';
+import { MAX_MARKS } from '../core/marks/store';
+import type { Mark } from '../core/marks/store';
 import { AppHeader } from '../components/AppHeader';
+import { NoteSheet } from '../components/NoteSheet';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
-import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
+import { useMarks, useMarksActions, useSettings } from '../state/AppState';
 
-/** المفضلة: سطور محفوظة بمواضعها، كل واحد بيفتح القارئ على السطر نفسه. */
+/**
+ * صفحة التحديدات: كل اللي اتعلّم بالقلم الفسفوري في مكان واحد، بنوته،
+ * وبيفتح القارئ على نفس السطر. مفيش قايمة تانية للمحفوظ: السطر المحفوظ
+ * القديم بقى تحديد على الفقرة كلها وقت التحميل.
+ */
 export function FavoritesScreen() {
   const t = useT();
   const { language } = useSettings();
-  const favorites = useFavorites();
-  const { remove, clear } = useFavoritesActions();
+  const marks = useMarks();
+  const { remove, clear, setNote } = useMarksActions();
   const [status, setStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState<Mark | null>(null);
 
   return (
     <div className="screen screen--favorites">
       <AppHeader
         onBack={goBack}
         backLabel={t('a11yBack')}
-        title={t('favoritesTitle')}
-        subtitle={favorites.length ? t('favoritesCount', { n: favorites.length }) : undefined}
+        title={t('marksTitle')}
+        subtitle={
+          marks.length === 1
+            ? t('marksCountOne')
+            : marks.length === 2
+              ? t('marksCountTwo')
+              : marks.length
+                ? t('marksCount', { n: marks.length })
+                : undefined
+        }
       />
 
-      <p className="favorites__lead">{t('favoritesLead')}</p>
+      <p className="favorites__lead">{t('marksLead')}</p>
 
       {status ? (
         <p className="favorites__status" role="status">
@@ -33,64 +48,79 @@ export function FavoritesScreen() {
         </p>
       ) : null}
 
-      {favorites.length === 0 ? (
+      {marks.length === 0 ? (
         <div className="favorites__empty">
-          <p>{t('favoritesEmpty')}</p>
+          <p>{t('marksEmpty')}</p>
           <button type="button" className="link-btn link-btn--tap" onClick={() => navigate({ name: 'day' })}>
-            {t('favoritesEmptyAction')}
+            {t('marksEmptyAction')}
           </button>
         </div>
       ) : (
         <ul className="favorites">
-          {favorites.map((line) => {
-            const summary = getHourSummary(line.hourId);
+          {marks.map((mark) => {
+            const summary = getHourSummary(mark.hourId);
             const hourName = summary ? localizedText(summary.name, language) : '';
-            const sectionTitle = line.sectionTitle[language] ?? line.sectionTitle.ar ?? '';
-            const text = (language === 'en' ? line.en : line.ar) ?? line.ar;
-            const latin = language === 'en' && Boolean(line.en);
+            const sectionTitle = mark.sectionTitle[language] ?? mark.sectionTitle.ar ?? '';
+            const latin = mark.lang === 'en';
             return (
-              <li className="fav" key={line.id}>
+              <li className="fav" key={mark.id}>
                 <button
                   type="button"
                   className="fav__open"
-                  onClick={() => navigate({ name: 'hour', hourId: line.hourId, section: line.sectionIndex })}
+                  onClick={() => navigate({ name: 'hour', hourId: mark.hourId, section: mark.sectionIndex })}
                 >
                   <span className="fav__where">
                     {hourName}
                     {sectionTitle ? ` · ${sectionTitle}` : ''}
-                    {summary ? ` · ${t('sectionLabel', { n: line.sectionIndex + 1, total: summary.sectionCount })}` : ''}
+                    {summary ? ` · ${t('sectionLabel', { n: mark.sectionIndex + 1, total: summary.sectionCount })}` : ''}
                   </span>
                   <span className="fav__text" lang={latin ? 'en' : 'ar'} dir={latin ? 'ltr' : 'rtl'}>
-                    «{text}»
+                    {latin ? '\u201c' : '\u00ab'}
+                    <mark className="hl">{mark.quote}</mark>
+                    {latin ? '\u201d' : '\u00bb'}
                   </span>
-                  <span className="fav__meta">{t('favoritesSavedAt', { date: formatDate(line.savedAt, language) })}</span>
+                  <span className="fav__meta">{t('marksSavedAt', { date: formatDate(mark.savedAt, language) })}</span>
                 </button>
-                <button
-                  type="button"
-                  className="link-btn link-btn--tap fav__remove"
-                  aria-label={t('favoritesRemoveLine', { text: shorten(text, 40) })}
-                  onClick={() => {
-                    remove(line.id);
-                    setStatus(t('favoritesRemoved'));
-                  }}
-                >
-                  {t('favoritesRemove')}
-                </button>
+                {mark.note ? (
+                  <p className="fav__note" lang={language === 'en' ? 'en' : 'ar'} dir={language === 'en' ? 'ltr' : 'rtl'}>
+                    {mark.note}
+                  </p>
+                ) : null}
+                <div className="fav__actions">
+                  <button
+                    type="button"
+                    className="link-btn link-btn--tap"
+                    onClick={() => setEditing(mark)}
+                  >
+                    {mark.note ? t('noteEdit') : t('noteAdd')}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn link-btn--tap fav__remove"
+                    aria-label={t('marksRemoveMark', { text: shorten(mark.quote, 40) })}
+                    onClick={() => {
+                      remove(mark.id);
+                      setStatus(t('marksRemoved'));
+                    }}
+                  >
+                    {t('marksRemove')}
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
       )}
 
-      {favorites.length >= MAX_FAVORITES - 50 ? (
-        <p className="favorites__cap">{t('favoritesCapNote', { n: formatNumber(MAX_FAVORITES, language) })}</p>
+      {marks.length >= MAX_MARKS - 50 ? (
+        <p className="favorites__cap">{t('marksCapNote', { n: formatNumber(MAX_MARKS, language) })}</p>
       ) : null}
 
-      {favorites.length > 0 ? (
+      {marks.length > 0 ? (
         confirming ? (
-          <div className="confirm" role="alertdialog" aria-label={t('favoritesClear')}>
-            <p className="confirm__title">{t('favoritesClear')}</p>
-            <p className="confirm__body">{t('favoritesClearConfirm')}</p>
+          <div className="confirm" role="alertdialog" aria-label={t('marksClear')}>
+            <p className="confirm__title">{t('marksClear')}</p>
+            <p className="confirm__body">{t('marksClearConfirm')}</p>
             <div className="confirm__actions">
               <button
                 type="button"
@@ -98,7 +128,7 @@ export function FavoritesScreen() {
                 onClick={() => {
                   clear();
                   setConfirming(false);
-                  setStatus(t('favoritesRemoved'));
+                  setStatus(t('marksRemoved'));
                 }}
               >
                 {t('confirm')}
@@ -110,10 +140,28 @@ export function FavoritesScreen() {
           </div>
         ) : (
           <button type="button" className="link-btn link-btn--tap favorites__clear" onClick={() => setConfirming(true)}>
-            {t('favoritesClear')}
+            {t('marksClear')}
           </button>
         )
       ) : null}
+
+      <NoteSheet
+        open={editing !== null}
+        title={t('noteEditTitle')}
+        label={t('noteLabel')}
+        placeholder={t('notePlaceholder')}
+        quote={editing?.quote ?? ''}
+        initial={editing?.note ?? ''}
+        saveLabel={t('save')}
+        cancelLabel={t('cancel')}
+        onSave={(note) => {
+          if (!editing) return;
+          setNote(editing.id, note);
+          setEditing(null);
+          setStatus(t('noteSaved'));
+        }}
+        onCancel={() => setEditing(null)}
+      />
     </div>
   );
 }

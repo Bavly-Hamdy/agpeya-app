@@ -5,6 +5,8 @@
  */
 export * from './agpeya';
 export * from './agpeya/presentation';
+export * from './marks/offsets';
+export * from './marks/store';
 export * from './i18n/direction';
 export * from './i18n/strings';
 export * from './navigation';

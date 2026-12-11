@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import {
   formatNumber,
   getHourSummary,
@@ -6,7 +7,9 @@ import {
   localizedText,
   nextHourId,
   progressRatio,
+  logicalText,
   resolveCopticText,
+  resolveParagraphText,
   resolveRestoreIndex,
   sectionTitleAt,
 } from '../core';
@@ -19,10 +22,11 @@ import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
 import { ArrowUpIcon, ListIcon } from '../components/icons';
-import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
+import { MAX_MARKS } from '../core/marks/store';
+import { NoteSheet } from '../components/NoteSheet';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
-import { useFavorites, useFavoritesActions, useReadingActions, useSettings } from '../state/AppState';
+import { useMarks, useMarksActions, useReadingActions, useSettings } from '../state/AppState';
 
 type LoadState =
   | { status: 'loading' }
@@ -37,8 +41,8 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
   const t = useT();
   const { language, fontStep } = useSettings();
   const { savePosition, progressFor } = useReadingActions();
-  const favorites = useFavorites();
-  const { add } = useFavoritesActions();
+  const marks = useMarks();
+  const { add: addMark, setNote } = useMarksActions();
   const summary = getHourSummary(hourId);
 
   const [state, setState] = useState<LoadState>({ status: 'loading' });
@@ -48,6 +52,11 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
   const [restoredTitle, setRestoredTitle] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [pending, setPending] = useState<PendingSelection | null>(null);
+  // التحديد بيتخزّن في ref كمان: ضغطة الزرار بتلغي التحديد قبل ما الـ click يوصل.
+  const pendingRef = useRef<PendingSelection | null>(null);
+  const clearTimer = useRef<number | null>(null);
+  const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null);
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
   const offsetsRef = useRef<number[]>([]);
@@ -247,32 +256,168 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
     };
   }, [flushSave]);
 
-  const saveActiveLine = () => {
+  // تحديد الجملة: بنقيس المواضع على النص المنطقي جوه الفقرة نفسها.
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const keep = (next: PendingSelection | null) => {
+      pendingRef.current = next;
+      setPending(next);
+    };
+    const cancelClear = () => {
+      if (clearTimer.current !== null) {
+        window.clearTimeout(clearTimer.current);
+        clearTimer.current = null;
+      }
+    };
+    const read = () => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+        // مسح التحديد بيحصل بمجرد لمس الزرار، فبنستنى لحظة قبل ما نشيل الشريط.
+        if (pendingRef.current && clearTimer.current === null) {
+          clearTimer.current = window.setTimeout(() => {
+            clearTimer.current = null;
+            pendingRef.current = null;
+            setPending(null);
+          }, 900);
+        }
+        return;
+      }
+      cancelClear();
+      const range = selection.getRangeAt(0);
+      const wrapOf = (node: Node | null): HTMLElement | null => {
+        if (!node) return null;
+        const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as Element);
+        return element ? (element.closest('.paragraph-wrap') as HTMLElement | null) : null;
+      };
+      const wrap = wrapOf(range.startContainer);
+      if (!wrap || wrap !== wrapOf(range.endContainer)) {
+        keep(null);
+        return;
+      }
+      const paragraph = wrap.querySelector<HTMLElement>('p[data-mark-text]');
+      if (!paragraph || !paragraph.contains(range.startContainer) || !paragraph.contains(range.endContainer)) {
+        keep(null);
+        return;
+      }
+      const start = offsetWithin(paragraph, range.startContainer, range.startOffset);
+      const end = offsetWithin(paragraph, range.endContainer, range.endOffset);
+      const from = Math.min(start, end);
+      const to = Math.max(start, end);
+      // المسافات على الأطراف بتتشال من الحدود نفسها، عشان التحديد يلزق في الكلمة.
+      const raw = (paragraph.textContent ?? '').slice(from, to);
+      const lead = raw.length - raw.trimStart().length;
+      const quote = raw.trim();
+      if (quote.length < 2) {
+        keep(null);
+        return;
+      }
+      keep({
+        sectionIndex: Number(wrap.dataset.section ?? 0),
+        paragraphIndex: Number(wrap.dataset.p ?? 0),
+        lang: paragraph.getAttribute('lang') === 'en' ? 'en' : 'ar',
+        start: from + lead,
+        end: from + lead + quote.length,
+        quote,
+      });
+    };
+    document.addEventListener('selectionchange', read);
+    return () => {
+      document.removeEventListener('selectionchange', read);
+      cancelClear();
+    };
+  }, [state.status]);
+
+  const activeMark = marks.find(
+    (mark) =>
+      mark.hourId === hourId &&
+      mark.sectionIndex === activeParagraph.sectionIndex &&
+      mark.paragraphIndex === activeParagraph.paragraphIndex &&
+      mark.lang === language,
+  );
+
+  /** تحديد السطر الحالي بالكامل — المسار اللي مابيحتاجش سحب على الشاشة. */
+  const markActiveLine = () => {
     if (state.status !== 'ready') return;
     const { sectionIndex, paragraphIndex } = activeParagraph;
-    const current = state.hour.sections[sectionIndex];
-    const paragraph = current?.paragraphs[paragraphIndex];
-    if (!current || !paragraph?.ar) return;
-    const added = add({
+    const section = state.hour.sections[sectionIndex];
+    const paragraph = section?.paragraphs[paragraphIndex];
+    if (!section || !paragraph) return;
+    const resolved = resolveParagraphText(paragraph, language);
+    if (!resolved || resolved.fellBack) return;
+    const lang = resolved.language;
+    const existing = marks.find(
+      (mark) =>
+        mark.hourId === hourId &&
+        mark.sectionIndex === sectionIndex &&
+        mark.paragraphIndex === paragraphIndex &&
+        mark.lang === lang,
+    );
+    if (existing) {
+      setNoteTarget({ mode: 'edit', id: existing.id, quote: existing.quote, note: existing.note ?? '' });
+      return;
+    }
+    const text = logicalText(resolved.text);
+    if (text.trim().length === 0) return;
+    const result = addMark({
       hourId,
       sectionIndex,
       paragraphIndex,
-      ar: paragraph.ar,
-      en: paragraph.en,
-      sectionTitle: { ar: current.title.ar, en: current.title.en },
+      lang,
+      start: 0,
+      end: text.length,
+      quote: text,
+      note: null,
+      sectionTitle: { ar: section.title.ar, en: section.title.en },
     });
     setSaveStatus(
-      added === 'added'
-        ? t('verseSaved')
-        : added === 'full'
-          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
-          : t('verseAlreadySaved'),
+      result === 'added'
+        ? t('markAdded')
+        : result === 'full'
+          ? t('marksFull', { n: formatNumber(MAX_MARKS, language) })
+          : t('markExists'),
     );
   };
 
-  const lineSaved = favorites.some(
-    (line) => line.id === favoriteId(hourId, activeParagraph.sectionIndex, activeParagraph.paragraphIndex),
-  );
+  /** تثبيت التحديد اللي اتسحب على الشاشة، مع نوت أو من غيره. */
+  const commitSelection = (note: string | null) => {
+    const selection = pendingRef.current ?? pending;
+    if (!selection || state.status !== 'ready') return;
+    const section = state.hour.sections[selection.sectionIndex];
+    if (!section) return;
+    const result = addMark({
+      hourId,
+      sectionIndex: selection.sectionIndex,
+      paragraphIndex: selection.paragraphIndex,
+      lang: selection.lang,
+      start: selection.start,
+      end: selection.end,
+      quote: selection.quote,
+      note,
+      sectionTitle: { ar: section.title.ar, en: section.title.en },
+    });
+    setSaveStatus(
+      result === 'added'
+        ? t('markAdded')
+        : result === 'full'
+          ? t('marksFull', { n: formatNumber(MAX_MARKS, language) })
+          : t('markExists'),
+    );
+    pendingRef.current = null;
+    setPending(null);
+    setNoteTarget(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  /** ضغطة على تحديد موجود بتفتح نوتّه، عشان النوت يفضل مربوط بالسطر نفسه. */
+  const onReaderClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const target = event.target as Element | null;
+    const hit = target?.closest?.('mark.hl[data-mark-id]') as HTMLElement | null;
+    if (!hit) return;
+    const id = hit.dataset.markId;
+    const mark = marks.find((item) => item.id === id);
+    if (!mark) return;
+    setNoteTarget({ mode: 'edit', id: mark.id, quote: mark.quote, note: mark.note ?? '' });
+  };
 
   const hourName = summary ? localizedText(summary.name, language) : t('appName');
 
@@ -351,7 +496,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
       {state.status === 'ready' ? (
         <>
 
-          <div className="reader">
+          <div className="reader" onClick={onReaderClick}>
             {state.hour.sections.map((section, index) => (
               <div
                 key={section.id}
@@ -360,7 +505,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
                   sectionRefs.current[index] = element;
                 }}
               >
-                <SectionView section={section} language={language} index={index} />
+                <SectionView section={section} language={language} index={index} hourId={hourId} />
               </div>
             ))}
           </div>
@@ -400,11 +545,63 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
         </>
       ) : null}
 
+      {pending ? (
+        <div
+          className="mark-bar"
+          role="group"
+          aria-label={t('markBarLabel')}
+          onPointerDown={(event) => event.preventDefault()}
+        >
+          <button type="button" className="mark-bar__btn" onClick={() => commitSelection(null)}>
+            {t('markOnly')}
+          </button>
+          <button
+            type="button"
+            className="mark-bar__btn"
+            onClick={() => setNoteTarget({ mode: 'new', quote: pending.quote, note: '' })}
+          >
+            {t('markWithNote')}
+          </button>
+          <button
+            type="button"
+            className="mark-bar__btn mark-bar__btn--quiet"
+            onClick={() => {
+              setPending(null);
+              window.getSelection()?.removeAllRanges();
+            }}
+          >
+            {t('cancel')}
+          </button>
+        </div>
+      ) : null}
+
+      <NoteSheet
+        open={noteTarget !== null}
+        title={noteTarget?.mode === 'edit' ? t('noteEditTitle') : t('noteTitle')}
+        label={t('noteLabel')}
+        placeholder={t('notePlaceholder')}
+        quote={noteTarget?.quote ?? ''}
+        initial={noteTarget?.note ?? ''}
+        saveLabel={t('save')}
+        cancelLabel={t('cancel')}
+        onSave={(note) => {
+          if (!noteTarget) return;
+          if (noteTarget.mode === 'edit') {
+            setNote(noteTarget.id, note);
+            setNoteTarget(null);
+            setSaveStatus(t('noteSaved'));
+            return;
+          }
+          commitSelection(note);
+        }}
+        onCancel={() => setNoteTarget(null)}
+      />
+
       <ReaderToolbar
         index={activeIndex}
         total={sections.length}
-        onSaveLine={state.status === 'ready' ? saveActiveLine : undefined}
-        lineSaved={lineSaved}
+        onSaveLine={state.status === 'ready' ? markActiveLine : undefined}
+        lineSaved={Boolean(activeMark)}
       />
 
       {saveStatus ? (
@@ -447,4 +644,31 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
       ) : null}
     </div>
   );
+}
+
+interface PendingSelection {
+  sectionIndex: number;
+  paragraphIndex: number;
+  /** اللغة اللي النص المحدد معروض بيها، لأن المواضع بتتحسب على نسختها. */
+  lang: 'ar' | 'en';
+  start: number;
+  end: number;
+  quote: string;
+}
+
+type NoteTarget =
+  | { mode: 'new'; quote: string; note: string }
+  | { mode: 'edit'; id: string; quote: string; note: string };
+
+/** موضع النص جوه الفقرة، بعدّ المحارف في عُقد النص بالترتيب. */
+function offsetWithin(root: HTMLElement, node: Node, offset: number): number {
+  let total = 0;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let current = walker.nextNode();
+  while (current) {
+    if (current === node) return total + offset;
+    total += (current.textContent ?? '').length;
+    current = walker.nextNode();
+  }
+  return total;
 }
