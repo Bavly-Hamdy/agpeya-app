@@ -9,6 +9,16 @@ import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useReadingActions, useSettings } from '../state/AppState';
 
+function groupTargets(targets: StateEntry['targets']): { section: string; targets: StateEntry['targets'] }[] {
+  const groups: { section: string; targets: StateEntry['targets'] }[] = [];
+  for (const target of targets) {
+    const last = groups[groups.length - 1];
+    if (last && last.section === target.section) last.targets.push(target);
+    else groups.push({ section: target.section, targets: [target] });
+  }
+  return groups;
+}
+
 export function SearchScreen() {
   const t = useT();
   const { language } = useSettings();
@@ -147,21 +157,25 @@ export function SearchScreen() {
                 )}
               </p>
               <ul className="search__state-list">
-                {state.targets.map((target) => (
-                  <li key={target.section}>
+                {groupTargets(state.targets).map((group) => (
+                  <li key={group.section}>
                     <button
                       type="button"
                       className="search__state-target"
-                      onClick={() => void openSection(target.section)}
+                      onClick={() => void openSection(group.section)}
                     >
-                      <span className="search__state-section">{titles[target.section]?.[language] ?? target.section}</span>
-                      {quoteFor(target) ? (
-                        <span className="search__state-quote">«{quoteFor(target)}»</span>
-                      ) : (
-                        <>
-                          <span className="search__state-quote">«{target.quote}»</span>
-                          <span className="search__state-missing">{t('searchStatesNoEnglish')}</span>
-                        </>
+                      <span className="search__state-section">{titles[group.section]?.[language] ?? group.section}</span>
+                      {group.targets.map((target) =>
+                        quoteFor(target) ? (
+                          <span key={target.quote} className="search__state-quote">
+                            «{quoteFor(target)}»
+                          </span>
+                        ) : (
+                          <span key={target.quote}>
+                            <span className="search__state-quote">«{target.quote}»</span>
+                            <span className="search__state-missing">{t('searchStatesNoEnglish')}</span>
+                          </span>
+                        ),
                       )}
                     </button>
                   </li>

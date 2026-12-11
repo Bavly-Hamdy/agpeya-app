@@ -150,7 +150,7 @@ export function PlanScreen() {
               −
             </button>
             <span className="plan__value">
-              {formatNumber(plan.settings.daysPerWeek, language)} / ٧
+              {formatNumber(plan.settings.daysPerWeek, language)} / {formatNumber(7, language)}
             </span>
             <button
               type="button"

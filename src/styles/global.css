@@ -1090,6 +1090,30 @@ html[lang='en'] .reader-section__title {
   padding: 0 var(--pad);
   max-width: var(--measure);
   margin-inline: auto;
+  background: var(--paper);
+}
+
+/* The reading chrome is fixed over the text. A short paper fade above it keeps
+   a line of prayer from being sliced in half where the chrome starts. */
+.toast::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 20px;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.reader-toolbar::before,
+.toast::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 26px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------- 12. sheet */
