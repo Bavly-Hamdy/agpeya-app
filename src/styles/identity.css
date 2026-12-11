@@ -93,8 +93,12 @@ body {
 }
 
 .app--nav {
-  /* شريط التبويب السفلي ثابت، فالمحتوى بيسيب مساحته. */
-  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+  /* شريط التبويب السفلي ثابت: مساحة كاملة + هامش، فآخر سطر ما يقعدش تحته. */
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 24px);
+}
+
+.app--nav .screen {
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 24px);
 }
 
 .screen {
@@ -563,13 +567,15 @@ html[data-theme='dark'] .quick__icon {
 }
 
 .app-header__row {
-  padding: 10px 0 11px;
+  padding: 16px 0 14px;
 }
 
 .app-header__title {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1.7;
+  padding-top: 3px;
   color: var(--on-oxblood);
 }
 
@@ -1061,7 +1067,7 @@ html[data-theme='dark'] .nav__item[aria-current='page'] {
 
 .tasbeha__ring circle {
   fill: none;
-  stroke-width: 1.6;
+  stroke-width: 4.5;
 }
 
 .tasbeha__ring .track {
@@ -1089,15 +1095,17 @@ html[data-theme='dark'] .tasbeha__ring .fill {
 .tasbeha__num {
   /* الأرقام العربية-الهندية مش في خط العرض، فالعدد بخط النص. */
   font-family: var(--font-text);
-  font-size: 60px;
-  line-height: 1.1;
+  font-weight: 700;
+  font-size: 92px;
+  line-height: 1;
   color: var(--oxblood);
   font-variant-numeric: tabular-nums;
 }
 
 .tasbeha__unit {
+  margin-top: 4px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
