@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { resolveDailyVerse, shorten, verseHash, verseText } from '../core/today/verse';
-import type { DailyVerseNotification } from '../platform/notifications';
+import type { DailyVerseNotification, ReminderStatus } from '../platform/notifications';
 import { syncDailyVerse } from '../platform/notifications';
 import { useT } from './useT';
 import { useSettings } from '../state/AppState';
@@ -14,13 +14,14 @@ const BODY_LIMIT = 170;
  * بيجدول إشعار «آية اليوم» لسبعة أيام قدام، كل يوم بنص آيته هو.
  * بيتنفّذ عند فتح التطبيق وعند تغيير الوقت أو اللغة.
  */
-export function useDailyVerseNotifications(): void {
+export function useDailyVerseNotifications(): ReminderStatus | null {
+  const [status, setStatus] = useState<ReminderStatus | null>(null);
   const t = useT();
   const { verseTime, language } = useSettings();
 
   useEffect(() => {
     if (!verseTime) {
-      void syncDailyVerse({ time: null, title: '', entries: [] });
+      void syncDailyVerse({ time: null, title: '', entries: [] }).then(setStatus);
       return;
     }
     let alive = true;
@@ -40,10 +41,13 @@ export function useDailyVerseNotifications(): void {
         });
       }
       if (!alive) return;
-      await syncDailyVerse({ time: verseTime, title: t('verseTitle'), entries });
+      const next = await syncDailyVerse({ time: verseTime, title: t('verseTitle'), entries });
+      if (alive) setStatus(next);
     })();
     return () => {
       alive = false;
     };
   }, [verseTime, language, t]);
+
+  return status;
 }

@@ -8,8 +8,9 @@ import { FontStepper } from '../components/FontStepper';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
+import type { ReminderStatus } from '../platform/notifications';
 
-export function SettingsScreen() {
+export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: ReminderStatus | null }) {
   const t = useT();
   const { language, themeMode, fontStep, verseTime } = useSettings();
   const { setLanguage, setThemeMode, increaseFontStep, decreaseFontStep, setVerseTime } = useSettingsActions();
@@ -117,6 +118,7 @@ export function SettingsScreen() {
             </>
           ) : null}
         </p>
+        {verseReminderStatus === 'inexact' ? <p className="row__hint">{t('verseNotifyInexact')}</p> : null}
         <p className="row__hint">{t('verseNotifyNote')}</p>
         <p className="row__hint">{t('verseNotifyGapNote')}</p>
         <p className="row__hint">{t('planReminderWeb')}</p>

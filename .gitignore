@@ -6,8 +6,7 @@ dist-ssr/
 .vite/
 coverage/
 
-# Capacitor
-android/
+# Capacitor — مشروع أندرويد متسجّل في الريبو؛ مخرجات البناء و local.properties متجاهلة في android/.gitignore
 ios/
 .capacitor/
 

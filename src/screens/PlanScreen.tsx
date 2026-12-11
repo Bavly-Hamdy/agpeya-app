@@ -203,7 +203,9 @@ export function PlanScreen() {
                   ? t('planReminderDenied')
                   : reminderStatus === 'unsupported'
                     ? t('planReminderWeb')
-                    : reminderStatus === 'error'
+                    : reminderStatus === 'inexact'
+                      ? t('planReminderInexact')
+                      : reminderStatus === 'error'
                       ? t('planReminderError')
                       : t('planReminderNote')}
             </span>

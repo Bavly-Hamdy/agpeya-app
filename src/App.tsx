@@ -20,7 +20,7 @@ function AppShell() {
   const t = useT();
   useDocumentChrome();
   useNotificationRoutes();
-  useDailyVerseNotifications();
+  const verseReminderStatus = useDailyVerseNotifications();
   const hydrated = useHydrated();
   const route = useRoute();
 
@@ -45,7 +45,7 @@ function AppShell() {
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
-      {route.name === 'settings' ? <SettingsScreen /> : null}
+      {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
     </main>
   );
