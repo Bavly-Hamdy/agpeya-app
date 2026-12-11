@@ -1,0 +1,148 @@
+import type { LanguageCode } from '../agpeya/schema';
+import type { KeyValueStorage } from '../storage';
+import { reportStorageError } from '../storage';
+import { clampFontStep, DEFAULT_FONT_STEP } from './fontScale';
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  language: LanguageCode;
+  themeMode: ThemeMode;
+  fontStep: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  language: 'ar',
+  themeMode: 'system',
+  fontStep: DEFAULT_FONT_STEP,
+};
+
+export const SETTINGS_STORAGE_KEY = 'agpeya.settings.v1';
+
+type Listener = () => void;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** يقرأ الإعدادات المحفوظة بأمان، وأي قيمة غير معروفة ترجع للافتراضي. */
+export function parseSettings(raw: string | null): Settings {
+  if (!raw) return DEFAULT_SETTINGS;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+  if (!isRecord(parsed)) return DEFAULT_SETTINGS;
+
+  const language: LanguageCode = parsed.language === 'en' ? 'en' : 'ar';
+  const themeMode: ThemeMode =
+    parsed.themeMode === 'light' || parsed.themeMode === 'dark' || parsed.themeMode === 'system'
+      ? parsed.themeMode
+      : 'system';
+  const fontStep = typeof parsed.fontStep === 'number' ? clampFontStep(parsed.fontStep) : DEFAULT_FONT_STEP;
+
+  return { language, themeMode, fontStep };
+}
+
+function isSameSettings(a: Settings, b: Settings): boolean {
+  return a.language === b.language && a.themeMode === b.themeMode && a.fontStep === b.fontStep;
+}
+
+/**
+ * مخزن الإعدادات: حالة قابلة للقراءة والاشتراك، مع حفظ مؤجَّل حتى لا نكتب
+ * على القرص مع كل ضغطة زر.
+ */
+export class SettingsStore {
+  private state: Settings = DEFAULT_SETTINGS;
+  private listeners = new Set<Listener>();
+  private writeTimer: ReturnType<typeof setTimeout> | null = null;
+  private pending: Settings | null = null;
+  private hydrated = false;
+  private readonly storage: KeyValueStorage;
+  private readonly debounceMs: number;
+
+  constructor(storage: KeyValueStorage, debounceMs = 250) {
+    this.storage = storage;
+    this.debounceMs = debounceMs;
+  }
+
+  getState = (): Settings => this.state;
+
+  isHydrated = (): boolean => this.hydrated;
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  async hydrate(): Promise<void> {
+    try {
+      const raw = await this.storage.getItem(SETTINGS_STORAGE_KEY);
+      this.state = parseSettings(raw);
+    } catch (error) {
+      reportStorageError(error);
+    } finally {
+      this.hydrated = true;
+      this.emit();
+    }
+  }
+
+  setLanguage = (language: LanguageCode): void => {
+    this.update({ ...this.state, language });
+  };
+
+  setThemeMode = (themeMode: ThemeMode): void => {
+    this.update({ ...this.state, themeMode });
+  };
+
+  setFontStep = (fontStep: number): void => {
+    this.update({ ...this.state, fontStep: clampFontStep(fontStep) });
+  };
+
+  increaseFontStep = (): void => {
+    this.setFontStep(this.state.fontStep + 1);
+  };
+
+  decreaseFontStep = (): void => {
+    this.setFontStep(this.state.fontStep - 1);
+  };
+
+  reset = (): void => {
+    this.update(DEFAULT_SETTINGS);
+  };
+
+  /** يكتب أي تغيير معلّق فورًا. يُستدعى عند الإغلاق أو قبل قياس الحالة. */
+  async flush(): Promise<void> {
+    if (this.writeTimer) {
+      clearTimeout(this.writeTimer);
+      this.writeTimer = null;
+    }
+    const value = this.pending;
+    if (!value) return;
+    this.pending = null;
+    try {
+      await this.storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(value));
+    } catch (error) {
+      reportStorageError(error);
+    }
+  }
+
+  private update(next: Settings): void {
+    if (isSameSettings(this.state, next)) return;
+    this.state = next;
+    this.pending = next;
+    this.emit();
+    if (this.writeTimer) clearTimeout(this.writeTimer);
+    this.writeTimer = setTimeout(() => {
+      void this.flush();
+    }, this.debounceMs);
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener();
+  }
+}

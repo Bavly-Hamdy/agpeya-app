@@ -1,0 +1,213 @@
+import type { LanguageCode } from '../agpeya/schema';
+
+/**
+ * نصوص الواجهة بالعربية والإنجليزية. الطبقة الأساسية تعرف النصوص ولا تعرف React،
+ * فأي واجهة (موبايل، ويب، ديسكتوب) تستخدمها كما هي.
+ * المفاتيح نفسها في اللغتين، فأي مفتاح ناقص يظهر كخطأ في TypeScript.
+ */
+const ar = {
+  appName: 'الأجبية',
+  appTagline: 'صلوات الساعات القبطية الأرثوذكسية',
+  hoursTitle: 'الساعات',
+  hoursSubtitle: '٨ ساعات · {hours} ساعة محفوظة على الجهاز',
+  hoursSubtitleNone: '٨ ساعات · شغّال أوفلاين',
+  continueReading: 'أكمل من حيث توقفت',
+  continueHint: 'آخر موضع: {title}',
+  continueAction: 'افتح الساعة',
+  settings: 'الإعدادات',
+  about: 'عن النصوص',
+  language: 'اللغة',
+  arabic: 'عربي',
+  english: 'English',
+  appearance: 'المظهر',
+  themeSystem: 'حسب النظام',
+  themeLight: 'نهاري',
+  themeDark: 'ليلي',
+  fontSize: 'حجم الخط',
+  fontSizeHint: 'التكبير بيطبَّق على كل شاشات القراءة.',
+  sampleText: 'يا رب ارحم. يا رب ارحم.',
+  readingProgressTitle: 'مواضع القراءة',
+  readingProgressBody: 'التطبيق بيحفظ آخر قسم وصلت له في كل ساعة.',
+  resetProgress: 'امسح مواضع القراءة',
+  resetDone: 'اتمسحت',
+  resetConfirmTitle: 'مسح مواضع القراءة؟',
+  resetConfirmBody: 'هيتمسح آخر موضع في كل الساعات. النصوص نفسها مش هيتغير فيها حاجة.',
+  cancel: 'إلغاء',
+  confirm: 'امسح',
+  contents: 'الفهرس',
+  close: 'إغلاق',
+  back: 'رجوع',
+  nextHour: 'الساعة التالية',
+  endOfHour: 'تمت الساعة',
+  restoreNotice: 'رجعت لآخر موضع: {title}',
+  startOver: 'ابدأ من الأول',
+  loadingHour: 'بيتم تحضير الساعة…',
+  loadErrorTitle: 'مش قادر أحمّل الساعة',
+  loadErrorBody: 'بيانات الساعة موجودة على الجهاز لكن فحصها فشل. جرّب تاني، ولو المشكلة كملت ابعتلي الرسالة دي.',
+  retry: 'حاول تاني',
+  missingLanguageNote: 'النسخة {lang} من السطر ده غير متاحة في المصدر، فمعروض النص باللغة التانية.',
+  sectionsCount: '{n} قسم',
+  paragraphsCount: '{n} فقرة',
+  progressLabel: '{pct}٪',
+  personalUseNote: 'النصوص للاستخدام الشخصي — حقوق النسخة غير متحققة.',
+  offlineNote: 'شغّال أوفلاين بالكامل',
+  sourcesTitle: 'المصادر',
+  rightsTitle: 'حقوق النصوص',
+  rightsStatusLabel: 'الحالة',
+  rightsUnverified: 'غير متحققة',
+  rightsCleared: 'متحققة',
+  rightsPublicDomain: 'ملك عام',
+  coverageTitle: 'التغطية',
+  coverageBody: '{sections} قسم · {paragraphs} فقرة · {bilingual} فقرة بالعربي والإنجليزي',
+  versionLabel: 'إصدار المحتوى',
+  generatedAtLabel: 'تاريخ التوليد',
+  accessedAtLabel: 'تم الوصول',
+  colSections: 'أقسام',
+  colParagraphs: 'فقرات',
+  crossCheckTitle: 'المقارنة بين المصادر',
+  crossCheckBody: 'نسبة تطابق النص العربي مع المصدر الثاني لكل ساعة',
+  aboutIntro: 'الصلوات نفسها قديمة وملك عام، لكن النسخة المحرَّرة أو المترجَمة الحديثة قد تكون محمية بحقوق. الملف بيحفظ حالة الحقوق لكل مصدر زي ما هي.',
+  openSource: 'افتح المصدر',
+  hoursLabel: 'الساعة {n} من ٨',
+  sectionLabel: 'القسم {n} من {total}',
+  footnote: 'ملاحظة',
+  a11yBack: 'رجوع',
+  a11yIncreaseFont: 'تكبير الخط',
+  a11yDecreaseFont: 'تصغير الخط',
+  a11yToggleTheme: 'تبديل الوضع الليلي',
+  a11yOpenHour: 'افتح {name}',
+  a11yContents: 'فهرس الأقسام',
+  a11yLanguage: 'تبديل لغة القراءة',
+  a11ySettings: 'الإعدادات',
+  a11yAbout: 'عن النصوص والمصادر',
+  tocSection: 'قسم {n}',
+} as const;
+
+export type StringKey = keyof typeof ar;
+
+const en: Record<StringKey, string> = {
+  appName: 'The Agpeya',
+  appTagline: 'Coptic Orthodox Book of Hours',
+  hoursTitle: 'The Hours',
+  hoursSubtitle: '8 hours · {hours} saved on this device',
+  hoursSubtitleNone: '8 hours · works offline',
+  continueReading: 'Continue where you stopped',
+  continueHint: 'Last position: {title}',
+  continueAction: 'Open this hour',
+  settings: 'Settings',
+  about: 'About the text',
+  language: 'Language',
+  arabic: 'عربي',
+  english: 'English',
+  appearance: 'Appearance',
+  themeSystem: 'System',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  fontSize: 'Text size',
+  fontSizeHint: 'Applies to every reading screen.',
+  sampleText: 'Lord have mercy. Lord have mercy.',
+  readingProgressTitle: 'Reading positions',
+  readingProgressBody: 'The app saves the last section you reached in each hour.',
+  resetProgress: 'Clear reading positions',
+  resetDone: 'Cleared',
+  resetConfirmTitle: 'Clear reading positions?',
+  resetConfirmBody: 'The last position in every hour will be removed. The text itself is untouched.',
+  cancel: 'Cancel',
+  confirm: 'Clear',
+  contents: 'Contents',
+  close: 'Close',
+  back: 'Back',
+  nextHour: 'Next hour',
+  endOfHour: 'The hour is complete',
+  restoreNotice: 'Resumed at: {title}',
+  startOver: 'Start from the beginning',
+  loadingHour: 'Preparing the hour…',
+  loadErrorTitle: 'Could not load this hour',
+  loadErrorBody: 'The hour data is on the device but failed validation. Try again, and if it keeps failing send me this message.',
+  retry: 'Try again',
+  missingLanguageNote: 'The {lang} version of this line is not available from the source, so the other language is shown.',
+  sectionsCount: '{n} sections',
+  paragraphsCount: '{n} paragraphs',
+  progressLabel: '{pct}%',
+  personalUseNote: 'Text for personal use - the rights of this edition are unverified.',
+  offlineNote: 'Works fully offline',
+  sourcesTitle: 'Sources',
+  rightsTitle: 'Text rights',
+  rightsStatusLabel: 'Status',
+  rightsUnverified: 'Unverified',
+  rightsCleared: 'Cleared',
+  rightsPublicDomain: 'Public domain',
+  coverageTitle: 'Coverage',
+  coverageBody: '{sections} sections · {paragraphs} paragraphs · {bilingual} bilingual',
+  versionLabel: 'Content version',
+  generatedAtLabel: 'Generated',
+  accessedAtLabel: 'Accessed',
+  colSections: 'Sections',
+  colParagraphs: 'Paragraphs',
+  crossCheckTitle: 'Source cross-check',
+  crossCheckBody: 'Arabic text similarity against the second source, per hour',
+  aboutIntro: 'The prayers themselves are ancient and in the public domain, but a particular modern edition or translation may still be protected. This file records the rights status of each source exactly as found.',
+  openSource: 'Open source',
+  hoursLabel: 'Hour {n} of 8',
+  sectionLabel: 'Section {n} of {total}',
+  footnote: 'Note',
+  a11yBack: 'Go back',
+  a11yIncreaseFont: 'Increase text size',
+  a11yDecreaseFont: 'Decrease text size',
+  a11yToggleTheme: 'Toggle dark mode',
+  a11yOpenHour: 'Open {name}',
+  a11yContents: 'Section contents',
+  a11yLanguage: 'Switch reading language',
+  a11ySettings: 'Settings',
+  a11yAbout: 'About the text and sources',
+  tocSection: 'Section {n}',
+};
+
+export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'] as const;
+
+/** يحوّل الأرقام لأرقام عربية-هندية عند القراءة بالعربية. */
+export function formatNumber(value: number | string, lang: LanguageCode): string {
+  const text = String(value);
+  if (lang !== 'ar') return text;
+  return text.replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)] ?? digit);
+}
+
+export function format(template: string, vars?: Record<string, string | number>): string {
+  if (!vars) return template;
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => {
+    const value = vars[key];
+    return value === undefined ? match : String(value);
+  });
+}
+
+/** تاريخ مقروء بالعربية أو الإنجليزية؛ يرجع النص كما هو لو لم يكن تاريخًا صالحًا. */
+export function formatDate(iso: string, lang: LanguageCode): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  try {
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
+  } catch {
+    return iso;
+  }
+}
+
+export type Translate = (key: StringKey, vars?: Record<string, string | number>) => string;
+
+/** دالة ترجمة نقية مربوطة بلغة، تصلح لأي واجهة. */
+export function createTranslator(lang: LanguageCode): Translate {
+  return (key, vars) => {
+    const template = STRINGS[lang][key] ?? STRINGS.ar[key];
+    if (!vars) return template;
+    const resolved: Record<string, string | number> = {};
+    for (const [name, value] of Object.entries(vars)) {
+      resolved[name] = typeof value === 'number' ? formatNumber(value, lang) : value;
+    }
+    return format(template, resolved);
+  };
+}

@@ -1,0 +1,42 @@
+import { useEffect } from 'react';
+import { AppStateProvider, useHydrated } from './state/AppState';
+import { useDocumentChrome } from './hooks/useDocumentChrome';
+import { useRoute } from './hooks/useRoute';
+import { routeKey } from './router';
+import { HomeScreen } from './screens/HomeScreen';
+import { HourScreen } from './screens/HourScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { AboutScreen } from './screens/AboutScreen';
+
+function AppShell() {
+  useDocumentChrome();
+  const hydrated = useHydrated();
+  const route = useRoute();
+
+  // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشة الساعة تستعيد موضعها بنفسها.
+  useEffect(() => {
+    if (route.name === 'hour') return;
+    window.scrollTo({ top: 0 });
+  }, [routeKey(route), route.name]);
+
+  if (!hydrated) {
+    return <div className="boot" aria-busy="true" aria-label="loading" />;
+  }
+
+  return (
+    <div className="app">
+      {route.name === 'home' ? <HomeScreen /> : null}
+      {route.name === 'hour' ? <HourScreen key={route.hourId} hourId={route.hourId} /> : null}
+      {route.name === 'settings' ? <SettingsScreen /> : null}
+      {route.name === 'about' ? <AboutScreen /> : null}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppStateProvider>
+      <AppShell />
+    </AppStateProvider>
+  );
+}
