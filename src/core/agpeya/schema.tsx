@@ -149,6 +149,8 @@ export interface Paragraph {
   en: string | null;
   /** النص القبطي إن وُجد (يظهر عادة في ختام المزامير). */
   coptic?: string;
+  /** النص القبطي نفسه بالحروف العربية (القبطي المعرب)، من المصدر. */
+  copticAr?: string;
   /** اللغات الناقصة في هذه الفقرة. */
   missing?: LanguageCode[];
   /**

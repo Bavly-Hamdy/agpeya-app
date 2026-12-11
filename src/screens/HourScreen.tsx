@@ -6,6 +6,7 @@ import {
   localizedText,
   nextHourId,
   progressRatio,
+  resolveCopticText,
   resolveRestoreIndex,
   sectionTitleAt,
 } from '../core';
@@ -274,6 +275,21 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
   );
 
   const hourName = summary ? localizedText(summary.name, language) : t('appName');
+
+  // عدد السطور التي عندها نص قبطي لكن المصدر لا ينشره بالحروف العربية.
+  const copticGapCount =
+    state.status === 'ready'
+      ? state.hour.sections.reduce(
+          (total, section) =>
+            total +
+            section.paragraphs.filter(
+              (paragraph) =>
+                (paragraph.coptic || paragraph.copticAr) &&
+                !resolveCopticText(paragraph, language),
+            ).length,
+          0,
+        )
+      : 0;
   const time = summary ? localizedText(summary.time, language) : '';
   const sections = state.status === 'ready' ? state.hour.sections : [];
   const ratio = progressRatio(activeIndex, sections.length);
@@ -334,6 +350,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
 
       {state.status === 'ready' ? (
         <>
+
           <div className="reader">
             {state.hour.sections.map((section, index) => (
               <div
@@ -347,6 +364,12 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
               </div>
             ))}
           </div>
+
+          {copticGapCount > 0 ? (
+            <p className="reader-note reader-note--gap">
+              {t('missingCopticArabic', { n: formatNumber(copticGapCount, language) })}
+            </p>
+          ) : null}
 
           <footer className="reader-end">
             <p className="reader-end__title">{t('endOfHour')}</p>
