@@ -21,25 +21,34 @@ export interface VerseImageInput {
   slotLabel: string;
   /** مرجع المزمور زي «مزامير ٥: ١-١٢». */
   reference: string;
+  /** اسم التطبيق اللي بيتكتب في قدم الصورة، عشان الصورة تسافر ومعاها أصلها. */
+  appName: string;
 }
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const PAD = 110;
-const PAPER = '#fbfaf6';
-const INK = '#171613';
-const INK_SOFT = '#4d4a43';
-const RULE = '#d9d4c7';
-const ACCENT = '#973a2c';
 
-const VERSE_SIZE = { ar: 62, en: 56 } as const;
+/* لوحة الهوية: عنّابي غامق، ذهب عتيق، عاج دافئ — نفس غلاف التطبيق. */
+const OXBLOOD = '#5b1622';
+const OXBLOOD_DEEP = '#430f19';
+const GOLD = '#d9c08a';
+const GOLD_BRIGHT = '#e8cf98';
+const GOLD_DIM = 'rgba(217, 192, 138, 0.45)';
+const IVORY = '#f8eed8';
+
+/** إطار الصورة: إطاران ذهبيان مزدوجان زي لوحة الغلاف. */
+const FRAME_OUT = 34;
+const FRAME_IN = 58;
+/** أقصى عرض لنص الآية، بعيد عن الإطار. */
+const TEXT_INSET = 168;
+
+const VERSE_SIZE = { ar: 62, en: 60 } as const;
 /** أصغر حجم مقبول للنص قبل ما نلجأ للاختصار. */
-const MIN_VERSE_SIZE = { ar: 40, en: 36 } as const;
-const VERSE_LINE = { ar: 1.85, en: 1.55 } as const;
+const MIN_VERSE_SIZE = { ar: 42, en: 38 } as const;
+const VERSE_LINE = { ar: 1.95, en: 1.5 } as const;
 
-const FOOTER_RULE = HEIGHT - 230;
-const REGION_TOP = 250;
-const REGION_BOTTOM = FOOTER_RULE - 70;
+const VERSE_TOP = 318;
+const VERSE_BOTTOM = 1000;
 const ELLIPSIS = '…';
 
 /** دالة قياس بعرض النص بخط معيّن؛ في المتصفح هي `ctx.measureText`. */
@@ -93,7 +102,7 @@ export interface VerseLayout {
 }
 
 /**
- * تخطيط نص الآية جوه المساحة المتاحة: بيجرّب من أكبر حجم لأصغره، وأول حجم
+ * تخطيط نص الآية جوه المساحة المتاحة: بيجرّب من أكبر حجم لأصره، وأول حجم
  * يدخل بأسطره كلها هو اللي بيتاخد.
  */
 export function layoutVerse(input: {
@@ -117,7 +126,8 @@ export function layoutVerse(input: {
     if (lines.length * lineHeight <= regionHeight) return last;
   }
 
-  const fallback = last ?? { fontSize: smallest, lineHeight: Math.round(smallest * VERSE_LINE[language]), lines: [], truncated: false };
+  const fallback =
+    last ?? { fontSize: smallest, lineHeight: Math.round(smallest * VERSE_LINE[language]), lines: [], truncated: false };
   const fits = Math.max(1, Math.floor(regionHeight / fallback.lineHeight));
   if (fallback.lines.length <= fits) return fallback;
 
@@ -133,11 +143,113 @@ async function ensureFonts(specs: string[], sample: string): Promise<void> {
   await Promise.all(specs.map((spec) => document.fonts.load(spec, sample).catch(() => undefined)));
 }
 
+/** صليب قبطي مرسوم بنفس هندسة أيقونة التطبيق: ذراعان، دائرة قلب، ونقطة في كل طرف. */
+function drawCross(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color: string,
+  lineWidth: number,
+): void {
+  const arm = size / 2;
+  const dot = size * 0.045;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - arm);
+  ctx.lineTo(cx, cy + arm);
+  ctx.moveTo(cx - arm, cy);
+  ctx.lineTo(cx + arm, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.105, 0, Math.PI * 2);
+  ctx.stroke();
+  for (const [dx, dy] of [
+    [0, -arm],
+    [0, arm],
+    [-arm, 0],
+    [arm, 0],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(cx + dx, cy + dy, dot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** إطار اللوحة: خطّان ذهبيان متوازيان وأربع زوايا مقوّسة. */
+function drawFrame(ctx: CanvasRenderingContext2D): void {
+  ctx.save();
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(FRAME_OUT, FRAME_OUT, WIDTH - FRAME_OUT * 2, HEIGHT - FRAME_OUT * 2);
+
+  ctx.strokeStyle = GOLD_DIM;
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(FRAME_IN, FRAME_IN, WIDTH - FRAME_IN * 2, HEIGHT - FRAME_IN * 2);
+
+  // زوايا مقوّسة جوه الإطار الداخلي، زي حواف المخطوط.
+  const inset = FRAME_IN + 22;
+  const arm = 46;
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  const corners: Array<[number, number, number, number]> = [
+    [inset, inset, 1, 1],
+    [WIDTH - inset, inset, -1, 1],
+    [inset, HEIGHT - inset, 1, -1],
+    [WIDTH - inset, HEIGHT - inset, -1, -1],
+  ];
+  for (const [x, y, sx, sy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(x + arm * sx, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + arm * sy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** فاصل ذهبي: خط رفيع بقصبة في نصه، زي فواصل المخطوط. */
+function drawDivider(ctx: CanvasRenderingContext2D, cx: number, cy: number, width: number): void {
+  const half = width / 2;
+  ctx.save();
+  ctx.strokeStyle = GOLD_DIM;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx - half, cy);
+  ctx.lineTo(cx - 16, cy);
+  ctx.moveTo(cx + 16, cy);
+  ctx.lineTo(cx + half, cy);
+  ctx.stroke();
+
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 9);
+  ctx.lineTo(cx + 9, cy);
+  ctx.lineTo(cx, cy + 9);
+  ctx.lineTo(cx - 9, cy);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
 export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
   const arabic = input.language === 'ar';
   const uiFont = (size: number) => `${size}px "IBM Plex Sans Arabic"`;
+  const displayFont = (size: number) => `${size}px "Aref Ruqaa", "Amiri"`;
+  // الآية بخط المتن (أميري): نَسخ واضح، نقط الحروف بتفضل مميّزة في أي حجم،
+  // وخط العرض (Aref Ruqaa) محفوظ للترويسة واسم التطبيق بس.
   const verseFont = (size: number) => `${size}px ${arabic ? '"Amiri"' : '"EB Garamond"'}`;
-  await ensureFonts([verseFont(VERSE_SIZE[arabic ? 'ar' : 'en']), uiFont(30), uiFont(34), uiFont(28)], input.text);
+  await ensureFonts(
+    [verseFont(VERSE_SIZE[arabic ? 'ar' : 'en']), uiFont(30), uiFont(34), displayFont(34), displayFont(44)],
+    input.text,
+  );
 
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -145,66 +257,87 @@ export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas-2d-unavailable');
 
-  ctx.fillStyle = PAPER;
+  // الأرضية العنّابية
+  ctx.fillStyle = OXBLOOD;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  // تدرّج خفيف يغمّق الحواف، فالصورة تبان لوحة مش مستطيل لون واحد.
+  const wash = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.4, 80, WIDTH / 2, HEIGHT * 0.4, HEIGHT * 0.85);
+  wash.addColorStop(0, 'rgba(255, 226, 176, 0.035)');
+  wash.addColorStop(0.55, 'rgba(67, 15, 25, 0.35)');
+  wash.addColorStop(1, OXBLOOD_DEEP);
+  ctx.fillStyle = wash;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  ctx.direction = arabic ? 'rtl' : 'ltr';
-  ctx.textAlign = arabic ? 'right' : 'left';
-  const edge = arabic ? WIDTH - PAD : PAD;
-  const inner = WIDTH - PAD * 2;
-  const spacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  drawFrame(ctx);
 
-  // ترويسة صغيرة: اسم الخانة اللي جه منها المزمور.
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = uiFont(30);
-  if ('letterSpacing' in ctx) spacing.letterSpacing = '1px';
-  ctx.fillText(input.header, edge, 150);
-  // الترويسة بس هي اللي بتاخد تباعد حروف؛ النص والتذييل بلا زيادة.
+  ctx.direction = arabic ? 'rtl' : 'ltr';
+  ctx.textAlign = 'center';
+  const spacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  const centre = WIDTH / 2;
+
+  // الصليب في الصدر
+  drawCross(ctx, centre, 176, 104, GOLD, 3.2);
+
+  // ترويسة صغيرة تحت الصليب
+  ctx.fillStyle = GOLD;
+  ctx.font = uiFont(31);
+  if ('letterSpacing' in ctx) spacing.letterSpacing = arabic ? '0px' : '3px';
+  ctx.fillText(input.header, centre, 288);
   if ('letterSpacing' in ctx) spacing.letterSpacing = '0px';
 
-  // خط الرُّبريك القصير تحت الترويسة، زي علامة القسم في القارئ.
-  ctx.fillStyle = ACCENT;
-  ctx.fillRect(arabic ? WIDTH - PAD - 72 : PAD, 178, 72, 3);
-
-  // نص الآية: بيتقاس بنفس محرك الرسم، وبيتصغّر لحد ما يدخل في المساحة.
+  // نص الآية
   const layout = layoutVerse({
     text: input.text,
     language: input.language,
-    maxWidth: inner,
-    regionHeight: REGION_BOTTOM - REGION_TOP,
+    maxWidth: WIDTH - TEXT_INSET * 2,
+    regionHeight: VERSE_BOTTOM - VERSE_TOP,
     measure: (value, font) => {
       ctx.font = font;
       return ctx.measureText(value).width;
     },
   });
 
-  ctx.fillStyle = INK;
+  // صعود وهبوط الخط بالقياس الحقيقي: خط العرض طويل، والتقدير بيقص التشكيل.
   ctx.font = verseFont(layout.fontSize);
-  const blockHeight = layout.lines.length * layout.lineHeight;
-  // في وسط المساحة بين خط الترويسة وخط التذييل، عشان الفراغ يتوزّع على الجانبين.
-  const centred = REGION_TOP + Math.max(0, REGION_BOTTOM - REGION_TOP - blockHeight) / 2;
-  const top = Math.min(REGION_BOTTOM - blockHeight, Math.max(REGION_TOP, centred)) + Math.round(layout.lineHeight * 0.78);
+  const probe = ctx.measureText(layout.lines.join(' ') || input.text);
+  const ascent = Math.ceil(probe.actualBoundingBoxAscent || layout.fontSize * 0.9);
+  const descent = Math.ceil(probe.actualBoundingBoxDescent || layout.fontSize * 0.4);
+  const blockHeight = ascent + descent + (layout.lines.length - 1) * layout.lineHeight;
+  const centredTop = VERSE_TOP + Math.max(0, VERSE_BOTTOM - VERSE_TOP - blockHeight) / 2;
+  const firstBaseline = Math.min(VERSE_BOTTOM - blockHeight, Math.max(VERSE_TOP, centredTop)) + ascent;
+
+  ctx.fillStyle = IVORY;
   layout.lines.forEach((line, index) => {
-    ctx.fillText(line, edge, top + index * layout.lineHeight);
+    ctx.fillText(line, centre, firstBaseline + index * layout.lineHeight);
   });
 
-  // تذييل: خط شعري، ثم القسم وخانة القراءة، ثم المرجع.
-  ctx.fillStyle = RULE;
-  ctx.fillRect(PAD, FOOTER_RULE, inner, 1);
+  const verseEnd = firstBaseline + (layout.lines.length - 1) * layout.lineHeight + descent;
+  const braidY = Math.min(verseEnd + 86, 1102);
 
-  const footer = [input.sectionTitle, input.slotLabel].filter((part) => part.trim().length > 0).join(' · ');
-  const footerSize = [34, 30, 26].find((size) => {
-    ctx.font = uiFont(size);
-    return ctx.measureText(footer).width <= inner;
-  }) ?? 26;
+  drawDivider(ctx, centre, braidY, 320);
 
-  ctx.fillStyle = INK;
-  ctx.font = uiFont(footerSize);
-  ctx.fillText(footer, edge, FOOTER_RULE + 64);
+  // المرجع: عنوان القسم زي ما التطبيق بيكتبه («المزمور المائة والثاني عشر»)،
+  // لأن الرقم المجرّد في خط صغير بيتقري غلط (٢ و٣ بيتشابهوا).
+  ctx.fillStyle = GOLD_BRIGHT;
+  const refSize =
+    [36, 33, 30, 27].find((size) => {
+      ctx.font = verseFont(size);
+      return ctx.measureText(input.reference).width <= WIDTH - TEXT_INSET * 2;
+    }) ?? 27;
+  ctx.font = verseFont(refSize);
+  ctx.fillText(input.reference, centre, braidY + 70);
 
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = uiFont(28);
-  ctx.fillText(input.reference, edge, FOOTER_RULE + 116);
+  // اسم التطبيق في القدم، عشان الصورة تسافر ومعاها أصلها: صليب صغير وبعده
+  // الاسم، والاتنين متوسّطين كوحدة واحدة.
+  ctx.font = displayFont(44);
+  const nameWidth = ctx.measureText(input.appName).width;
+  const gap = 26;
+  const unitWidth = 34 + gap + nameWidth;
+  const unitLeft = centre - unitWidth / 2;
+  drawCross(ctx, unitLeft + 17, 1240, 34, GOLD_DIM, 2.2);
+  ctx.fillStyle = GOLD;
+  ctx.textAlign = 'left';
+  ctx.fillText(input.appName, unitLeft + 34 + gap, 1256);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

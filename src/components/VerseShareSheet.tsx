@@ -3,8 +3,9 @@ import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useT } from '../hooks/useT';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { renderVerseImage, shareImage, downloadBlob, canShareFiles } from '../platform/share';
+import { renderVerseImage, shareImage, downloadBlob } from '../platform/share';
 import type { VerseImageInput } from '../platform/share';
+import { saveImageToGallery, shareImageFile } from '../platform/gallery';
 
 type SheetState =
   | { status: 'loading' }
@@ -64,20 +65,40 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
 
   if (!open) return null;
 
+  // المشاركة على الموبايل بتفتح شيت أندرويد بالملف نفسه؛ على الويب بنرجع
+  // لمشاركة المتصفح أو التنزيل العادي.
   const share = async () => {
     if (state.status !== 'ready') return;
-    const result = await shareImage(state.blob, filename, t('verseTitle'));
-    setStatus(result === 'shared' ? t('shareShared') : result === 'downloaded' ? t('shareDownloaded') : null);
+    const native = await shareImageFile(state.blob, filename, t('verseTitle'));
+    if (native === 'unsupported') {
+      const result = await shareImage(state.blob, filename, t('verseTitle'));
+      setStatus(result === 'shared' ? t('shareShared') : result === 'downloaded' ? t('shareDownloaded') : null);
+      return;
+    }
+    if (native === 'shared') setStatus(t('shareShared'));
+    else if (native === 'failed') setStatus(t('shareFailed'));
+    else setStatus(null);
   };
 
-  const save = () => {
+  // الحفظ في صور الجهاز: مفيش رسالة نجاح غير لما الكتابة ترجع من النظام.
+  const save = async () => {
     if (state.status !== 'ready') return;
-    try {
-      downloadBlob(state.blob, filename);
-      setStatus(t('shareDownloaded'));
-    } catch {
-      setStatus(t('shareFailed'));
+    setStatus(null);
+    const result = await saveImageToGallery(state.blob, filename);
+    if (result === 'saved') {
+      setStatus(t('shareSaved'));
+      return;
     }
+    if (result === 'unsupported') {
+      try {
+        downloadBlob(state.blob, filename);
+        setStatus(t('shareDownloaded'));
+      } catch {
+        setStatus(t('shareFailed'));
+      }
+      return;
+    }
+    setStatus(t('shareSaveFailed'));
   };
 
   return (
@@ -108,13 +129,11 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
           {state.status === 'ready' ? (
             <>
               <button type="button" className="btn btn--primary" onClick={() => void share()}>
-                {canShareFiles(state.blob) ? t('shareAction') : t('shareSave')}
+                {t('shareAction')}
               </button>
-              {canShareFiles(state.blob) ? (
-                <button type="button" className="btn" onClick={save}>
-                  {t('shareSave')}
-                </button>
-              ) : null}
+              <button type="button" className="btn" onClick={() => void save()}>
+                {t('shareSave')}
+              </button>
             </>
           ) : null}
           <button type="button" className="btn" onClick={onClose}>
