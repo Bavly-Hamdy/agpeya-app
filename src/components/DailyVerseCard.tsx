@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { formatReference } from '../core/liturgy';
 import { formatNumber } from '../core';
 import { psalmReference, referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
@@ -164,13 +163,6 @@ export function DailyVerseCard() {
         </p>
       ) : null}
 
-      {verse ? (
-        <p className="verse__rule">
-          {t('verseRule', {
-            ref: formatNumber(formatReference(verse.readingReference, language), language),
-          })}
-        </p>
-      ) : null}
 
       <VerseShareSheet
         open={shareOpen}
