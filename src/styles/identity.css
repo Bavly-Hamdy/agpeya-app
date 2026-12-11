@@ -1323,3 +1323,96 @@ html[data-theme='dark'] .toggle.is-on {
 html[data-theme='dark'] .toggle.is-on .toggle__knob {
   background: var(--gold-bright);
 }
+
+/* ------------------------------------------------- 13. شكل كارت الآية */
+
+.card-style {
+  display: grid;
+  gap: 8px;
+}
+
+.card-style__hint {
+  margin: 0 0 10px;
+}
+
+.card-style__opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.card-style__opt.is-active {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold-soft);
+}
+
+.card-style__swatch {
+  flex: none;
+  width: 40px;
+  height: 56px;
+  border-radius: 3px;
+  border: 1px solid var(--gold-soft);
+}
+
+.card-style__swatch--a {
+  background: radial-gradient(circle at 50% 40%, #93303f 0%, #6a1b29 45%, #5b1622 78%);
+}
+
+.card-style__swatch--b {
+  background:
+    linear-gradient(180deg, #7f2534 0 20%, #d9c08a 20% 21.5%, #5b1622 21.5% 100%);
+}
+
+.card-style__swatch--c {
+  background-color: #5b1622;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(217, 192, 138, 0.42) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(-45deg, rgba(217, 192, 138, 0.42) 0 1px, transparent 1px 8px);
+}
+
+.card-style__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.card-style__name {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.card-style__desc {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.card-style__preview {
+  margin-top: 4px;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-1);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.card-style__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-style__pending {
+  padding: 22px;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 13px;
+}

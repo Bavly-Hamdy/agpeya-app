@@ -13,11 +13,12 @@ import '@fontsource/aref-ruqaa/400.css';
 import '@fontsource/aref-ruqaa/700.css';
 // خطوط كارت الآية: بنحمّل مجموعة «arabic» لوحدها، لأن ملفات الـ subsets
 // المتعددة بتخلّي التشكيل يتشكّل من ملف تاني وبيطلع مفصول عن الحروف.
-import '@fontsource/el-messiri/arabic-400.css';
-import '@fontsource/el-messiri/arabic-700.css';
+import '@fontsource/alexandria/arabic-400.css';
+import '@fontsource/alexandria/arabic-500.css';
 import '@fontsource/scheherazade-new/arabic-400.css';
 import '@fontsource/scheherazade-new/arabic-700.css';
-import '@fontsource/amiri-quran/arabic-400.css';
+import '@fontsource/cairo/arabic-400.css';
+import '@fontsource/cairo/arabic-600.css';
 
 import './styles/global.css';
 import './styles/identity.css';

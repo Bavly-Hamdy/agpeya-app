@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatNumber } from '../core';
-import { psalmReference, referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
+import { referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
+import { buildVerseImageInput } from './verseImageInput';
 import { MAX_MARKS } from '../core/marks/store';
 import { useMarks, useMarksActions, useSettings } from '../state/AppState';
 import { useT } from '../hooks/useT';
@@ -53,18 +54,9 @@ export function DailyVerseCard() {
     : false;
 
   const shareInput = useMemo<VerseImageInput | null>(() => {
-    if (!verse || !text) return null;
-    const imageLanguage = text.missingEnglish ? 'ar' : language;
-    return {
-      text: text.text,
-      language: imageLanguage,
-      header: t('verseTitle'),
-      sectionTitle,
-      slotLabel,
-      reference: psalmReference(verse, imageLanguage),
-      appName: t('appName'),
-    };
-  }, [verse, text, language, sectionTitle, slotLabel, t]);
+    if (!verse) return null;
+    return buildVerseImageInput(verse, language, t);
+  }, [verse, language, t]);
 
   const filename = verse ? `agpeya-verse-${verse.dateISO}.png` : 'agpeya-verse.png';
 
