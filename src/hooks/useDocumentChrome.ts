@@ -8,7 +8,7 @@ import { useIsDark } from './useIsDark';
  * فتصبح كل الأنماط في CSS مبنية على متغيّرات واحدة.
  */
 export function useDocumentChrome(): void {
-  const { language, fontStep } = useSettings();
+  const { language, fontStep, readingFont, sectionNumerals } = useSettings();
   const isDark = useIsDark();
 
   useEffect(() => {
@@ -16,9 +16,11 @@ export function useDocumentChrome(): void {
     root.lang = language;
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
     root.dataset.theme = isDark ? 'dark' : 'light';
+    root.dataset.readingFont = readingFont;
+    root.dataset.numerals = sectionNumerals;
     root.style.setProperty('--font-scale', String(fontMultiplier(fontStep)));
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.setAttribute('content', isDark ? '#111110' : '#FBFAF6');
-  }, [language, isDark, fontStep]);
+  }, [language, isDark, fontStep, readingFont, sectionNumerals]);
 }
