@@ -127,6 +127,80 @@ const ar = {
   planEmpty: 'مفيش جلسات في الأسبوع ده.',
   planLogNote: '{n} يوم فيه قراءة في سجل السنة.',
   planAdjustNote: 'لما أكتر من نص الجلسات تفوت، عدد أيام الأسبوع بيقل تلقائيًا بدل ما تتكدّس.',
+
+  // آية اليوم
+  verseTitle: 'آية اليوم',
+  verseLead: 'من مزمور النهاردة نفسه، مش من قائمة آيات مختارة.',
+  verseRule:
+    'الآية من مزمور اليوم في بيانات coptic.io، والسطر مختار برقم ثابت من التاريخ — نفس الآية طول اليوم، ولو رجعت للتاريخ ده تاني هتلاقيها زي ما هي.',
+  verseOpen: 'افتح في القارئ',
+  verseShare: 'شارك صورة',
+  verseSave: 'حفظ السطر',
+  verseSaved: 'اتحفظ في المفضلة.',
+  verseAlreadySaved: 'السطر ده محفوظ في المفضلة أصلًا.',
+  verseNoEnglish: 'السطر ده مالوش ترجمة إنجليزية في النص، فمعروض بالعربي.',
+  verseLoading: 'بنجهّز آية النهاردة…',
+  verseNoDay: 'بيانات طقس السنة دي مش في النسخة، فمفيش آية النهاردة.',
+  verseNoPsalm: 'ورد النهاردة مفيش فيه مزمور مسجّل في البيانات.',
+  verseNotInCorpus:
+    'مزمور النهاردة ({ref}) مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
+  verseRefLabel: 'المرجع في ورد اليوم: {ref}',
+
+  // مشاركة الصورة
+  shareTitle: 'مشاركة الآية كصورة',
+  shareNote: 'الصورة بورق الأجبية وخطها، من غير أي علامة أو رابط زيادة.',
+  shareAction: 'مشاركة',
+  shareSave: 'حفظ الصورة',
+  shareDownloaded: 'الصورة اتحفظت في التنزيلات.',
+  shareShared: 'اتفتحت نافذة المشاركة.',
+  shareFailed: 'مش قادر أجهّز الصورة على الجهاز ده.',
+
+  // المفضلة
+  favoritesTitle: 'المفضلة',
+  favoritesLead: 'السطور اللي حفظتها، كل واحد بموضعه في الساعة.',
+  favoritesCount: '{n} سطر محفوظ',
+  favoritesEmpty: 'لسه مفيش سطور محفوظة. من القارئ اضغط علامة الحفظ، أو احفظ آية اليوم من الرئيسية.',
+  favoritesOpen: 'افتح',
+  favoritesRemove: 'شيل',
+  favoritesRemoved: 'اتشال من المفضلة.',
+  favoritesClear: 'فضّي الكل',
+  favoritesClearConfirm: 'هيتشال كل السطور المحفوظة. متأكد؟',
+  favoritesSavedAt: 'اتحفظ في {date}',
+
+  // حفظ السطر من القارئ
+  a11ySaveLine: 'حفظ السطر اللي بتقراه',
+  a11yLineSaved: 'السطر ده محفوظ',
+
+  // ورد اليوم كامل
+  dayTitle: 'ورد اليوم كامل',
+  dayLead: 'الثمان ساعات ورا بعض في قراءة واحدة، بتقدّم واحد وموضع بترجع له.',
+  dayProgress: '{done} من {total}',
+  dayContinue: 'كمّل من {place}',
+  dayStart: 'ابدأ من الأول',
+  dayLoading: 'بنحمّل الثمان ساعات…',
+  dayError: 'مش قادر أحمّل الساعات على الجهاز.',
+  dayEnd: 'خلصت ورد اليوم.',
+  dayHourSections: '{n} قسم',
+  dayNote: 'الترتيب هو ترتيب الأجبية: باكر ← الستار. الموضع بيتحفظ لوحده.',
+
+  // الجاي
+  upcomingTitle: 'الجاي',
+  upcomingFast: 'الصوم الجاي',
+  upcomingFeast: 'العيد الجاي',
+  upcomingInDays: 'بعد {n} يوم',
+  upcomingTomorrow: 'بكرة',
+  upcomingNone: 'مفيش في البيانات المتاحة',
+  upcomingRule:
+    'الصوم الجاي = أول يوم بعد النهاردة فيه صوم موسمي (مش صوم الأربع والجمعة). العيد الجاي = أول يوم فيه عيد. كله من بيانات coptic.io اللي مع التطبيق، وبتغطي لحد {date}.',
+
+  // إشعار آية اليوم
+  verseNotifyTitle: 'إشعار آية اليوم',
+  verseNotifyHint: 'بيوصل بنص الآية نفسها، وبيفتح القارئ على السطر.',
+  verseNotifyNote:
+    'الإشعارات بتتجدول ٧ أيام قدام وبتتجدد كل ما تفتح التطبيق، لأن الجهاز مابيحسبش آية الغد لوحده.',
+  verseNotifyOn: 'متظبط على {time}، ومتجدول لـ ٧ أيام.',
+  verseNotifyOff: 'قافل',
+  verseNotifyClear: 'اقفله',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -253,6 +327,73 @@ const en: Record<StringKey, string> = {
   planEmpty: 'No sessions this week.',
   planLogNote: '{n} days with reading in this year’s log.',
   planAdjustNote: 'When more than half the sessions slip, the weekly days go down on their own instead of piling up.',
+
+  verseTitle: 'Verse of the day',
+  verseLead: 'From today’s own psalmody, not a hand-picked list of verses.',
+  verseRule:
+    'The verse comes from today’s psalm in the coptic.io data, and the line is chosen by a fixed number taken from the date: the same verse all day, and the same one whenever you come back to this date.',
+  verseOpen: 'Open in the reader',
+  verseShare: 'Share as image',
+  verseSave: 'Save the line',
+  verseSaved: 'Saved to favourites.',
+  verseAlreadySaved: 'That line is already in your favourites.',
+  verseNoEnglish: 'This line has no English rendering in the text, so it is shown in Arabic.',
+  verseLoading: 'Preparing today’s verse…',
+  verseNoDay: 'This build has no liturgical data for this year, so there is no verse today.',
+  verseNoPsalm: 'Today’s psalmody has no psalm recorded in the data.',
+  verseNotInCorpus:
+    'Today’s psalm ({ref}) is not in this edition of the Agpeya, so there is no verse from today’s psalmody rather than substituting a different one.',
+  verseRefLabel: 'Reference in today’s psalmody: {ref}',
+
+  shareTitle: 'Share the verse as an image',
+  shareNote: 'The image uses the Agpeya’s paper and type, with no logo or link added.',
+  shareAction: 'Share',
+  shareSave: 'Save the image',
+  shareDownloaded: 'The image was saved to your downloads.',
+  shareShared: 'The share sheet opened.',
+  shareFailed: 'Could not prepare the image on this device.',
+
+  favoritesTitle: 'Favourites',
+  favoritesLead: 'The lines you saved, each with its place in the hour.',
+  favoritesCount: '{n} saved lines',
+  favoritesEmpty: 'No saved lines yet. Use the save mark in the reader, or save the verse of the day from home.',
+  favoritesOpen: 'Open',
+  favoritesRemove: 'Remove',
+  favoritesRemoved: 'Removed from favourites.',
+  favoritesClear: 'Clear all',
+  favoritesClearConfirm: 'Every saved line will be removed. Are you sure?',
+  favoritesSavedAt: 'Saved {date}',
+
+  a11ySaveLine: 'Save the line you are reading',
+  a11yLineSaved: 'That line is saved',
+
+  dayTitle: 'The whole day’s rite',
+  dayLead: 'All eight hours in one continuous reading, with a single progress mark and a place to return to.',
+  dayProgress: '{done} of {total}',
+  dayContinue: 'Continue from {place}',
+  dayStart: 'Start from the beginning',
+  dayLoading: 'Loading the eight hours…',
+  dayError: 'Could not load the hours on this device.',
+  dayEnd: 'You have reached the end of the day’s rite.',
+  dayHourSections: '{n} sections',
+  dayNote: 'The order is the Agpeya’s own: Prime to the Veil. The place saves itself.',
+
+  upcomingTitle: 'Coming up',
+  upcomingFast: 'Next fast',
+  upcomingFeast: 'Next feast',
+  upcomingInDays: 'in {n} days',
+  upcomingTomorrow: 'tomorrow',
+  upcomingNone: 'Not in the available data',
+  upcomingRule:
+    'Next fast = the first day after today with a seasonal fast (not the weekly Wednesday or Friday fast). Next feast = the first day with a feast. Both come from the coptic.io data shipped with the app, which runs to {date}.',
+
+  verseNotifyTitle: 'Verse of the day notification',
+  verseNotifyHint: 'It arrives with the verse itself and opens the reader on that line.',
+  verseNotifyNote:
+    'Notifications are scheduled 7 days ahead and refreshed each time you open the app, because the device cannot work out tomorrow’s verse on its own.',
+  verseNotifyOn: 'Set to {time}, scheduled for 7 days.',
+  verseNotifyOff: 'Off',
+  verseNotifyClear: 'Turn off',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };

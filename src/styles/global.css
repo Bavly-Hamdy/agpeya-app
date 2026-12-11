@@ -674,6 +674,12 @@ html[lang='en'] .app-header__title {
   cursor: default;
 }
 
+/* الحالة المفعّلة (زي سطر محفوظ) بتاخد اللون الثاني الوحيد: الأحمر. */
+.icon-btn[aria-pressed='true'],
+.icon-btn[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--accent);
+}
+
 .icon-btn--back {
   justify-content: flex-start;
   width: 34px;
@@ -2129,4 +2135,294 @@ html[lang='en'] .today__coptic {
 .plan__done--on {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* ------------------------------------------------- 20. آية اليوم والمشاركة */
+
+.verse {
+  margin-top: 0;
+}
+
+.verse__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verse__title {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.verse__where {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-align: end;
+}
+
+.verse__text {
+  margin-top: 12px;
+  font-family: var(--font-text);
+  font-size: 19px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.verse__text[dir='ltr'] {
+  font-family: var(--font-lat-text);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.verse__ref,
+.verse__note,
+.verse__pending,
+.verse__rule {
+  font-family: var(--font-ui);
+  color: var(--ink-3);
+}
+
+.verse__ref {
+  margin-top: 8px;
+  font-size: 10.5px;
+}
+
+.verse__note,
+.verse__pending {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.verse__rule {
+  margin-top: 14px;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.verse__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.verse__status {
+  margin-top: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.share__body {
+  padding: 16px var(--pad);
+  overflow-y: auto;
+}
+
+.share__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--hairline) solid var(--rule-2);
+  background: var(--paper);
+}
+
+.share__note,
+.share__pending,
+.share__status {
+  margin-top: 12px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.share__status {
+  margin-top: 8px;
+  color: var(--accent);
+}
+
+.share__actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px var(--pad) calc(16px + env(safe-area-inset-bottom));
+  border-top: var(--hairline) solid var(--rule-2);
+}
+
+/* ------------------------------------------------------------- 21. المفضلة */
+
+.favorites__lead,
+.favorites__empty {
+  font-family: var(--font-ui);
+  color: var(--ink-2);
+}
+
+.favorites__lead {
+  margin-top: 14px;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.favorites__empty {
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+.favorites {
+  margin-top: 8px;
+}
+
+.fav {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: var(--hairline) solid var(--rule-2);
+}
+
+.fav__open {
+  flex: 1;
+  display: block;
+  text-align: start;
+}
+
+.fav__where {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--accent);
+}
+
+.fav__text {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.fav__text[dir='ltr'] {
+  font-family: var(--font-lat-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.fav__meta {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
+.fav__remove {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.favorites__status {
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.favorites__clear {
+  margin-top: 18px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------- 22. ورد اليوم */
+
+.day__lead {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.day-hour {
+  margin-top: 34px;
+}
+
+.day-hour:first-of-type {
+  margin-top: 18px;
+}
+
+.day-hour__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: var(--hairline) solid var(--rule-strong);
+}
+
+.day-hour__title {
+  font-family: var(--font-text);
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.day-hour__meta {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.reader-end__note {
+  margin-top: 12px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------- 23. الجاي + وقت الإشعار */
+
+.today__rule {
+  margin-top: 12px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.time-input {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--rule-2);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.settings__notify {
+  margin-top: 10px;
+}
+
+.search-entry__count {
+  margin-inline-start: auto;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.toast--status {
+  z-index: 45;
 }

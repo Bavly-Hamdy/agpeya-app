@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  formatNumber,
   getHourSummary,
   hours,
   loadHour,
@@ -10,18 +11,20 @@ import {
 } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
-import { useReading, useSettings } from '../state/AppState';
+import { useFavorites, useReading, useSettings } from '../state/AppState';
+import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
 import { HourRow } from '../components/HourRow';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
-import { ChevronIcon, ListIcon, SearchIcon } from '../components/icons';
+import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, SearchIcon } from '../components/icons';
 
 export function HomeScreen() {
   const t = useT();
   const { language } = useSettings();
   const reading = useReading();
+  const favorites = useFavorites();
 
   const lastHour = reading.lastHourId ? getHourSummary(reading.lastHourId) : undefined;
   const lastProgress = reading.lastHourId ? reading.progress[reading.lastHourId] : undefined;
@@ -68,6 +71,8 @@ export function HomeScreen() {
       <DayRule />
       <TodayTeaser />
 
+      <DailyVerseCard />
+
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'search' })}>
         <SearchIcon size={15} />
         <span>{t('searchTitle')}</span>
@@ -76,6 +81,19 @@ export function HomeScreen() {
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'plan' })}>
         <ListIcon size={15} />
         <span>{t('planTitle')}</span>
+      </button>
+
+      <button type="button" className="search-entry" onClick={() => navigate({ name: 'day' })}>
+        <BookIcon size={15} />
+        <span>{t('dayTitle')}</span>
+      </button>
+
+      <button type="button" className="search-entry" onClick={() => navigate({ name: 'favorites' })}>
+        <BookmarkIcon size={15} />
+        <span>{t('favoritesTitle')}</span>
+        {favorites.length > 0 ? (
+          <span className="search-entry__count">{formatNumber(favorites.length, language)}</span>
+        ) : null}
       </button>
 
       {lastHour && lastProgress ? (

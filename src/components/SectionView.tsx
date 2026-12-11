@@ -52,7 +52,12 @@ export function SectionView({ section, language, index }: SectionViewProps) {
             .join(' ');
 
           return (
-            <div key={`${section.id}-p-${paragraphIndex}`} className="paragraph-wrap">
+            <div
+              key={`${section.id}-p-${paragraphIndex}`}
+              className="paragraph-wrap"
+              data-section={index}
+              data-p={paragraphIndex}
+            >
               <p className={classes} lang={resolved.language} dir={isLatin ? 'ltr' : 'rtl'}>
                 {resolved.text}
                 {resolved.fellBack ? (

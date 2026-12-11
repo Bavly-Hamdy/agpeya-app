@@ -5,6 +5,10 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 const ID_BASE = 4100;
 const MAX_SLOTS = 7;
 
+/** آية اليوم ليها نطاق معرّفات منفصل، عشان الخطة وآية اليوم ما يلغوش بعض. */
+const VERSE_ID_BASE = 5100;
+const VERSE_DAYS = 7;
+
 export type ReminderStatus = 'scheduled' | 'cancelled' | 'denied' | 'unsupported' | 'error';
 
 export function remindersSupported(): boolean {
@@ -63,6 +67,70 @@ export async function syncPlanReminder(options: {
         },
       })),
     });
+    return 'scheduled';
+  } catch {
+    return 'error';
+  }
+}
+
+export interface DailyVerseNotification {
+  /** التاريخ الميلادي yyyy-mm-dd. */
+  dateISO: string;
+  /** نص الآية نفسها، هو اللي بيتعرض في الإشعار. */
+  body: string;
+  /** المسار اللي بيتفتح لما المستخدم يدوس على الإشعار. */
+  hash: string;
+}
+
+/** بيحوّل تاريخ + وقت HH:MM لموعد محلي. */
+function atLocal(dateISO: string, time: string): Date | null {
+  const [year, month, day] = dateISO.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  if (!year || !month || !day || !Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+  return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
+/**
+ * بيظبط إشعار «آية اليوم» لعدد محدود من الأيام الجاية، كل يوم بنص آيته.
+ *
+ * Capacitor مابيعرفش يحسب آية الغد في الخلفية، فالإشعارات بتتجدول مقدَّمًا
+ * (٧ أيام) وبتتظبط تاني كل ما التطبيق يتفتح. لو التطبيق ما اتفتحش ٧ أيام،
+ * الإشعارات بتخلص — وده مكتوب على الشاشة، مش مخفي.
+ */
+export async function syncDailyVerse(options: {
+  time: string | null;
+  title: string;
+  entries: DailyVerseNotification[];
+}): Promise<ReminderStatus> {
+  if (!remindersSupported()) return 'unsupported';
+  try {
+    await LocalNotifications.cancel({
+      notifications: Array.from({ length: VERSE_DAYS }, (_, index) => ({ id: VERSE_ID_BASE + index })),
+    });
+    if (!options.time || options.entries.length === 0) return 'cancelled';
+
+    const granted = await ensurePermission();
+    if (!granted) return 'denied';
+
+    const now = Date.now();
+    const notifications = options.entries
+      .slice(0, VERSE_DAYS)
+      .flatMap((entry, index) => {
+        const at = atLocal(entry.dateISO, options.time as string);
+        if (!at || at.getTime() <= now) return [];
+        return [
+          {
+            id: VERSE_ID_BASE + index,
+            title: options.title,
+            body: entry.body,
+            schedule: { at, allowWhileIdle: true },
+            extra: { hash: entry.hash },
+          },
+        ];
+      });
+
+    if (notifications.length === 0) return 'cancelled';
+    await LocalNotifications.schedule({ notifications });
     return 'scheduled';
   } catch {
     return 'error';

@@ -35,6 +35,14 @@ export function isoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** كل أيام سنة كاملة من بيانات الطقس، أو null لو السنة مش متغطية. */
+export async function loadLiturgyYear(year: number): Promise<LiturgyDay[] | null> {
+  const loader = YEAR_LOADERS[year];
+  if (!loader) return null;
+  const module = await loader();
+  return module.default as LiturgyDay[];
+}
+
 /** يوم الطقس المطابق لتاريخ ميلادي، أو null لو السنة مش متغطية بالبيانات. */
 export async function loadLiturgyDay(date: Date): Promise<LiturgyDay | null> {
   const loader = YEAR_LOADERS[date.getFullYear()];

@@ -11,8 +11,8 @@ import { useReadingActions, useSettings, useSettingsActions } from '../state/App
 
 export function SettingsScreen() {
   const t = useT();
-  const { language, themeMode, fontStep } = useSettings();
-  const { setLanguage, setThemeMode, increaseFontStep, decreaseFontStep } = useSettingsActions();
+  const { language, themeMode, fontStep, verseTime } = useSettings();
+  const { setLanguage, setThemeMode, increaseFontStep, decreaseFontStep, setVerseTime } = useSettingsActions();
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
@@ -87,6 +87,38 @@ export function SettingsScreen() {
         <p className="settings__preview" lang={language}>
           {t('sampleText')}
         </p>
+      </section>
+
+      <section className="group">
+        <span className="group__label">{t('verseNotifyTitle')}</span>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('planReminder')}</span>
+            <span className="row__hint">{t('verseNotifyHint')}</span>
+          </div>
+          <div className="row__control">
+            <input
+              className="time-input"
+              type="time"
+              value={verseTime ?? ''}
+              aria-label={t('verseNotifyTitle')}
+              onChange={(event) => setVerseTime(event.target.value || null)}
+            />
+          </div>
+        </div>
+        <p className="row__hint settings__notify">
+          {verseTime ? t('verseNotifyOn', { time: formatNumber(verseTime, language) }) : t('verseNotifyOff')}
+          {verseTime ? (
+            <>
+              {' · '}
+              <button type="button" className="link-btn" onClick={() => setVerseTime(null)}>
+                {t('verseNotifyClear')}
+              </button>
+            </>
+          ) : null}
+        </p>
+        <p className="row__hint">{t('verseNotifyNote')}</p>
+        <p className="row__hint">{t('planReminderWeb')}</p>
       </section>
 
       <section className="group">
