@@ -804,6 +804,12 @@ html[lang='en'] .app-header__title {
   background: var(--accent-wash);
 }
 
+.link-btn--credit {
+  font-size: inherit;
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+
 .link-btn {
   display: inline-flex;
   align-items: center;

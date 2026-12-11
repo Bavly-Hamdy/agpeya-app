@@ -126,7 +126,7 @@ export function HomeScreen() {
       <footer className="home-footer">
         <p>
           {t('offlineNote')} ·{' '}
-          <button type="button" className="link-btn link-btn--tap" onClick={() => navigate({ name: 'license' })}>
+          <button type="button" className="link-btn link-btn--credit" onClick={() => navigate({ name: 'license' })}>
             {t('homeCredit')}
           </button>
         </p>

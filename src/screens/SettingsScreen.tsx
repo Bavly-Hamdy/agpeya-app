@@ -108,7 +108,7 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
           </div>
         </div>
         <p className="row__hint settings__notify">
-          {verseTime ? t('verseNotifyOn', { time: formatNumber(verseTime, language) }) : t('verseNotifyOff')}
+          {verseTime ? t('verseNotifyOn', { time: verseTime }) : t('verseNotifyOff')}
           {verseTime ? (
             <>
               {' · '}
