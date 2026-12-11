@@ -41,7 +41,7 @@
   --gold: #b8892b;
   --gold-ink: #8a6a22;
   /* القلم الفسفوري: غسلة ذهب خفيفة على الرَّق. */
-  --mark-wash: rgba(184, 137, 43, 0.34);
+  --mark-wash: rgba(198, 158, 52, 0.2);
   --accent-on: #f8f2e6;
 
   /* مقياس المسافات والحواف — كل الشاشات بتستهلكه. */
@@ -83,7 +83,7 @@ html[data-theme='dark'] {
   --accent-wash: rgba(217, 164, 94, 0.1);
   --gold: #c9a227;
   --gold-ink: #d8b45e;
-  --mark-wash: rgba(201, 162, 39, 0.3);
+  --mark-wash: rgba(214, 166, 84, 0.24);
   --accent-on: #12100c;
 
   color-scheme: dark;
@@ -1132,10 +1132,10 @@ html[lang='en'] .reader-section__title {
   /* قلم فسفوري: ذهبي شفاف على الورق، ماسك الحروف مش صندوق السطر. */
   background-image: linear-gradient(
     to bottom,
-    transparent 14%,
-    var(--mark-wash) 24%,
-    var(--mark-wash) 84%,
-    transparent 93%
+    transparent 26%,
+    var(--mark-wash) 36%,
+    var(--mark-wash) 74%,
+    transparent 84%
   );
   border-radius: 3px;
   padding: 0.02em 0.08em;
