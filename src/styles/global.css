@@ -1022,6 +1022,13 @@ html[lang='en'] .reader-section__title {
   line-height: 1.55;
 }
 
+.counted-end {
+  display: block;
+  height: var(--hairline);
+  background: var(--rule-2);
+  margin: 10px 0 2px;
+}
+
 .paragraph__count {
   font-family: var(--font-ui);
   font-size: calc(11.5px * var(--font-scale));
