@@ -51,3 +51,24 @@ export function isDividerSection(section: Section): boolean {
 export function countMissing(paragraphs: readonly Paragraph[], lang: 'ar' | 'en'): number {
   return paragraphs.reduce((total, paragraph) => (nonEmpty(paragraph[lang]) ? total : total + 1), 0);
 }
+
+/** النص القبطي بحروف اللغة المعروضة: العربي بالحروف العربية، والإنجليزي باللاتينية. */
+export interface ResolvedCoptic {
+  text: string;
+  language: 'ar' | 'en';
+  dir: 'rtl' | 'ltr';
+}
+
+export function resolveCopticText(
+  paragraph: Paragraph,
+  lang: 'ar' | 'en',
+): ResolvedCoptic | null {
+  if (lang === 'ar') {
+    return nonEmpty(paragraph.copticAr)
+      ? { text: paragraph.copticAr, language: 'ar', dir: 'rtl' }
+      : null;
+  }
+  return nonEmpty(paragraph.coptic)
+    ? { text: paragraph.coptic, language: 'en', dir: 'ltr' }
+    : null;
+}

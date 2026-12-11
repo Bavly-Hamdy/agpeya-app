@@ -1,5 +1,11 @@
 import { formatNumber } from '../core';
-import { isDividerSection, resolveParagraphText, resolveReference, resolveSectionTitle } from '../core';
+import {
+  isDividerSection,
+  resolveCopticText,
+  resolveParagraphText,
+  resolveReference,
+  resolveSectionTitle,
+} from '../core';
 import type { LanguageCode, Section } from '../core';
 import { useT } from '../hooks/useT';
 
@@ -13,7 +19,6 @@ export function SectionView({ section, language, index }: SectionViewProps) {
   const t = useT();
   const title = resolveSectionTitle(section, language);
   const reference = resolveReference(section, language);
-  const otherLanguageLabel = language === 'ar' ? 'English' : 'العربية';
 
   if (isDividerSection(section)) {
     return (
@@ -24,6 +29,12 @@ export function SectionView({ section, language, index }: SectionViewProps) {
       </section>
     );
   }
+
+  const resolvedList = section.paragraphs.map((paragraph) => ({
+    paragraph,
+    resolved: resolveParagraphText(paragraph, language),
+  }));
+  const bodyGaps = resolvedList.filter((item) => !item.resolved || item.resolved.fellBack).length;
 
   return (
     <section className="reader-section" id={`section-${index}`} aria-labelledby={`section-title-${index}`}>
@@ -40,7 +51,8 @@ export function SectionView({ section, language, index }: SectionViewProps) {
       <div className="reader-section__body">
         {section.paragraphs.map((paragraph, paragraphIndex) => {
           const resolved = resolveParagraphText(paragraph, language);
-          if (!resolved) return null;
+          if (!resolved || resolved.fellBack) return null;
+          const coptic = resolveCopticText(paragraph, language);
           const isLatin = resolved.language === 'en';
           const classes = [
             'paragraph',
@@ -60,25 +72,23 @@ export function SectionView({ section, language, index }: SectionViewProps) {
             >
               <p className={classes} lang={resolved.language} dir={isLatin ? 'ltr' : 'rtl'}>
                 {resolved.text}
-                {resolved.fellBack ? (
-                  <span
-                    className="paragraph__fallback"
-                    title={t('missingLanguageNote', { lang: otherLanguageLabel })}
-                    aria-label={t('missingLanguageNote', { lang: otherLanguageLabel })}
-                  >
-                    {resolved.language.toUpperCase()}
-                  </span>
-                ) : null}
               </p>
-              {paragraph.coptic ? (
-                <p className="paragraph-coptic" lang="en" dir="ltr">
-                  {paragraph.coptic}
+              {coptic ? (
+                <p className="paragraph-coptic" lang={coptic.language} dir={coptic.dir}>
+                  {coptic.text}
                 </p>
               ) : null}
               {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
             </div>
           );
         })}
+        {bodyGaps > 0 ? (
+          <p className="reader-note reader-note--gap">
+            {language === 'ar'
+              ? t('missingArabicLines', { n: formatNumber(bodyGaps, language) })
+              : t('missingEnglishLines', { n: formatNumber(bodyGaps, language) })}
+          </p>
+        ) : null}
       </div>
     </section>
   );

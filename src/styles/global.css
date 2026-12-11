@@ -1049,12 +1049,20 @@ html[lang='en'] .reader-section__title {
   margin-inline-start: 4px;
 }
 
+.paragraph-coptic[dir='rtl'] {
+  font-family: var(--font-ar-text);
+}
+
 .paragraph-coptic {
   font-family: var(--font-lat-text);
   font-size: calc(13.5px * var(--font-scale));
   line-height: 1.6;
   color: var(--ink-3);
   margin: 2px 0 0;
+}
+
+.reader-note--gap {
+  margin-top: 6px;
 }
 
 .reader-note {
