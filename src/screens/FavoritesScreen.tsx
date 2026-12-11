@@ -4,7 +4,7 @@ import { shorten } from '../core/today/verse';
 import { MAX_FAVORITES } from '../core/favorites/store';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
 
 /** المفضلة: سطور محفوظة بمواضعها، كل واحد بيفتح القارئ على السطر نفسه. */
@@ -19,7 +19,7 @@ export function FavoritesScreen() {
   return (
     <div className="screen screen--favorites">
       <AppHeader
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('favoritesTitle')}
         subtitle={favorites.length ? t('favoritesCount', { n: favorites.length }) : undefined}

@@ -6,7 +6,7 @@ import { Segmented } from '../components/Segmented';
 import { InfoIcon } from '../components/icons';
 import { FontStepper } from '../components/FontStepper';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 import type { ReminderStatus } from '../platform/notifications';
 
@@ -21,7 +21,7 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
   return (
     <div className="screen screen--settings">
       <AppHeader
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('settings')}
         actions={

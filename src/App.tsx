@@ -14,12 +14,14 @@ import { DayScreen } from './screens/DayScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
+import { useAndroidBackButton } from './hooks/useAndroidBackButton';
 import { useT } from './hooks/useT';
 
 function AppShell() {
   const t = useT();
   useDocumentChrome();
   useNotificationRoutes();
+  useAndroidBackButton();
   const verseReminderStatus = useDailyVerseNotifications();
   const hydrated = useHydrated();
   const route = useRoute();
