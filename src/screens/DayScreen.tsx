@@ -261,7 +261,10 @@ export function DayScreen() {
       {state.status === 'error' ? (
         <div className="screen__notice">
           <Banner tone="warning">{t('dayError')}</Banner>
-          <p className="reader-status reader-status--error">{state.message}</p>
+          {/* نص الخطأ التقني للتنمية بس؛ للمستخدم رسالة عربية واحدة. */}
+          {import.meta.env.DEV ? (
+            <p className="reader-status reader-status--error">{state.message}</p>
+          ) : null}
         </div>
       ) : null}
 
