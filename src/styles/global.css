@@ -1935,6 +1935,53 @@ html[lang='en'] .today__coptic {
   color: var(--ink);
 }
 
+.search__states {
+  margin-top: 18px;
+  padding-bottom: 14px;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.search__state-head {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.search__state-head strong { color: var(--ink); font-weight: 600; }
+
+.search__state-list { margin-top: 8px; }
+
+.search__state-target {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  text-align: start;
+}
+
+.search__state-section {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.search__state-quote {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.search__state-note {
+  margin-top: 8px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
 .search__hit-also {
   display: block;
   margin-top: 4px;
