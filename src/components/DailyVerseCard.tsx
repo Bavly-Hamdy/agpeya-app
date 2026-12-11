@@ -89,7 +89,7 @@ export function DailyVerseCard() {
   };
 
   return (
-    <section className="verse" aria-labelledby="verse-heading">
+    <section className={state.status === 'loading' ? 'verse verse--loading' : 'verse'} aria-labelledby="verse-heading">
       <div className="verse__head">
         <h2 className="verse__title" id="verse-heading">
           {t('verseTitle')}

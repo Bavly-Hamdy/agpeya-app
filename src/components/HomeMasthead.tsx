@@ -30,7 +30,6 @@ export function HomeMasthead() {
         <span className="masthead__mark" aria-hidden="true">
           <MarkIcon size={17} />
         </span>
-        <span className="masthead__tag">{t('appTagline')}</span>
         <span className="masthead__actions">
           <IconButton label={t('a11yAbout')} onClick={() => navigate({ name: 'about' })}>
             <InfoIcon size={17} />
@@ -42,6 +41,7 @@ export function HomeMasthead() {
       </div>
       <div className="masthead__title">
         <h1 className="masthead__word">{t('appName')}</h1>
+        <p className="masthead__tag">{t('appTagline')}</p>
         <p className="masthead__date">{today}</p>
       </div>
       <div className="masthead__rule" />

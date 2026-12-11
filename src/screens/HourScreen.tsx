@@ -93,28 +93,51 @@ export function HourScreen({
   }, [hourId, reloadToken]);
 
   const measureOffsets = useCallback(() => {
+    paragraphOffsetsRef.current.clear();
     const scrollY = window.scrollY;
     offsetsRef.current = sectionRefs.current.map((element) =>
       element ? element.getBoundingClientRect().top + scrollY : Number.POSITIVE_INFINITY,
     );
   }, []);
 
-  const updateActiveParagraph = useCallback((sectionIndex: number) => {
+  /**
+   * مواضع الفقرات بتتقاس مرة واحدة لكل قسم وبتتخزّن. قبل كده كانت بتتقاس
+   * بـ getBoundingClientRect جوه حلقة التمرير كل فريم، وده كان بيفرض layout
+   * متزامن كل فريم على صفحة فيها ٤٠٠ فقرة — وده اللي كان بيعمل التقطيع.
+   */
+  const paragraphOffsetsRef = useRef<Map<number, number[]>>(new Map());
+
+  const measureParagraphs = useCallback((sectionIndex: number) => {
     const slot = sectionRefs.current[sectionIndex];
-    if (!slot) return;
-    const line = window.scrollY + window.innerHeight * ACTIVE_LINE_RATIO;
-    let best = 0;
-    for (const node of slot.querySelectorAll<HTMLElement>('.paragraph-wrap[data-p]')) {
-      const top = node.getBoundingClientRect().top + window.scrollY;
-      if (top <= line) best = Number(node.dataset.p ?? 0);
-      else break;
-    }
-    setActiveParagraph((current) =>
-      current.sectionIndex === sectionIndex && current.paragraphIndex === best
-        ? current
-        : { sectionIndex, paragraphIndex: best },
+    if (!slot) return [];
+    const scrollY = window.scrollY;
+    const offsets = Array.from(slot.querySelectorAll<HTMLElement>('.paragraph-wrap[data-p]')).map(
+      (node) => node.getBoundingClientRect().top + scrollY,
     );
+    paragraphOffsetsRef.current.set(sectionIndex, offsets);
+    return offsets;
   }, []);
+
+  const updateActiveParagraph = useCallback(
+    (sectionIndex: number) => {
+      const offsets =
+        paragraphOffsetsRef.current.get(sectionIndex) ?? measureParagraphs(sectionIndex);
+      if (offsets.length === 0) return;
+      const line = window.scrollY + window.innerHeight * ACTIVE_LINE_RATIO;
+      let best = 0;
+      for (let i = 0; i < offsets.length; i += 1) {
+        const top = offsets[i];
+        if (top !== undefined && top <= line) best = i;
+        else break;
+      }
+      setActiveParagraph((current) =>
+        current.sectionIndex === sectionIndex && current.paragraphIndex === best
+          ? current
+          : { sectionIndex, paragraphIndex: best },
+      );
+    },
+    [measureParagraphs],
+  );
 
   const computeActiveIndex = useCallback((): number => {
     const offsets = offsetsRef.current;
