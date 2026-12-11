@@ -1081,6 +1081,14 @@ html[data-theme='dark'] .continue {
   padding: 11px 14px 9px;
 }
 
+/* اسم اللحن: أميري بيرسم اللامين في «اللحن» عمود واحد، فالكلمة تتقري
+   «الحن». بنقفل الـrlig/calt على السطر ده بس وبنوسّع المسافة بين الكلمات
+   عشان «شهر كيهك» ما تلزقش. */
+.today__value--tune {
+  font-feature-settings: 'rlig' 0, 'calt' 0;
+  word-spacing: 0.08em;
+}
+
 /* عدّاد التسبحة: رقم ذهبي عريض. */
 .tasbeha__num {
   font-family: var(--font-display);
@@ -1160,7 +1168,9 @@ html[data-theme='dark'] .hour-row__num {
 }
 
 .tasbeha__num {
-  font-size: 44px;
+  /* الرقم هو أهم حاجة في الشاشة: الصفر العربي نقطة، فبيكبر عشان يتقري
+     رقم مش زخرفة. */
+  font-size: 84px;
   line-height: 1;
 }
 

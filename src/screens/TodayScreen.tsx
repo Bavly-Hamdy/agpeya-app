@@ -144,7 +144,7 @@ export function TodayScreen() {
             <div className="today__fact">
               <dt className="today__key">{pick(TODAY_UI.tune, language)}</dt>
               <dd>
-                <span className="today__value">
+                <span className="today__value today__value--tune">
                   {tune ? pick(TUNE_LABELS[tune.tune], language) : '—'}
                 </span>
                 {tune ? (

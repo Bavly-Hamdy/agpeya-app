@@ -63,9 +63,9 @@ export function provenanceProgress(language: LanguageCode): string {
   const partial = all.filter((h) => h.status === 'page-verified-partial').length;
   if (language === 'ar') {
     const ar = (n: number): string => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-    if (full === 0 && partial === 1) return `روجعت ساعة واحدة من ${ar(total)} جزئيًا.`;
-    if (full === 0 && partial === 0) return `لم تُراجَع أي ساعة على الطبعة المطبوعة بعد، من ${ar(total)}.`;
-    return `روجعت ${ar(full)} من ${ar(total)} بالكامل، و${ar(partial)} جزئيًا.`;
+    if (full === 0 && partial === 1) return `اتراجع جزء من ساعة واحدة، من أصل ${ar(total)} ساعات.`;
+    if (full === 0 && partial === 0) return `مفيش ساعة اتراجعت على الطبعة المطبوعة لحد دلوقتي، من أصل ${ar(total)} ساعات.`;
+    return `${ar(full)} ساعات من ${ar(total)} اتراجعت بالكامل، و${ar(partial)} جزئيًا.`;
   }
   if (full === 0 && partial === 1) return `One of ${total} hours has been partly reviewed.`;
   if (full === 0 && partial === 0) return `No hour has been reviewed against the printed edition yet, out of ${total}.`;
