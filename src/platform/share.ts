@@ -30,7 +30,6 @@ const HEIGHT = 1350;
 
 /* لوحة الهوية: عنّابي غامق، ذهب عتيق، عاج دافئ — نفس غلاف التطبيق. */
 const OXBLOOD = '#5b1622';
-const OXBLOOD_DEEP = '#430f19';
 const GOLD = '#d9c08a';
 const GOLD_BRIGHT = '#e8cf98';
 const GOLD_DIM = 'rgba(217, 192, 138, 0.45)';
@@ -41,6 +40,15 @@ const FRAME_OUT = 34;
 const FRAME_IN = 58;
 /** أقصى عرض لنص الآية، بعيد عن الإطار. */
 const TEXT_INSET = 168;
+
+/** أنماط الكارت الثلاثة: بتختلف في خط الآية وأرضية اللوحة بس. */
+export type CardStyle = 'a' | 'b' | 'c';
+
+const CARD_STYLE: Record<CardStyle, { family: string; max: number; min: number; line: number }> = {
+  a: { family: '"El Messiri"', max: 68, min: 46, line: 1.95 },
+  b: { family: '"Scheherazade New"', max: 62, min: 44, line: 2.15 },
+  c: { family: '"Cairo"', max: 66, min: 44, line: 1.95 },
+};
 
 const VERSE_SIZE = { ar: 62, en: 60 } as const;
 /** أصغر حجم مقبول للنص قبل ما نلجأ للاختصار. */
@@ -111,23 +119,28 @@ export function layoutVerse(input: {
   maxWidth: number;
   regionHeight: number;
   measure: Measurer;
+  family?: string;
+  largest?: number;
+  smallest?: number;
+  line?: number;
 }): VerseLayout {
   const { text, language, maxWidth, regionHeight, measure } = input;
-  const family = language === 'ar' ? '"Amiri"' : '"EB Garamond"';
-  const largest = VERSE_SIZE[language];
-  const smallest = MIN_VERSE_SIZE[language];
+  const family = input.family ?? (language === 'ar' ? '"Amiri"' : '"EB Garamond"');
+  const largest = input.largest ?? VERSE_SIZE[language];
+  const smallest = input.smallest ?? MIN_VERSE_SIZE[language];
+  const lineRatio = input.line ?? VERSE_LINE[language];
 
   let last: VerseLayout | null = null;
   for (let size = largest; size >= smallest; size -= 2) {
     const font = `${size}px ${family}`;
     const lines = wrapLines(text, maxWidth, (value) => measure(value, font));
-    const lineHeight = Math.round(size * VERSE_LINE[language]);
+    const lineHeight = Math.round(size * lineRatio);
     last = { fontSize: size, lineHeight, lines, truncated: false };
     if (lines.length * lineHeight <= regionHeight) return last;
   }
 
   const fallback =
-    last ?? { fontSize: smallest, lineHeight: Math.round(smallest * VERSE_LINE[language]), lines: [], truncated: false };
+    last ?? { fontSize: smallest, lineHeight: Math.round(smallest * lineRatio), lines: [], truncated: false };
   const fits = Math.max(1, Math.floor(regionHeight / fallback.lineHeight));
   if (fallback.lines.length <= fits) return fallback;
 
@@ -181,8 +194,106 @@ function drawCross(
   ctx.restore();
 }
 
+/** أ: أرضية غنية مسطّحة مع ضوء شعاعي ناعم وحبيبات ورق خفيفة. */
+function groundLight(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = OXBLOOD;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const light = ctx.createRadialGradient(WIDTH * 0.42, HEIGHT * 0.3, 60, WIDTH * 0.5, HEIGHT * 0.45, HEIGHT * 0.95);
+  light.addColorStop(0, 'rgba(255, 226, 176, 0.16)');
+  light.addColorStop(0.45, 'rgba(120, 32, 44, 0.35)');
+  light.addColorStop(1, 'rgba(43, 10, 16, 0.92)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  let seed = 20261211;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  };
+  for (let i = 0; i < 5200; i += 1) {
+    const x = rnd() * WIDTH;
+    const y = rnd() * HEIGHT;
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255, 240, 210, 0.035)' : 'rgba(30, 8, 12, 0.05)';
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+}
+
+/** ب: هامش مخطوط مذهَّب: شريط أفتح بين الإطارين وقصبات على الجوانب. */
+function groundMargin(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = OXBLOOD;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const band = 108;
+  ctx.fillStyle = '#6b1c29';
+  ctx.fillRect(FRAME_OUT, FRAME_OUT, WIDTH - FRAME_OUT * 2, band - FRAME_OUT);
+  ctx.fillRect(FRAME_OUT, HEIGHT - band, WIDTH - FRAME_OUT * 2, band - FRAME_OUT);
+  ctx.fillRect(FRAME_OUT, FRAME_OUT, band - FRAME_OUT, HEIGHT - FRAME_OUT * 2);
+  ctx.fillRect(WIDTH - band, FRAME_OUT, band - FRAME_OUT, HEIGHT - FRAME_OUT * 2);
+
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(band, band, WIDTH - band * 2, HEIGHT - band * 2);
+
+  const rosette = (cx: number, cy: number) => {
+    ctx.save();
+    ctx.strokeStyle = GOLD_BRIGHT;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 13);
+    ctx.lineTo(cx + 13, cy);
+    ctx.lineTo(cx, cy + 13);
+    ctx.lineTo(cx - 13, cy);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = GOLD_BRIGHT;
+    ctx.fill();
+    ctx.restore();
+  };
+  const midX = WIDTH / 2;
+  const midY = HEIGHT / 2;
+  rosette(midX, (FRAME_OUT + band) / 2);
+  rosette(midX, HEIGHT - (FRAME_OUT + band) / 2);
+  rosette((FRAME_OUT + band) / 2, midY);
+  rosette(WIDTH - (FRAME_OUT + band) / 2, midY);
+}
+
+/** ج: نمط قبطي هندسي هادئ تحت النص، بشفافية منخفضة. */
+function groundPattern(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = OXBLOOD;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const step = 120;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(217, 192, 138, 0.10)';
+  ctx.lineWidth = 1.4;
+  for (let y = -step; y < HEIGHT + step; y += step) {
+    for (let x = -step; x < WIDTH + step; x += step) {
+      const cx = x + ((y / step) % 2 === 0 ? 0 : step / 2);
+      const r = step * 0.32;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - r);
+      ctx.lineTo(cx + r, y);
+      ctx.lineTo(cx, y + r);
+      ctx.lineTo(cx - r, y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, y - r * 0.45);
+      ctx.lineTo(cx, y + r * 0.45);
+      ctx.moveTo(cx - r * 0.45, y);
+      ctx.lineTo(cx + r * 0.45, y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, HEIGHT * 0.2, WIDTH / 2, HEIGHT / 2, HEIGHT * 0.8);
+  vignette.addColorStop(0, 'rgba(91, 22, 34, 0.55)');
+  vignette.addColorStop(1, 'rgba(67, 15, 25, 0.1)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
 /** إطار اللوحة: خطّان ذهبيان متوازيان وأربع زوايا مقوّسة. */
-function drawFrame(ctx: CanvasRenderingContext2D): void {
+function drawFrame(ctx: CanvasRenderingContext2D, cornerInset = 80): void {
   ctx.save();
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 3;
@@ -193,7 +304,7 @@ function drawFrame(ctx: CanvasRenderingContext2D): void {
   ctx.strokeRect(FRAME_IN, FRAME_IN, WIDTH - FRAME_IN * 2, HEIGHT - FRAME_IN * 2);
 
   // زوايا مقوّسة جوه الإطار الداخلي، زي حواف المخطوط.
-  const inset = FRAME_IN + 22;
+  const inset = cornerInset;
   const arm = 46;
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 2.4;
@@ -239,15 +350,15 @@ function drawDivider(ctx: CanvasRenderingContext2D, cx: number, cy: number, widt
   ctx.restore();
 }
 
-export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
+export async function renderVerseImage(input: VerseImageInput, style: CardStyle = 'b'): Promise<Blob> {
   const arabic = input.language === 'ar';
   const uiFont = (size: number) => `${size}px "IBM Plex Sans Arabic"`;
   const displayFont = (size: number) => `${size}px "Aref Ruqaa", "Amiri"`;
-  // الآية بخط المتن (أميري): نَسخ واضح، نقط الحروف بتفضل مميّزة في أي حجم،
-  // وخط العرض (Aref Ruqaa) محفوظ للترويسة واسم التطبيق بس.
-  const verseFont = (size: number) => `${size}px ${arabic ? '"Amiri"' : '"EB Garamond"'}`;
+  const face = CARD_STYLE[style];
+  const verseFamily = arabic ? face.family : '"EB Garamond"';
+  const verseFont = (size: number) => `${size}px ${verseFamily}`;
   await ensureFonts(
-    [verseFont(VERSE_SIZE[arabic ? 'ar' : 'en']), uiFont(30), uiFont(34), displayFont(34), displayFont(44)],
+    [verseFont(face.max), uiFont(30), uiFont(34), displayFont(34), displayFont(44)],
     input.text,
   );
 
@@ -257,18 +368,12 @@ export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas-2d-unavailable');
 
-  // الأرضية العنّابية
-  ctx.fillStyle = OXBLOOD;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  // تدرّج خفيف يغمّق الحواف، فالصورة تبان لوحة مش مستطيل لون واحد.
-  const wash = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.4, 80, WIDTH / 2, HEIGHT * 0.4, HEIGHT * 0.85);
-  wash.addColorStop(0, 'rgba(255, 226, 176, 0.035)');
-  wash.addColorStop(0.55, 'rgba(67, 15, 25, 0.35)');
-  wash.addColorStop(1, OXBLOOD_DEEP);
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  // الأرضية بتختلف بين الأنماط الثلاثة، والباقي ثابت.
+  if (style === 'b') groundMargin(ctx);
+  else if (style === 'c') groundPattern(ctx);
+  else groundLight(ctx);
 
-  drawFrame(ctx);
+  drawFrame(ctx, style === 'b' ? 138 : 80);
 
   ctx.direction = arabic ? 'rtl' : 'ltr';
   ctx.textAlign = 'center';
@@ -295,6 +400,10 @@ export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
       ctx.font = font;
       return ctx.measureText(value).width;
     },
+    family: verseFamily,
+    largest: face.max,
+    smallest: face.min,
+    line: face.line,
   });
 
   // صعود وهبوط الخط بالقياس الحقيقي: خط العرض طويل، والتقدير بيقص التشكيل.
@@ -334,10 +443,11 @@ export async function renderVerseImage(input: VerseImageInput): Promise<Blob> {
   const gap = 26;
   const unitWidth = 34 + gap + nameWidth;
   const unitLeft = centre - unitWidth / 2;
-  drawCross(ctx, unitLeft + 17, 1240, 34, GOLD_DIM, 2.2);
+  const footY = style === 'b' ? 1206 : 1240;
+  drawCross(ctx, unitLeft + 17, footY, 34, GOLD_DIM, 2.2);
   ctx.fillStyle = GOLD;
   ctx.textAlign = 'left';
-  ctx.fillText(input.appName, unitLeft + 34 + gap, 1256);
+  ctx.fillText(input.appName, unitLeft + 34 + gap, footY + 16);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
