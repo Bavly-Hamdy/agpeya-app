@@ -180,6 +180,43 @@ export function psalmReference(verse: DailyVerse, language: LanguageCode): strin
   return language === 'ar' ? `مزمور ${formatNumber(verse.psalmNumber, 'ar')}` : `Psalm ${verse.psalmNumber}`;
 }
 
+/** علامات عزل الاتجاه: بتخلّي الجزء الرقمي كتلة واحدة مش بتتقسّم. */
+const LRI = '\u2066';
+const PDI = '\u2069';
+/** علامة اتجاه من الشمال لليمين: بتخلّي الشرطة بين رقمين جزء من المدى. */
+const LRM = '\u200e';
+
+/**
+ * بيلفّ كل جزء رقمي في المرجع في عزل اتجاهي.
+ *
+ * الشرطة بين رقمين علامة محايدة، فبتتقسّم لكتلتين وتتقري بالمقلوب لو العين مشيت
+ * من الشمال لليمين. العزل لوحده مش كفاية (اتقاس: المدى بيفضل مقلوب جوه العزل)،
+ * فبنحط علامة LRM حوالين الشرطة كمان عشان تبقى جزء من المدى. اسم السفر بيفضل
+ * برّه العزل عشان يفضل أول حاجة في القراءة العربية.
+ */
+function rangeSafe(numbers: string): string {
+  return numbers.replace(/-/g, `${LRM}-${LRM}`);
+}
+
+export function isolateReferenceParts(reference: string, language: LanguageCode): string {
+  const separator = language === 'ar' ? '،' : ',';
+  const chunks = reference
+    .split(separator)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+  const [head, ...rest] = chunks;
+  if (!head) return reference;
+  const firstDigit = head.search(/[0-9٠-٩]/);
+  if (firstDigit < 0) return reference;
+  const book = head.slice(0, firstDigit).trimEnd();
+  const numbers = head.slice(firstDigit);
+  const parts = [
+    book ? `${book} ${LRI}${rangeSafe(numbers)}${PDI}` : `${LRI}${rangeSafe(numbers)}${PDI}`,
+    ...rest.map((chunk) => `${LRI}${rangeSafe(chunk)}${PDI}`),
+  ];
+  return parts.join(`${separator} `);
+}
+
 /**
  * مراجع ورد اليوم كلها في سطر واحد: اسم السفر بيتكتب مرة واحدة والأجزاء وراه،
  * بدل ما يتكرر لكل خانة قراءة. مثال: «مزامير ٧٢:١-٢، ١١، ١٩، ١٧».
@@ -189,7 +226,8 @@ export function referencesLine(refs: { reference: string }[], language: Language
     .map((entry) => entry.reference.trim())
     .filter((reference) => reference.length > 0)
     .join(';');
-  return formatNumber(formatReference(joined, language), language);
+  const formatted = formatNumber(formatReference(joined, language), language);
+  return isolateReferenceParts(formatted, language);
 }
 
 /** نص الآية بلغة القارئ، مع بيان إن مكنش ليها ترجمة إنجليزية في النص. */
