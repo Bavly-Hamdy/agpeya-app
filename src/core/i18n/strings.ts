@@ -91,6 +91,8 @@ const ar = {
   a11ySettings: 'الإعدادات',
   a11yAbout: 'عن النصوص والمصادر',
   tocSection: 'قسم {n}',
+  todayTitle: 'الطقس النهارده',
+  openToday: 'افتح',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -181,6 +183,8 @@ const en: Record<StringKey, string> = {
   a11ySettings: 'Settings',
   a11yAbout: 'About the text and sources',
   tocSection: 'Section {n}',
+  todayTitle: "Today's rite",
+  openToday: 'Open',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };
