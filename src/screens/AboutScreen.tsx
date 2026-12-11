@@ -1,7 +1,7 @@
 import { formatDate, formatNumber, hours, localizedText, meta } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
 
 function rightsStatusLabel(
@@ -21,7 +21,7 @@ export function AboutScreen() {
   return (
     <div className="screen screen--about">
       <AppHeader
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('about')}
         subtitle={t('appTagline')}

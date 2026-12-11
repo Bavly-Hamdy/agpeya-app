@@ -6,7 +6,7 @@ import type { StateEntry } from '../core/search/states';
 import { formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useReadingActions, useSettings } from '../state/AppState';
 
 function groupTargets(targets: StateEntry['targets']): { section: string; targets: StateEntry['targets'] }[] {
@@ -125,7 +125,7 @@ export function SearchScreen() {
     <div className="screen screen--search">
       <AppHeader
         title={t('searchTitle')}
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('back')}
       />
 

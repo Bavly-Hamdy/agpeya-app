@@ -8,7 +8,7 @@ import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { useT } from '../hooks/useT';
 import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useDayRead, useDayReadActions, useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
 
 type LoadState =
@@ -235,7 +235,7 @@ export function DayScreen() {
     <div className="screen screen--reader screen--day">
       <AppHeader
         sticky
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('dayTitle')}
         subtitle={activeEntry ? `${localizedText(activeEntry.hour.name, language)} · ${progressText}` : undefined}

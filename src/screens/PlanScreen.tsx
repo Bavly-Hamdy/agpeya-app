@@ -15,7 +15,7 @@ import {
 import { AppHeader } from '../components/AppHeader';
 import { syncPlanReminder, type ReminderStatus } from '../platform/notifications';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useReading, useReadingActions, useSettings } from '../state/AppState';
 
 const MINUTE_CHOICES = [5, 10, 20, 30];
@@ -126,7 +126,7 @@ export function PlanScreen() {
     <div className="screen screen--plan">
       <AppHeader
         title={t('planTitle')}
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('back')}
       />
 

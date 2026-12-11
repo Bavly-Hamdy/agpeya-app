@@ -25,7 +25,7 @@ import type { Observance } from '../core/today/upcoming';
 import { formatDate, formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
 
 type State =
@@ -113,7 +113,7 @@ export function TodayScreen() {
       <AppHeader
         title={t('todayTitle')}
         subtitle={gregorianLabel}
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('back')}
       />
 

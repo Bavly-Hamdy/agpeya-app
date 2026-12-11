@@ -66,6 +66,18 @@ export function navigate(route: Route): void {
   window.location.hash = hash;
 }
 
+/**
+ * رجوع خطوة واحدة جوه التطبيق: لو المستخدم وصل من صفحة تانية بيرجع لها،
+ * ولو مفيش تاريخ بيروح للصفحة الرئيسية. زرار الموبايل والسهم بيستخدموا نفس المنطق.
+ */
+export function goBack(): void {
+  if (window.history.length > 1) {
+    window.history.back();
+    return;
+  }
+  navigate({ name: 'home' });
+}
+
 export function routeKey(route: Route): string {
   if (route.name === 'hour') return `hour:${route.hourId}:${route.section ?? ''}`;
   return route.name;

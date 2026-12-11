@@ -20,7 +20,7 @@ import { AppHeader } from '../components/AppHeader';
 import { ArrowUpIcon, ListIcon } from '../components/icons';
 import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
 import { useT } from '../hooks/useT';
-import { navigate } from '../router';
+import { navigate, goBack } from '../router';
 import { useFavorites, useFavoritesActions, useReadingActions, useSettings } from '../state/AppState';
 
 type LoadState =
@@ -284,7 +284,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
     <div className="screen screen--reader">
       <AppHeader
         sticky
-        onBack={() => navigate({ name: 'home' })}
+        onBack={goBack}
         backLabel={t('a11yBack')}
         title={hourName}
         subtitle={time}
