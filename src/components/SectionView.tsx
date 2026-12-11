@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { formatNumber } from '../core';
 import {
   isDividerSection,
@@ -80,9 +81,13 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               mark.lang === resolved.language,
           );
 
+          // آخر صف في سلسلة معدودة بياخد خط شعري يقفلها، عشان مايتلخبطش
+          // مع القسم اللي بعدها وهو بيقرأ بأكبر خط.
+          const closesCount = Boolean(paragraph.count) && !section.paragraphs[paragraphIndex + 1]?.count;
+
           return (
+            <Fragment key={`${section.id}-p-${paragraphIndex}`}>
             <div
-              key={`${section.id}-p-${paragraphIndex}`}
               className={paragraph.count ? 'paragraph-wrap paragraph-wrap--counted' : 'paragraph-wrap'}
               data-hour={hourId}
               data-section={index}
@@ -147,6 +152,8 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               ) : null}
               {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
             </div>
+            {closesCount ? <span className="counted-end" aria-hidden="true" /> : null}
+            </Fragment>
           );
         })}
         {bodyGaps > 0 ? (
