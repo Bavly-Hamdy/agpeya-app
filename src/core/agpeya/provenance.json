@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1.0.0",
+  "hours": {
+    "prime": {
+      "hourId": "prime",
+      "name": {
+        "ar": "صلاة باكر",
+        "en": "Prime"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "terce": {
+      "hourId": "terce",
+      "name": {
+        "ar": "صلاة الثالثة",
+        "en": "Terce"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "sext": {
+      "hourId": "sext",
+      "name": {
+        "ar": "صلاة السادسة",
+        "en": "Sext"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "none": {
+      "hourId": "none",
+      "name": {
+        "ar": "صلاة التاسعة",
+        "en": "None"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "vespers": {
+      "hourId": "vespers",
+      "name": {
+        "ar": "صلاة الغروب",
+        "en": "Vespers"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "compline": {
+      "hourId": "compline",
+      "name": {
+        "ar": "صلاة النوم",
+        "en": "Compline"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    },
+    "midnight": {
+      "hourId": "midnight",
+      "name": {
+        "ar": "صلاة نصف الليل",
+        "en": "Midnight"
+      },
+      "status": "page-verified-partial",
+      "source": {
+        "name": "طبعة بافلي حمدي المطبوعة",
+        "edition": "صفحة مصوّرة من الطبعة المطبوعة بيده",
+        "url": null
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": [
+        "docs/evidence/midnight-kyrie-page.jpg",
+        "docs/evidence/midnight-kyrie-page-2.jpg"
+      ],
+      "sectionsVerified": [
+        28
+      ],
+      "note": {
+        "ar": "سطر «كى نين» ومقدمة الساعة اتقارنوا بصفحته المصوّرة، والباقي لسه من نسخة الويب.",
+        "en": "The «كى نين» line and the hour introduction were checked against his photographed page; the rest is still from the web edition."
+      }
+    },
+    "veil": {
+      "hourId": "veil",
+      "name": {
+        "ar": "صلاة الستار",
+        "en": "Veil"
+      },
+      "status": "web-source",
+      "source": {
+        "name": "Agpeya.org",
+        "edition": "Web edition, bilingual Arabic/English, page per hour",
+        "url": "https://agpeya.org/"
+      },
+      "page": null,
+      "checkedAt": "2026-12-11",
+      "evidence": null,
+      "sectionsVerified": [],
+      "note": {
+        "ar": "النص منقول من نسخة الويب ومتقارن مع St-Takla، لكن ما اتقارنش بصفحة من الطبعة المطبوعة.",
+        "en": "Text comes from the web edition and was cross-checked against St-Takla, but not against a page of the printed edition."
+      }
+    }
+  }
+}

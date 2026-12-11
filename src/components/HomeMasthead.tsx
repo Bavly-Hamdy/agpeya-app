@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { COPTIC_MONTHS, gregorianToCoptic } from '../core/liturgy/coptic';
+import { formatNumber } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useSettings } from '../state/AppState';
@@ -13,6 +15,15 @@ export function HomeMasthead() {
   const t = useT();
   const { language } = useSettings();
   const [mounted] = useState(() => new Date());
+
+  // التاريخ القبطي في سطر لوحده — جزء من هوية الكتاب، مش معلومة إضافية.
+  const coptic = useMemo(() => {
+    const c = gregorianToCoptic(mounted.getFullYear(), mounted.getMonth() + 1, mounted.getDate());
+    const month = COPTIC_MONTHS[c.month - 1]?.[language] ?? '';
+    return language === 'ar'
+      ? `${formatNumber(c.day, 'ar')} ${month} ${formatNumber(c.year, 'ar')}`
+      : `${c.day} ${month} ${c.year}`;
+  }, [mounted, language]);
 
   const today = useMemo(
     () =>
@@ -43,6 +54,7 @@ export function HomeMasthead() {
         <h1 className="masthead__word">{t('appName')}</h1>
         <p className="masthead__tag">{t('appTagline')}</p>
         <p className="masthead__date">{today}</p>
+        <p className="masthead__coptic">{coptic}</p>
       </div>
       <div className="masthead__rule" />
     </header>

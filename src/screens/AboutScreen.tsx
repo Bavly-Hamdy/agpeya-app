@@ -1,4 +1,5 @@
 import { formatDate, formatNumber, hours, localizedText, meta } from '../core';
+import { provenance, provenanceSummary, verificationLabel } from '../core/agpeya/provenance';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
@@ -46,6 +47,32 @@ export function AboutScreen() {
         </p>
         <p className="about-text about-text--muted">{t('aboutIntro')}</p>
       </section>
+
+      <h2 className="section-heading">{t('textCheckTitle')}</h2>
+      <p className="about-text about-text--muted">{provenanceSummary(language)}</p>
+      <ul className="provenance-list">
+        {hours.map((hour) => {
+          const record = provenance[hour.id];
+          if (!record) return null;
+          return (
+            <li key={hour.id} className={`provenance provenance--${record.status}`}>
+              <div className="provenance__head">
+                <span className="provenance__name">{localizedText(hour.name, language)}</span>
+                <span className="badge">{verificationLabel(record.status, language)}</span>
+              </div>
+              <p className="provenance__meta">
+                {record.source.name}
+                {record.source.edition ? ` · ${record.source.edition}` : ''}
+              </p>
+              <p className="provenance__meta">
+                {t('colPage')}: {record.page ? formatNumber(record.page, language) : '—'} ·{' '}
+                {t('colCheckedAt')}: {formatNumber(formatDate(record.checkedAt, language), language)}
+              </p>
+              <p className="provenance__note">{record.note[language] || record.note.ar}</p>
+            </li>
+          );
+        })}
+      </ul>
 
       <h2 className="section-heading">{t('sourcesTitle')}</h2>
       <ul className="source-list">
