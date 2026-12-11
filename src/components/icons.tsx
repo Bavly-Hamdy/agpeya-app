@@ -1,8 +1,13 @@
 import type { SVGProps } from 'react';
 
+/**
+ * مجموعة الأيقونات: شبكة واحدة ٢٤×٢٤، صندوق بصري ٤–٢٠ (٢px تنفّس)، سُمك خط
+ * واحد ١٫٥، وأطراف مدوّرة. مفيش أيقونة بتخرج عن القواعد دي، عشان تبان كعيلة
+ * واحدة على الشاشة مهما اختلف حجمها.
+ */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function Svg({ size = 20, children, ...rest }: IconProps) {
+function Svg({ size = 20, children, strokeWidth = 1.5, ...rest }: IconProps) {
   return (
     <svg
       width={size}
@@ -10,7 +15,7 @@ function Svg({ size = 20, children, ...rest }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.4}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -21,6 +26,8 @@ function Svg({ size = 20, children, ...rest }: IconProps) {
     </svg>
   );
 }
+
+/* ------------------------------------------------------------------ العلامة */
 
 /** علامة التطبيق: صليب بأطراف منقّطة، مرسوم بخط شعري واحد. */
 export function MarkIcon(props: IconProps) {
@@ -35,10 +42,71 @@ export function MarkIcon(props: IconProps) {
   );
 }
 
+/* ------------------------------------------------------------------- التنقّل */
+
+/** الرئيسية: مدخل قوس قبطي — قوس مدبّب على قاعدة. */
+export function HomeIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.6 20.2v-7.6a7.4 7.4 0 0 1 14.8 0v7.6" />
+      <path d="M9.6 20.2v-3.4a2.4 2.4 0 0 1 4.8 0v3.4" />
+    </Svg>
+  );
+}
+
+/** الصلوات: كتاب مفتوح بعلامة صليب على الكعب. */
+export function HoursIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 7.2C10.2 5.9 8 5.2 5 5.2v11.6c3 0 5.2.7 7 2 1.8-1.3 4-2 7-2V5.2c-3 0-5.2.7-7 2z" />
+      <path d="M12 7.2v11.6" />
+      <path d="M12 4.2v1.6M11.2 4.9h1.6" />
+    </Svg>
+  );
+}
+
+/** الطقس: تقويم معلّق، والخانة الأولى عليها صليب صغير. */
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="1.6" />
+      <path d="M4.2 10h15.6M8.6 3.8v3.4M15.4 3.8v3.4" />
+      <path d="M8.2 14.4v2.6M7 15.6h2.4" />
+    </Svg>
+  );
+}
+
+/** التسبيح: حلقة خرز بعلامة صليب في القمّة. */
+export function BeadsIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 4.6v2" />
+      <path d="M10.7 5.6h2.6" />
+      <path d="M5.4 18.2a8.2 8.2 0 0 1 13.2 0" />
+      <circle cx="7.2" cy="11.4" r="1.2" />
+      <circle cx="12" cy="9.4" r="1.2" />
+      <circle cx="16.8" cy="11.4" r="1.2" />
+      <circle cx="12" cy="15.6" r="1.2" />
+    </Svg>
+  );
+}
+
+/** المفضلة: علامة كتاب بحزّ صغير. */
+export function MarksIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6.8 4.4h10.4v15.2L12 16.2l-5.2 3.4z" />
+      <path d="M12 8.2v3.2" />
+    </Svg>
+  );
+}
+
+/* --------------------------------------------------------------- تحكّم وأدوات */
+
 export function BackIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M15 5l-7 7 7 7" />
+      <path d="M14.6 5.4 8 12l6.6 6.6" />
     </Svg>
   );
 }
@@ -46,7 +114,7 @@ export function BackIcon(props: IconProps) {
 export function ChevronIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M9 5l7 7-7 7" />
+      <path d="M9.4 5.4 16 12l-6.6 6.6" />
     </Svg>
   );
 }
@@ -54,40 +122,7 @@ export function ChevronIcon(props: IconProps) {
 export function CloseIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M6 6l12 12M18 6L6 18" />
-    </Svg>
-  );
-}
-
-export function SunIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-    </Svg>
-  );
-}
-
-export function MoonIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M20 14.5A8.5 8.5 0 019.5 4a7 7 0 1010.5 10.5z" />
-    </Svg>
-  );
-}
-
-export function ListIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M4 7h16M4 12h16M4 17h10" />
-    </Svg>
-  );
-}
-
-export function MinusIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M5 12h14" />
+      <path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4" />
     </Svg>
   );
 }
@@ -95,25 +130,15 @@ export function MinusIcon(props: IconProps) {
 export function PlusIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M12 5v14M5 12h14" />
+      <path d="M12 5.6v12.8M5.6 12h12.8" />
     </Svg>
   );
 }
 
-export function SettingsIcon(props: IconProps) {
+export function MinusIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
-    </Svg>
-  );
-}
-
-export function InfoIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 7.6v.6" />
+      <path d="M5.6 12h12.8" />
     </Svg>
   );
 }
@@ -121,16 +146,45 @@ export function InfoIcon(props: IconProps) {
 export function ArrowUpIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M12 19V5M6 11l6-6 6 6" />
+      <path d="M12 18.6V5.4M6.6 10.8 12 5.4l5.4 5.4" />
     </Svg>
   );
 }
 
-export function BookIcon(props: IconProps) {
+/** الإعدادات: شرائح ضبط بدل الترس — أخفّ وأقرب لخط الهوية. */
+export function SettingsIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z" />
-      <path d="M4 20.5A2.5 2.5 0 016.5 18H19v3H6.5" />
+      <path d="M4.6 7.4h14.8M4.6 12h14.8M4.6 16.6h14.8" />
+      <circle cx="9.2" cy="7.4" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="8.2" cy="16.6" r="1.7" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+export function SunIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="3.8" />
+      <path d="M12 3.4v1.8M12 18.8v1.8M3.4 12h1.8M18.8 12h1.8M6 6l1.3 1.3M16.7 16.7 18 18M18 6l-1.3 1.3M7.3 16.7 6 18" />
+    </Svg>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M19.4 14.6A7.6 7.6 0 0 1 9.4 4.6a7.6 7.6 0 1 0 10 10z" />
+    </Svg>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M12 11.2v5M12 8v.4" />
     </Svg>
   );
 }
@@ -138,7 +192,7 @@ export function BookIcon(props: IconProps) {
 export function CheckIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M5 13l4 4L19 7" />
+      <path d="M5.4 12.8l4.2 4.2L18.6 7.4" />
     </Svg>
   );
 }
@@ -146,18 +200,26 @@ export function CheckIcon(props: IconProps) {
 export function AlertIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M12 4l9 16H3z" />
-      <path d="M12 10v4M12 17.5v.5" />
+      <path d="M12 4.6 20.4 19.4H3.6z" />
+      <path d="M12 10v4.2M12 16.9v.5" />
     </Svg>
   );
 }
 
-/** عدسة بحث: دايرة ومقبض بخط واحد. */
+export function BookIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.4 5.6A2.4 2.4 0 0 1 6.8 3.2H19v14.6H6.8a2.4 2.4 0 0 0-2.4 2.4z" />
+      <path d="M4.4 20.2a2.4 2.4 0 0 1 2.4-2.4H19v2.4H6.8" />
+    </Svg>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="M16 16l4.5 4.5" />
+      <circle cx="11" cy="11" r="6.4" />
+      <path d="M15.7 15.7 20 20" />
     </Svg>
   );
 }
@@ -165,7 +227,7 @@ export function SearchIcon(props: IconProps) {
 export function BookmarkIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M7 4h10v16l-5-3.6L7 20z" />
+      <path d="M7 4.4h10v15.2L12 16.4l-5 3.2z" />
     </Svg>
   );
 }
@@ -173,7 +235,7 @@ export function BookmarkIcon(props: IconProps) {
 export function BookmarkFilledIcon(props: IconProps) {
   return (
     <Svg fill="currentColor" stroke="none" {...props}>
-      <path d="M7 4h10v16l-5-3.6L7 20z" />
+      <path d="M7 4.4h10v15.2L12 16.4l-5 3.2z" />
     </Svg>
   );
 }
@@ -181,9 +243,17 @@ export function BookmarkFilledIcon(props: IconProps) {
 export function ShareIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M12 15V4" />
-      <path d="M8 7.5L12 3.5l4 4" />
-      <path d="M5 13v6h14v-6" />
+      <path d="M12 15.4V4.4" />
+      <path d="M8.2 8.2 12 4.4l3.8 3.8" />
+      <path d="M5.2 13.4v5.2a1.4 1.4 0 0 0 1.4 1.4h10.8a1.4 1.4 0 0 0 1.4-1.4v-5.2" />
+    </Svg>
+  );
+}
+
+export function ListIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.6 7h14.8M4.6 12h14.8M4.6 17h9.4" />
     </Svg>
   );
 }
