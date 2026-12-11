@@ -1,4 +1,4 @@
-import json,glob,re,sys
+import json,glob,re,sys,os
 sys.path.insert(0,'.')
 DIACRITICS = re.compile('[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]')
 STOP=set(('من في علي الى عن ان انا انت هو هي هم هن احنا نحن ما لا لم لن قد كان كانت يكون تكون هذا هذه ذلك تلك '
@@ -33,7 +33,8 @@ SYN={
  'صرخ':['دعا','ناد'],'قلب':['فؤاد','ضمي'],'نفس':['روح','ذات'],'روح':['نفس','روحاني'],'عدو':['شيط','خصم'],
  'شيط':['عدو','شرير'],'ملك':['ملكوت','سلطان'],'ملكوت':['ملك','سلطان']}
 docs=[]
-for f in sorted(glob.glob('/home/sandbox/work/agpeya-app/src/core/agpeya/hours/*.json')):
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for f in sorted(glob.glob(os.path.join(ROOT,'src/core/agpeya/hours/*.json'))):
     d=json.load(open(f))
     for h in d['hours']:
         for si,s in enumerate(h['sections']):

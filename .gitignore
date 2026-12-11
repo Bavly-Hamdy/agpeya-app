@@ -9,8 +9,28 @@ coverage/
 # مفاتيح التوقيع ممنوعة تدخل الريبو بأي شكل
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
 keystore.properties
 signing.properties
+
+# أسرار البيئة والاعتماد
+.env
+.env.*
+*.env
+.git-credentials
+.npmrc
+
+# مخرجات البناء والحزم
+*.apk
+*.aab
+*.aar
+*.jks
+build/
+release/
+local.properties
 
 # Capacitor — مشروع أندرويد متسجّل في الريبو؛ مخرجات البناء و local.properties متجاهلة في android/.gitignore
 ios/

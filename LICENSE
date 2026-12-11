@@ -1,0 +1,21 @@
+# Licence
+
+Copyright © 2026 Bavly Hamdy. All rights reserved.
+
+This repository is published so the app can be read, installed and learned from. It is not open source: no permission is granted to copy, modify, redistribute or sell the app or its assets, and no licence to redistribute the prayer texts is granted here either. See the notes below, which are the parts that do carry their own licences.
+
+## The prayer texts
+
+The prayers themselves are old and in the public domain. The particular Arabic and English edition in this app was transcribed from published Coptic web sources (agpeya.org and st-takla.org), credited in the app with links and access dates. **The rights to redistribute that edition are unresolved** and remain with whoever holds them. If you believe text here is yours and should not be, open an issue and it will be dealt with.
+
+## Third-party components
+
+- **React**, **React DOM** and **Capacitor** — MIT Licence.
+- **Vite**, **TypeScript** and the build tooling — MIT Licence, used at build time only.
+- **Fonts**: Amiri, Aref Ruqaa, EB Garamond, IBM Plex Sans, IBM Plex Sans Arabic, Scheherazade New, Cairo and Alexandria — SIL Open Font License 1.1, distributed with the app under that same licence.
+
+The app ships no analytics, advertising or tracking SDK of any kind.
+
+## The calendar data
+
+Coptic dates, fasts, feasts and readings come from coptic.io data, with the date it was pulled recorded in the app's «عن التطبيق» page.
