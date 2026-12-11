@@ -513,9 +513,14 @@ export function HourScreen({
   return (
     <div className={prayerMode ? 'screen screen--reader is-prayer' : 'screen screen--reader'}>
       {prayerMode ? (
-        <button type="button" className="prayer-exit" onClick={() => setPrayerMode(false)}>
-          <CloseIcon size={12} />
-          {t('prayerExit')}
+        <button
+          type="button"
+          className="prayer-exit"
+          onClick={() => setPrayerMode(false)}
+          aria-label={t('prayerExit')}
+          title={t('prayerExit')}
+        >
+          <CloseIcon size={14} />
         </button>
       ) : null}
       <AppHeader
