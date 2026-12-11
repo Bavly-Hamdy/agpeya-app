@@ -42,7 +42,12 @@ function AppShell() {
     <main className="app">
       {route.name === 'home' ? <HomeScreen /> : null}
       {route.name === 'hour' ? (
-        <HourScreen key={`${route.hourId}:${route.section ?? ''}`} hourId={route.hourId} section={route.section} />
+        <HourScreen
+          key={`${route.hourId}:${route.section ?? ''}:${route.mark ?? ''}`}
+          hourId={route.hourId}
+          section={route.section}
+          mark={route.mark}
+        />
       ) : null}
       {route.name === 'day' ? <DayScreen /> : null}
       {route.name === 'favorites' ? <FavoritesScreen /> : null}
