@@ -120,7 +120,6 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
         </p>
         {verseReminderStatus === 'inexact' ? <p className="row__hint">{t('verseNotifyInexact')}</p> : null}
         <p className="row__hint">{t('verseNotifyMobileOnly')}</p>
-        <p className="row__hint">{t('planReminderWeb')}</p>
       </section>
 
       <section className="group">
