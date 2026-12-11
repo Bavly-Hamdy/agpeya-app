@@ -132,7 +132,7 @@ const ar = {
   verseTitle: 'آية اليوم',
   verseLead: 'من مزمور النهاردة نفسه، مش من قائمة آيات مختارة.',
   verseRule:
-    'الآية من مزمور اليوم في بيانات coptic.io، والسطر مختار برقم ثابت من التاريخ — نفس الآية طول اليوم، ولو رجعت للتاريخ ده تاني هتلاقيها زي ما هي.',
+    'السطر من المزمور زي ما هو مطبوع في الأجبية. قراءة النهاردة في ورد اليوم هي {ref}، والسطر مختار برقم ثابت من التاريخ — نفس الآية طول اليوم، ولو رجعت للتاريخ ده تاني هتلاقيها زي ما هي.',
   verseOpen: 'افتح في القارئ',
   verseShare: 'شارك صورة',
   verseSave: 'حفظ السطر',
@@ -144,7 +144,6 @@ const ar = {
   verseNoPsalm: 'ورد النهاردة مفيش فيه مزمور مسجّل في البيانات.',
   verseNotInCorpus:
     'مزمور النهاردة ({ref}) مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
-  verseRefLabel: 'المرجع في ورد اليوم: {ref}',
 
   // مشاركة الصورة
   shareTitle: 'مشاركة الآية كصورة',
@@ -191,7 +190,7 @@ const ar = {
   upcomingTomorrow: 'بكرة',
   upcomingNone: 'مفيش في البيانات المتاحة',
   upcomingRule:
-    'الصوم الجاي = أول يوم بعد النهاردة فيه صوم موسمي (مش صوم الأربع والجمعة). العيد الجاي = أول يوم فيه عيد. كله من بيانات coptic.io اللي مع التطبيق، وبتغطي لحد {date}.',
+    'الصوم الجاي = أول يوم بعد النهاردة فيه صوم موسمي (مش صوم الأربع والجمعة). برامون الميلاد والغطاس بيوم واحد قبل العيد، ويومين لو العيد يوم حد، وتلاتة لو العيد يوم الاتنين — الطول ده محسوب من يوم العيد نفسه. العيد الجاي = أول يوم فيه عيد. كله من بيانات coptic.io اللي مع التطبيق، وبتغطي لحد {date}.',
 
   // إشعار آية اليوم
   verseNotifyTitle: 'إشعار آية اليوم',
@@ -331,7 +330,7 @@ const en: Record<StringKey, string> = {
   verseTitle: 'Verse of the day',
   verseLead: 'From today’s own psalmody, not a hand-picked list of verses.',
   verseRule:
-    'The verse comes from today’s psalm in the coptic.io data, and the line is chosen by a fixed number taken from the date: the same verse all day, and the same one whenever you come back to this date.',
+    'The line is from the psalm as printed in the Agpeya. Today’s portion is {ref}, and the line is chosen by a fixed number taken from the date: the same verse all day, and the same one whenever you come back to this date.',
   verseOpen: 'Open in the reader',
   verseShare: 'Share as image',
   verseSave: 'Save the line',
@@ -343,7 +342,6 @@ const en: Record<StringKey, string> = {
   verseNoPsalm: 'Today’s psalmody has no psalm recorded in the data.',
   verseNotInCorpus:
     'Today’s psalm ({ref}) is not in this edition of the Agpeya, so there is no verse from today’s psalmody rather than substituting a different one.',
-  verseRefLabel: 'Reference in today’s psalmody: {ref}',
 
   shareTitle: 'Share the verse as an image',
   shareNote: 'The image uses the Agpeya’s paper and type, with no logo or link added.',
@@ -385,7 +383,7 @@ const en: Record<StringKey, string> = {
   upcomingTomorrow: 'tomorrow',
   upcomingNone: 'Not in the available data',
   upcomingRule:
-    'Next fast = the first day after today with a seasonal fast (not the weekly Wednesday or Friday fast). Next feast = the first day with a feast. Both come from the coptic.io data shipped with the app, which runs to {date}.',
+    'Next fast = the first day after today with a seasonal fast (not the weekly Wednesday or Friday fast). The paramoun of Christmas or Theophany is one day before the feast, two if the feast falls on a Sunday, three if it falls on a Monday, worked out from the feast day itself. Next feast = the first day with a feast. Both come from the coptic.io data shipped with the app, which runs to {date}.',
 
   verseNotifyTitle: 'Verse of the day notification',
   verseNotifyHint: 'It arrives with the verse itself and opens the reader on that line.',

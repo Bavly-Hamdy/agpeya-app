@@ -63,9 +63,13 @@ await build({
     minify: false,
   },
 });
+function formatNumberAr(value) {
+  return String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+}
+
 const load = (file) => import(pathToFileURL(path.join(outDir, file)).href);
-const { resolveDailyVerse, verseText, verseHash, shorten } = await load('verse.js');
-const { nextObservances } = await load('upcoming.js');
+const { resolveDailyVerse, verseText, verseHash, shorten, psalmReference } = await load('verse.js');
+const { nextObservances, paramounLength } = await load('upcoming.js');
 const yearFile = (year) => readdirSync(outDir).find((file) => file.startsWith(`${year}-`) && file.endsWith('.js'));
 const days2026 = (await load(yearFile(2026))).default;
 const days2027 = (await load(yearFile(2027))).default;
@@ -151,6 +155,48 @@ check(
 );
 const weekly = nextObservances('2026-06-03', two); // الأربع
 check('weekly fasts are not the seasonal counter', weekly.fast?.names[0].ar !== 'صوم الأربعاء', `${weekly.fast?.names[0].ar}`);
+
+
+// ---------- البرامون: الطول بيتحسب من يوم العيد نفسه ----------
+check('paramoun before a Tuesday feast is one day', paramounLength('2027-01-19') === 1, String(paramounLength('2027-01-19')));
+check('paramoun before a Sunday feast is two days', paramounLength('2029-01-07') === 2, String(paramounLength('2029-01-07')));
+check('paramoun before a Monday feast is three days', paramounLength('2026-01-19') === 3, String(paramounLength('2026-01-19')));
+const epiphany2027 = nextObservances('2026-12-11', two);
+check(
+  'next fast on 2026-12-11 is the Theophany paramoun on 2027-01-18, 38 days away',
+  epiphany2027.fast?.dateISO === '2027-01-18' && epiphany2027.fast.daysAway === 38 && epiphany2027.fast.names[0].ar === 'برامون الغطاس',
+  `${epiphany2027.fast?.dateISO} +${epiphany2027.fast?.daysAway} ${epiphany2027.fast?.names[0].ar}`,
+);
+check(
+  'the data horizon is the last day loaded, not the day the search stopped',
+  epiphany2027.horizonEnd === '2027-12-31',
+  String(epiphany2027.horizonEnd),
+);
+const insideParamoun = nextObservances('2027-01-17', two);
+check(
+  'inside the paramoun the counter moves on to the next fast',
+  Boolean(insideParamoun.fast) && insideParamoun.fast.names[0].ar !== 'برامون الغطاس',
+  `${insideParamoun.fast?.dateISO} ${insideParamoun.fast?.names[0].ar}`,
+);
+
+// ---------- مرجع السطر: المزمور اللي السطر مطبوع فيه ----------
+let refOk = true;
+const refSample = [];
+for (let month = 1; month <= 12; month += 1) {
+  const dayCount = new Date(2026, month, 0).getDate();
+  for (let day = 1; day <= dayCount; day += 1) {
+    const iso = `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const result = await resolveDailyVerse(new Date(`${iso}T09:00:00`));
+    if (result.status !== 'verse') continue;
+    const ar = psalmReference(result.verse, 'ar');
+    const en = psalmReference(result.verse, 'en');
+    if (ar !== `مزمور ${formatNumberAr(result.verse.psalmNumber)}` || en !== `Psalm ${result.verse.psalmNumber}`) {
+      refOk = false;
+      if (refSample.length < 4) refSample.push(`${iso}: ${ar} / ${en}`);
+    }
+  }
+}
+check('every verse reference names the psalm the line is printed in', refOk, refSample.join(' | '));
 
 console.log(failures === 0 ? '\nall feature checks passed' : `\n${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);
