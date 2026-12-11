@@ -24,10 +24,11 @@ export function AboutScreen() {
         onBack={() => navigate({ name: 'home' })}
         backLabel={t('a11yBack')}
         title={t('about')}
-        subtitle={localizedText(meta.title, language)}
+        subtitle={t('appTagline')}
       />
 
-      <div className="card">
+      <section className="group">
+        <span className="group__label">{t('rightsTitle')}</span>
         <div className="about-status">
           <span className="badge badge--warning">{rightsStatusLabel(rights.status, t)}</span>
           <span className="about-status__label">{t('rightsStatusLabel')}</span>
@@ -35,16 +36,16 @@ export function AboutScreen() {
         <p className="about-text about-text--arabic" lang="ar" dir="rtl">
           {rights.summary}
         </p>
-        <p className="about-text about-text--muted about-text--arabic" lang="ar" dir="rtl">
+        <p className="about-text about-text--arabic about-text--muted" lang="ar" dir="rtl">
           {rights.reviewNote}
         </p>
         <p className="about-text about-text--muted">{t('aboutIntro')}</p>
-      </div>
+      </section>
 
       <h2 className="section-heading">{t('sourcesTitle')}</h2>
       <ul className="source-list">
         {sources.map((source) => (
-          <li key={source.id} className="card source">
+          <li key={source.id} className="source">
             <div className="source__head">
               <p className="source__name">{source.name}</p>
               <span className="badge">{rightsStatusLabel(source.rights.status, t)}</span>
@@ -57,7 +58,7 @@ export function AboutScreen() {
               {source.rights.note}
             </p>
             <p className="source__meta">
-              {t('accessedAtLabel')}: {formatDate(source.accessedAt, language)}
+              {t('accessedAtLabel')}: {formatNumber(formatDate(source.accessedAt, language), language)}
             </p>
             <a className="source__link" href={source.url} target="_blank" rel="noreferrer noopener">
               {t('openSource')}
@@ -67,66 +68,61 @@ export function AboutScreen() {
       </ul>
 
       <h2 className="section-heading">{t('coverageTitle')}</h2>
-      <div className="card">
-        <table className="coverage">
-          <thead>
-            <tr>
-              <th scope="col">{t('hoursTitle')}</th>
-              <th scope="col">{t('colSections')}</th>
-              <th scope="col">{t('colParagraphs')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {hours.map((hour) => {
-              const row = coverage[hour.id];
-              return (
-                <tr key={hour.id}>
-                  <th scope="row">{localizedText(hour.name, language)}</th>
-                  <td>{formatNumber(row?.sections ?? 0, language)}</td>
-                  <td>
-                    {formatNumber(row?.paragraphs ?? 0, language)}
-                    {row && row.bilingualParagraphs !== row.paragraphs ? (
-                      <span className="coverage__sub">
-                        {formatNumber(row.bilingualParagraphs, language)}
-                      </span>
-                    ) : null}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p className="about-text about-text--muted">
-          {t('coverageBody', {
-            sections: hours.reduce((sum, hour) => sum + hour.sectionCount, 0),
-            paragraphs: hours.reduce((sum, hour) => sum + hour.paragraphCount, 0),
-            bilingual: hours.reduce((sum, hour) => sum + (coverage[hour.id]?.bilingualParagraphs ?? 0), 0),
-          })}
-        </p>
-      </div>
-
-      <h2 className="section-heading">{t('crossCheckTitle')}</h2>
-      <div className="card">
-        <p className="about-text about-text--muted">{t('crossCheckBody')}</p>
-        <ul className="crosscheck">
+      <table className="coverage">
+        <thead>
+          <tr>
+            <th scope="col">{t('hoursTitle')}</th>
+            <th scope="col">{t('colSections')}</th>
+            <th scope="col">{t('colParagraphs')}</th>
+          </tr>
+        </thead>
+        <tbody>
           {hours.map((hour) => {
-            const value = crossCheck.arabicSimilarityByHour[hour.id] ?? 0;
-            const pct = Math.round(value * 100);
+            const row = coverage[hour.id];
             return (
-              <li key={hour.id} className="crosscheck__row">
-                <span className="crosscheck__name">{localizedText(hour.name, language)}</span>
-                <span className="crosscheck__bar" aria-hidden="true">
-                  <span className="crosscheck__fill" style={{ inlineSize: `${pct}%` }} />
-                </span>
-                <span className="crosscheck__value">{formatNumber(pct, language)}٪</span>
-              </li>
+              <tr key={hour.id}>
+                <th scope="row">{localizedText(hour.name, language)}</th>
+                <td>{formatNumber(row?.sections ?? 0, language)}</td>
+                <td>
+                  {formatNumber(row?.paragraphs ?? 0, language)}
+                  {row && row.bilingualParagraphs !== row.paragraphs ? (
+                    <span className="coverage__sub">{formatNumber(row.bilingualParagraphs, language)}</span>
+                  ) : null}
+                </td>
+              </tr>
             );
           })}
-        </ul>
-      </div>
+        </tbody>
+      </table>
+      <p className="about-text about-text--muted">
+        {t('coverageBody', {
+          sections: hours.reduce((sum, hour) => sum + hour.sectionCount, 0),
+          paragraphs: hours.reduce((sum, hour) => sum + hour.paragraphCount, 0),
+          bilingual: hours.reduce((sum, hour) => sum + (coverage[hour.id]?.bilingualParagraphs ?? 0), 0),
+        })}
+      </p>
+
+      <h2 className="section-heading">{t('crossCheckTitle')}</h2>
+      <p className="about-text about-text--muted">{t('crossCheckBody')}</p>
+      <ul className="crosscheck">
+        {hours.map((hour) => {
+          const value = crossCheck.arabicSimilarityByHour[hour.id] ?? 0;
+          const pct = Math.round(value * 100);
+          return (
+            <li key={hour.id} className="crosscheck__row">
+              <span className="crosscheck__name">{localizedText(hour.name, language)}</span>
+              <span className="crosscheck__bar" aria-hidden="true">
+                <span className="crosscheck__fill" style={{ inlineSize: `${pct}%` }} />
+              </span>
+              <span className="crosscheck__value">{formatNumber(pct, language)}٪</span>
+            </li>
+          );
+        })}
+      </ul>
 
       <p className="settings__meta">
-        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}: {formatDate(meta.generatedAt, language)}
+        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}:{' '}
+        {formatNumber(formatDate(meta.generatedAt, language), language)}
       </p>
     </div>
   );

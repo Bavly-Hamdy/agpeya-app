@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatDate, meta } from '../core';
+import { formatDate, formatNumber, meta } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { IconButton } from '../components/IconButton';
 import { Segmented } from '../components/Segmented';
@@ -25,76 +25,80 @@ export function SettingsScreen() {
         title={t('settings')}
         actions={
           <IconButton label={t('a11yAbout')} onClick={() => navigate({ name: 'about' })}>
-            <InfoIcon />
+            <InfoIcon size={17} />
           </IconButton>
         }
       />
 
-      <div className="card">
-        <div className="setting-row setting-row--stacked">
-          <div>
-            <p className="setting-row__label">{t('language')}</p>
-            <p className="setting-row__hint">{t('a11yLanguage')}</p>
+      <section className="group">
+        <span className="group__label">{t('groupAppearance')}</span>
+        <div className="row row--stacked">
+          <div className="row__main">
+            <span className="row__label">{t('appearance')}</span>
           </div>
-          <Segmented
-            ariaLabel={t('language')}
-            value={language}
-            onChange={setLanguage}
-            options={[
-              { value: 'ar', label: t('arabic') },
-              { value: 'en', label: t('english') },
-            ]}
-          />
+          <div className="row__control">
+            <Segmented
+              ariaLabel={t('appearance')}
+              value={themeMode}
+              onChange={setThemeMode}
+              options={[
+                { value: 'system', label: t('themeSystem') },
+                { value: 'light', label: t('themeLight') },
+                { value: 'dark', label: t('themeDark') },
+              ]}
+            />
+          </div>
         </div>
-      </div>
-
-      <div className="card">
-        <div className="setting-row setting-row--stacked">
-          <div>
-            <p className="setting-row__label">{t('appearance')}</p>
+        <div className="row row--stacked">
+          <div className="row__main">
+            <span className="row__label">{t('language')}</span>
           </div>
-          <Segmented
-            ariaLabel={t('appearance')}
-            value={themeMode}
-            onChange={setThemeMode}
-            options={[
-              { value: 'system', label: t('themeSystem') },
-              { value: 'light', label: t('themeLight') },
-              { value: 'dark', label: t('themeDark') },
-            ]}
-          />
+          <div className="row__control">
+            <Segmented
+              ariaLabel={t('language')}
+              value={language}
+              onChange={setLanguage}
+              options={[
+                { value: 'ar', label: t('arabic') },
+                { value: 'en', label: t('english') },
+              ]}
+            />
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="card">
-        <div className="setting-row">
-          <div>
-            <p className="setting-row__label">{t('fontSize')}</p>
-            <p className="setting-row__hint">{t('fontSizeHint')}</p>
+      <section className="group">
+        <span className="group__label">{t('groupReading')}</span>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('fontSize')}</span>
+            <span className="row__hint">{t('fontSizeHint')}</span>
           </div>
-          <FontStepper
-            boxed
-            fontStep={fontStep}
-            onDecrease={decreaseFontStep}
-            onIncrease={increaseFontStep}
-            decreaseLabel={t('a11yDecreaseFont')}
-            increaseLabel={t('a11yIncreaseFont')}
-          />
+          <div className="row__control">
+            <FontStepper
+              fontStep={fontStep}
+              onDecrease={decreaseFontStep}
+              onIncrease={increaseFontStep}
+              decreaseLabel={t('a11yDecreaseFont')}
+              increaseLabel={t('a11yIncreaseFont')}
+            />
+          </div>
         </div>
         <p className="settings__preview" lang={language}>
           {t('sampleText')}
         </p>
-      </div>
+      </section>
 
-      <div className="card">
-        <div className="setting-row">
-          <div>
-            <p className="setting-row__label">{t('readingProgressTitle')}</p>
-            <p className="setting-row__hint">{t('readingProgressBody')}</p>
+      <section className="group">
+        <span className="group__label">{t('groupData')}</span>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('readingProgressTitle')}</span>
+            <span className="row__hint">{t('readingProgressBody')}</span>
           </div>
           <button
             type="button"
-            className="btn btn--danger"
+            className="btn btn--danger row__control"
             onClick={() => {
               setConfirming(true);
               setCleared(false);
@@ -130,20 +134,24 @@ export function SettingsScreen() {
             {t('resetDone')}
           </p>
         ) : null}
-      </div>
+      </section>
 
-      <div className="card">
-        <button type="button" className="setting-row setting-row--link" onClick={() => navigate({ name: 'about' })}>
-          <div>
-            <p className="setting-row__label">{t('about')}</p>
-            <p className="setting-row__hint">{t('personalUseNote')}</p>
+      <section className="group">
+        <span className="group__label">{t('groupAbout')}</span>
+        <button type="button" className="row row--link" onClick={() => navigate({ name: 'about' })}>
+          <div className="row__main">
+            <span className="row__label">{t('about')}</span>
+            <span className="row__hint">{t('personalUseNote')}</span>
           </div>
-          <span aria-hidden="true">›</span>
+          <span className="row__go" aria-hidden="true">
+            ›
+          </span>
         </button>
-      </div>
+      </section>
 
       <p className="settings__meta">
-        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}: {formatDate(meta.generatedAt, language)}
+        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}:{' '}
+        {formatNumber(formatDate(meta.generatedAt, language), language)}
       </p>
     </div>
   );

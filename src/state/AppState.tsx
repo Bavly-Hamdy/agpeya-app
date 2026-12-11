@@ -7,6 +7,7 @@ import {
   type HourProgress,
   type LanguageCode,
   type ReadingState,
+  type SectionTitles,
   type Settings,
   type ThemeMode,
 } from '../core';
@@ -96,7 +97,7 @@ export function useReading(): ReadingState {
 }
 
 export interface ReadingActions {
-  savePosition: (hourId: HourId, sectionIndex: number, sectionTitle: string | null) => void;
+  savePosition: (hourId: HourId, sectionIndex: number, titles: SectionTitles | null) => void;
   clear: (hourId?: HourId) => void;
   progressFor: (hourId: HourId) => HourProgress | undefined;
 }

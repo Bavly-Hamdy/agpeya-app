@@ -10,7 +10,7 @@ function Svg({ size = 20, children, ...rest }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={1.4}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -19,6 +19,19 @@ function Svg({ size = 20, children, ...rest }: IconProps) {
     >
       {children}
     </svg>
+  );
+}
+
+/** علامة التطبيق: صليب بأطراف منقّطة، مرسوم بخط شعري واحد. */
+export function MarkIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={1.2} {...props}>
+      <path d="M12 6.5v12M6.5 11.5h11" />
+      <circle cx="12" cy="4" r="1.4" />
+      <circle cx="12" cy="21" r="1.4" />
+      <circle cx="4" cy="11.5" r="1.4" />
+      <circle cx="20" cy="11.5" r="1.4" />
+    </Svg>
   );
 }
 

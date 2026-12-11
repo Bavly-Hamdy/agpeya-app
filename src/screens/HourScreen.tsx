@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  formatNumber,
   getHourSummary,
   loadHour,
   localizedText,
@@ -52,8 +53,6 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
   const pendingIndexRef = useRef<number | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const hourRef = useRef<Hour | null>(null);
-  const languageRef = useRef(language);
-  languageRef.current = language;
 
   // تحميل الساعة عند الطلب فقط (ملف JSON منفصل لكل ساعة).
   useEffect(() => {
@@ -110,7 +109,10 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
     const hour = hourRef.current;
     if (index === null || !hour) return;
     pendingIndexRef.current = null;
-    savePosition(hourId, index, sectionTitleAt(hour, index, languageRef.current));
+    savePosition(hourId, index, {
+      ar: sectionTitleAt(hour, index, 'ar'),
+      en: sectionTitleAt(hour, index, 'en'),
+    });
   }, [hourId, savePosition]);
 
   const queueSave = useCallback(
@@ -230,12 +232,16 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
         subtitle={time}
         actions={
           <IconButton label={t('a11yContents')} onClick={() => setContentsOpen(true)}>
-            <ListIcon />
+            <ListIcon size={18} />
           </IconButton>
         }
         footer={
           state.status === 'ready' ? (
-            <ProgressBar value={ratio} label={t('progressLabel', { pct: Math.round(ratio * 100) })} />
+            <ProgressBar
+              value={ratio}
+              className="progress--hairline"
+              label={t('progressLabel', { pct: Math.round(ratio * 100) })}
+            />
           ) : null
         }
       />
@@ -337,7 +343,14 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
         >
           {isDark ? <SunIcon /> : <MoonIcon />}
         </IconButton>
-        <span className="reader-toolbar__progress">{t('progressLabel', { pct: Math.round(ratio * 100) })}</span>
+        <span
+          className="reader-toolbar__count"
+          aria-label={t('progressLabel', { pct: Math.round(ratio * 100) })}
+        >
+          {formatNumber(activeIndex + 1, language)}
+          {' / '}
+          {formatNumber(sections.length, language)}
+        </span>
       </div>
 
       {restoredTitle ? (
