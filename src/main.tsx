@@ -22,6 +22,7 @@ import '@fontsource/cairo/arabic-600.css';
 
 import './styles/global.css';
 import './styles/identity.css';
+import './styles/identity-v3.css';
 import App from './App';
 
 const container = document.getElementById('root');

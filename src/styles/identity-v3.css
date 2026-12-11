@@ -1,0 +1,498 @@
+/* ==========================================================================
+   identity-v3 — ترقية الشكل الليتورجي.
+   مقصورة على ٣ شاشات (الرئيسية، القارئ، الإعدادات) لحد ما صاحب المنتج يوافق،
+   ومش بتلمس أي شاشة تانية: كل قاعدة هنا محصورة في .screen--home /
+   .screen--reader / .screen--settings.
+   ========================================================================== */
+
+:root {
+  /* حبر الرُّبريك: اللون اللي بيتكتب بيه القبطي والسطور الإرشادية في كتب الصلاة. */
+  --rubric: #8c2331;
+  --rubric-soft: rgba(140, 35, 49, 0.62);
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.20 1.1 0 0 0 -0.72'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 1.1 0 0 0 -0.74'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* زخرفة أركان: خطّان ذهبيان رفيعان بزاوية قائمة، مرسومان بـlinear-gradient. */
+  --corner: linear-gradient(var(--gold-soft), var(--gold-soft));
+}
+
+/* ========================================================================== *
+ * ١. الوضع الليلي — كحلي غامق بذهبي خافت، مش أسود.
+ * ========================================================================== */
+html[data-theme='dark'] {
+  --paper: #0c1421;
+  --paper-2: #111b2b;
+  --paper-sunk: #16202f;
+  --ink: #f1e8d6;
+  --ink-2: #c9bfa9;
+  --ink-3: #9a9284;
+  --rule: #22304a;
+  --rule-2: #2f405e;
+  --rule-strong: #6d7f9e;
+  --surface: #111b2b;
+  --surface-line: #25334a;
+  --nav-bg: #0f1826;
+  --oxblood: #2a1524;
+  --oxblood-deep: #1c0e19;
+  --oxblood-soft: #432238;
+  --gold: #c9a86a;
+  --gold-soft: #6f5f3c;
+  --gold-bright: #e3c489;
+  --gold-ink: #d8b46a;
+  --accent: #d9b475;
+  --accent-wash: rgba(217, 180, 117, 0.12);
+  --accent-on: #0c1421;
+  --on-oxblood: #f4e9d4;
+  --on-oxblood-dim: rgba(244, 233, 212, 0.64);
+  --rubric: #d79a6a;
+  --rubric-soft: rgba(215, 154, 106, 0.6);
+  --mark-wash: rgba(214, 166, 84, 0.2);
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.5), 0 18px 34px -26px rgba(0, 0, 0, 0.9);
+}
+
+/* ========================================================================== *
+ * ٢. ورق: ملمس خفيف + هالة دافية عند الحواف.
+ * ========================================================================== */
+.screen--home,
+.screen--reader,
+.screen--settings {
+  background-color: var(--paper);
+  background-image: var(--grain-light);
+}
+
+html[data-theme='dark'] .screen--home,
+html[data-theme='dark'] .screen--reader,
+html[data-theme='dark'] .screen--settings {
+  background-image: var(--grain-dark);
+}
+
+/* ========================================================================== *
+ * ٣. الرئيسية — ترويسة كنسية، كارتوش للساعة، وبطاقات بإطار ذهبي.
+ * ========================================================================== */
+
+/* شريط الضفيرة أعلى الترويسة: أول حاجة العين تشوفها. */
+.screen--home .masthead::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 4px;
+  background-image:
+    linear-gradient(var(--gold-soft), var(--gold-soft)),
+    linear-gradient(rgba(232, 207, 152, 0.4), rgba(232, 207, 152, 0.4));
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 0, 0 3px;
+  background-repeat: no-repeat;
+}
+
+.screen--home .masthead {
+  position: relative;
+  box-shadow: 0 22px 40px -34px rgba(27, 21, 16, 0.85);
+}
+
+/* خطّان ذهبيان أسفل الترويسة: حدّ اللوحة زي حدّ صفحة المخطوط. */
+.screen--home .masthead__actions {
+  align-items: center;
+}
+
+.screen--home .masthead::before {
+  content: '';
+  position: absolute;
+  inset-inline: 18px;
+  bottom: 8px;
+  height: 4px;
+  border-top: 1px solid rgba(232, 207, 152, 0.5);
+  border-bottom: 1px solid rgba(232, 207, 152, 0.22);
+  pointer-events: none;
+}
+
+/* اسم الأجبية: أكبر، بخط العرض، وتحته خطّان ذهبيان رفيعان. */
+.screen--home .masthead__word {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 11.5vw, 52px);
+  line-height: 1.16;
+  letter-spacing: 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.screen--home .masthead__title::after {
+  content: '';
+  display: block;
+  width: 132px;
+  height: 7px;
+  margin: 10px auto 12px;
+  border-top: 1px solid var(--gold-soft);
+  border-bottom: 1px solid var(--gold-soft);
+  opacity: 0.85;
+}
+
+/* التاريخ القبطي: كارتوش بأطراف مدبّبة، زي لوحة المخطوط. */
+.screen--home .masthead__coptic {
+  display: inline-block;
+  padding: 5px 26px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 2px;
+  clip-path: polygon(0 50%, 10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%);
+  background: rgba(0, 0, 0, 0.14);
+  font-family: var(--font-ui);
+  letter-spacing: 0.04em;
+}
+
+/* بطاقة الساعة الحالية: إطار ذهبي مزدوج + وهج داخلي خفيف. */
+.screen--home .nowcard {
+  border: 1px solid var(--gold-soft);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 207, 152, 0.18),
+    inset 0 26px 40px -34px rgba(0, 0, 0, 0.8);
+}
+
+.screen--home .nowcard__name {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.3;
+}
+
+.screen--home .nowcard__bar {
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.18);
+}
+
+.screen--home .nowcard__bar > span {
+  background: linear-gradient(90deg, var(--gold-soft), var(--gold-bright));
+}
+
+.screen--home .nowcard__go {
+  border-color: var(--gold-soft);
+}
+
+/* البطاقات على الورق: خط ذهبي رفيع وأركان مرسومة. */
+.screen--home .today-teaser,
+.screen--home .verse,
+.screen--home .continue,
+.screen--home .quick__item {
+  position: relative;
+  border: 1px solid var(--rule-2);
+  background-image: var(--grain-light);
+}
+
+.screen--home .today-teaser::before,
+.screen--home .verse::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  border-inline-start: 1px solid var(--gold);
+  border-top: 1px solid var(--gold);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.screen--home .today-teaser::after,
+.screen--home .verse::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  width: 14px;
+  height: 14px;
+  border-inline-end: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* عناوين البطاقات: ذهبي غامق بحروف مباعدة. */
+.screen--home .verse__title,
+.screen--home .today-teaser__title {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--gold-ink);
+}
+
+/* ========================================================================== *
+ * ٤. القارئ — ترويسة الساعة كارتوش، ورقم القسم ميدالية، وrubrication كاملة.
+ * ========================================================================== */
+
+.screen--reader .app-header {
+  position: relative;
+  border-bottom: 1px solid var(--gold-soft);
+  box-shadow: 0 18px 34px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* إطار ذهبي مزدوج جوّه الترويسة. */
+.screen--reader .app-header__row {
+  box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.16);
+}
+
+/* ضفيرة أسفل الترويسة: الخط اللي بيفصل الترويسة عن الصفحة زي فاصل المخطوط. */
+.screen--reader .app-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 14px;
+  bottom: -3px;
+  height: 5px;
+  background-image:
+    linear-gradient(var(--gold), var(--gold)),
+    linear-gradient(rgba(232, 207, 152, 0.35), rgba(232, 207, 152, 0.35));
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 0, 0 4px;
+  background-repeat: no-repeat;
+}
+
+.screen--reader .app-header__title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.screen--reader .app-header__subtitle {
+  font-family: var(--font-ui);
+  letter-spacing: 0.05em;
+  color: var(--on-oxblood-dim);
+}
+
+/* عنوان القسم: كارتوش — خط ذهبي فوق، خطّان تحت، والرقم ميدالية. */
+.screen--reader .reader-section {
+  position: relative;
+}
+
+.screen--reader .reader-section__header {
+  position: relative;
+  padding-top: 20px;
+  margin-bottom: 24px;
+  border-bottom: 0;
+}
+
+.screen--reader .reader-section__header::before {
+  content: '';
+  position: absolute;
+  inset-inline: 22%;
+  top: 4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.8;
+}
+
+.screen--reader .reader-section__header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 24%;
+  bottom: -2px;
+  height: 6px;
+  background-image: linear-gradient(var(--gold-soft), var(--gold-soft)),
+    linear-gradient(var(--gold-soft), var(--gold-soft));
+  background-size: 100% 1px, 100% 1px;
+  background-position: 0 0, 0 5px;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+}
+
+.screen--reader .reader-section__kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 3px var(--paper), 0 0 0 1px rgba(168, 130, 58, 0.22);
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+.screen--reader .reader-section__title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.screen--reader .reader-section__reference {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: var(--gold-ink);
+}
+
+/* النص نفسه: سطر أوسع للنفس، ومسافة محترمة بين الفقرات. */
+.screen--reader .paragraph {
+  line-height: 2.05;
+}
+
+.screen--reader .reader-section__body > .paragraph-wrap + .paragraph-wrap {
+  margin-top: 14px;
+}
+
+/* ٤أ. الرُّبريك — السطور الإرشادية: أحمر، صغيرة، بحرف استهلالي ذهبي. */
+.screen--reader .paragraph--rubric {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+  font-family: var(--font-ui);
+  font-size: calc(12.5px * var(--font-scale));
+  letter-spacing: 0.02em;
+  color: var(--rubric);
+  text-align: center;
+}
+
+.screen--reader .paragraph--rubric::before {
+  content: '❖';
+  margin-inline-end: 7px;
+  color: var(--gold);
+  font-size: 10px;
+  vertical-align: 1px;
+}
+
+/* ٤ب. الدوكسولوجي (المجد للآب…) — رُبريك زي كتب الصلاة. */
+.screen--reader .paragraph--doxology {
+  color: var(--rubric);
+}
+
+/* ٤ج. النص القبطي: أحمر رُبريك، أصغر، في سطر لوحده، والأقواس ذهبية. */
+.screen--reader .paragraph-coptic {
+  margin-top: 6px;
+  font-size: calc(16.5px * var(--font-scale));
+  line-height: 1.85;
+  color: var(--rubric);
+  text-align: center;
+  opacity: 0.95;
+}
+
+.screen--reader .paragraph-coptic--lead {
+  color: var(--rubric);
+}
+
+/* ٤د. فاصل الأقسام: ذهبي رفيع بخطّين. */
+.screen--reader .reader-divider__line {
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.screen--reader .reader-divider__label {
+  font-family: var(--font-ui);
+  letter-spacing: 0.1em;
+  color: var(--gold-ink);
+}
+
+/* ========================================================================== *
+ * ٥. الإعدادات — مجموعات بإطار ذهبي، وعناوين رُبريك.
+ * ========================================================================== */
+.screen--settings .app-header,
+.screen--reader .app-header {
+  border-bottom: 1px solid var(--gold-soft);
+  box-shadow: 0 18px 34px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* الهيدر في القارئ ثابت أثناء التمرير — من غير ما نكسر sticky. */
+.screen--reader .app-header {
+  position: sticky;
+  top: 0;
+}
+
+.screen--settings .app-header {
+  position: relative;
+}
+
+.screen--settings .app-header__title {
+  font-family: var(--font-display);
+  font-size: 25px;
+}
+
+.screen--settings .group {
+  position: relative;
+  margin-top: 22px;
+  padding: 16px 16px 6px;
+  border: 1px solid var(--rule-2);
+  border-radius: 6px;
+  background-color: var(--paper-2);
+  background-image: var(--grain-light);
+  box-shadow: var(--shadow-card);
+}
+
+.screen--settings .group__label {
+  display: block;
+  margin: 0 0 10px;
+  padding: 0;
+  border-bottom: 0;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  color: var(--rubric);
+}
+
+.screen--settings .group__label::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 7px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold-soft);
+}
+
+.screen--settings .row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.screen--settings .row:last-child {
+  border-bottom: 0;
+}
+
+.screen--settings .row__label {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.screen--settings .settings__preview {
+  border: 1px solid var(--gold-soft);
+  border-radius: 4px;
+  background-color: var(--paper);
+  box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.18);
+}
+
+
+/* القسم ما يختفيش تحت الهيدر الثابت لما ننط ليه من الفهرس. */
+.screen--reader .reader-section {
+  scroll-margin-top: 96px;
+}
+
+/* في الليل: البطاقات ترفع سطوعها درجة عن الورق عشان تبان أسطح. */
+html[data-theme='dark'] .screen--settings .group {
+  background-color: #121d2f;
+  border-color: #2b3b57;
+}
+
+/* ========================================================================== *
+ * ٦. حركة: دخول الصفحة زي تقليب الورقة، وبتحترم تقليل الحركة.
+ * ========================================================================== */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.screen--home,
+.screen--reader,
+.screen--settings {
+  animation: pageIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen--home,
+  .screen--reader,
+  .screen--settings {
+    animation: none;
+  }
+}
