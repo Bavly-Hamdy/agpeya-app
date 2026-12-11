@@ -206,6 +206,49 @@ for (let month = 1; month <= 12; month += 1) {
 }
 check('every verse reference names the psalm the line is printed in', refOk, refSample.join(' | '));
 
+// ---------- سطر مراجع يوم مفيش فيه آية: اسم السفر مرة واحدة ----------
+const { referencesLine } = await load('verse.js');
+const toArabicDigits = (value) => String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+const gapDays = [];
+for (let month = 1; month <= 12; month += 1) {
+  const dayCount = new Date(2026, month, 0).getDate();
+  for (let day = 1; day <= dayCount; day += 1) {
+    const iso = `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const result = await resolveDailyVerse(new Date(`${iso}T09:00:00`));
+    if (result.status === 'not-in-corpus' && result.refs.length > 0) gapDays.push({ iso, refs: result.refs });
+  }
+}
+let lineOk = true;
+const lineProblems = [];
+for (const entry of gapDays) {
+  const ar = referencesLine(entry.refs, 'ar');
+  const en = referencesLine(entry.refs, 'en');
+  const psalmOnly = entry.refs.every((item) => /^Psalm/i.test(item.reference.trim()));
+  const bookLabels = (ar.match(/مزامير/g) ?? []).length;
+  const numbers = [];
+  for (const item of entry.refs) {
+    for (const match of item.reference.matchAll(/(?:Psalms?|Psalm)\s*(\d+)/gi)) numbers.push(match[1]);
+  }
+  const missing = numbers.filter((number) => !ar.includes(toArabicDigits(number)));
+  const badSeparator = /[;]/.test(ar) || /[,]/.test(ar) || /[;]/.test(en) || /،/.test(en);
+  const emptyLine = ar.trim().length === 0 || en.trim().length === 0;
+  if ((psalmOnly && bookLabels !== 1) || missing.length > 0 || badSeparator || emptyLine) {
+    lineOk = false;
+    if (lineProblems.length < 4) lineProblems.push(`${entry.iso}: ${ar} | missing=${missing.join(',')}`);
+  }
+}
+check(
+  'a no-verse day lists the book once and keeps every part',
+  lineOk,
+  `${gapDays.length} days checked${lineProblems.length ? ` — ${lineProblems.join(' | ')}` : ''}`,
+);
+for (const iso of ['2026-01-08', '2026-02-01', '2026-02-04', '2026-02-10']) {
+  const entry = gapDays.find((item) => item.iso === iso);
+  if (!entry) continue;
+  console.log(`     ${iso}  ar: ${referencesLine(entry.refs, 'ar')}`);
+  console.log(`     ${iso}  en: ${referencesLine(entry.refs, 'en')}`);
+}
+
 // ---------- صورة المشاركة: النص بيتصغّر بدل ما يخرج بره الإطار ----------
 const { layoutVerse } = await load('share.js');
 const region = { maxWidth: 1080 - 220, regionHeight: 1120 - 70 - 250 };

@@ -16,7 +16,7 @@ import { loadHour } from '../agpeya';
 import psalmIndexJson from '../agpeya/psalmIndex.json';
 import type { HourId, LanguageCode, Paragraph, Section } from '../agpeya/schema';
 import { formatNumber } from '../i18n/strings';
-import { READING_SLOTS, loadLiturgyDay } from '../liturgy';
+import { READING_SLOTS, formatReference, loadLiturgyDay } from '../liturgy';
 import type { LiturgyDay, Localized, ReadingKey } from '../liturgy';
 
 interface PsalmIndexEntry {
@@ -178,6 +178,18 @@ export async function resolveDailyVerse(date: Date): Promise<DailyVerseResult> {
  */
 export function psalmReference(verse: DailyVerse, language: LanguageCode): string {
   return language === 'ar' ? `مزمور ${formatNumber(verse.psalmNumber, 'ar')}` : `Psalm ${verse.psalmNumber}`;
+}
+
+/**
+ * مراجع ورد اليوم كلها في سطر واحد: اسم السفر بيتكتب مرة واحدة والأجزاء وراه،
+ * بدل ما يتكرر لكل خانة قراءة. مثال: «مزامير ٧٢:١-٢، ١١، ١٩، ١٧».
+ */
+export function referencesLine(refs: { reference: string }[], language: LanguageCode): string {
+  const joined = refs
+    .map((entry) => entry.reference.trim())
+    .filter((reference) => reference.length > 0)
+    .join(';');
+  return formatNumber(formatReference(joined, language), language);
 }
 
 /** نص الآية بلغة القارئ، مع بيان إن مكنش ليها ترجمة إنجليزية في النص. */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatReference } from '../core/liturgy';
 import { formatNumber } from '../core';
-import { psalmReference, resolveDailyVerse, verseText } from '../core/today/verse';
+import { psalmReference, referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
 import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
 import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
@@ -109,9 +109,7 @@ export function DailyVerseCard() {
       {state.status === 'ready' && state.result.status === 'not-in-corpus' ? (
         <p className="verse__pending">
           {t('verseNotInCorpus', {
-            ref: state.result.refs
-              .map((entry) => formatNumber(formatReference(entry.reference, language), language))
-              .join(' · '),
+            ref: referencesLine(state.result.refs, language),
           })}
         </p>
       ) : null}
