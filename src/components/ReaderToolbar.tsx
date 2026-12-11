@@ -55,9 +55,9 @@ export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false }: R
         {isDark ? <SunIcon /> : <MoonIcon />}
       </IconButton>
       <span className="reader-toolbar__count" aria-label={t('dayProgress', { done: index + 1, total })}>
-        {formatNumber(index + 1, language)}
-        {' / '}
-        {formatNumber(total, language)}
+        {/* عزل اتجاهي حوالين العدّاد: الشرطة المايلة بين رقمين علامة محايدة، فبدون عزل
+            الرقمين بيتقلبوا لو العين مشيت من الشمال لليمين. */}
+        {`\u2066${formatNumber(index + 1, language)}\u200e/\u200e${formatNumber(total, language)}\u2069`}
       </span>
     </div>
   );
