@@ -118,6 +118,7 @@ const ar = {
   planReminder: 'وقت التنبيه',
   planReminderNote: 'اختار وقت، والتطبيق هيطلب إذن الإشعارات في اللحظة دي.',
   planReminderOn: 'التنبيه متظبط على أيام الخطة.',
+  planReminderInexact: 'التنبيه متظبط، بس أندرويد مش سامح بالتوقيت المضبوط، فممكن يتأخر دقايق.',
   planReminderDenied: 'إذن الإشعارات مرفوض، فالتنبيه مش هيوصل. تقدر تفتحه من إعدادات الجهاز.',
   planReminderWeb: 'الإشعارات بتشتغل في نسخة الموبايل بس.',
   planReminderError: 'مش قادر أظبط التنبيه.',
@@ -208,6 +209,7 @@ const ar = {
   verseNotifyNote:
     'الإشعارات بتتجدول ٧ أيام قدام وبتتجدد كل ما تفتح التطبيق، لأن الجهاز مابيحسبش آية الغد لوحده.',
   verseNotifyOn: 'متظبط على {time}، ومتجدول لـ ٧ أيام.',
+  verseNotifyInexact: 'أندرويد مش سامح للتطبيق بالتوقيت المضبوط، فممكن الإشعار يتأخر دقايق. الإشعار شغّال، بس مش على الدقيقة.',
   verseNotifyOff: 'قافل',
   verseNotifyClear: 'اقفله',
   verseNotifyGapNote:
@@ -329,6 +331,7 @@ const en: Record<StringKey, string> = {
   planReminder: 'Reminder time',
   planReminderNote: 'Pick a time and the app will ask for notification permission right then.',
   planReminderOn: 'The reminder is set for your plan days.',
+  planReminderInexact: 'The reminder is set, but Android is not allowing exact alarms, so it may arrive a few minutes late.',
   planReminderDenied: 'Notification permission is off, so the reminder will not arrive. You can turn it on in the device settings.',
   planReminderWeb: 'Reminders work in the mobile build only.',
   planReminderError: 'Could not set the reminder.',
@@ -412,6 +415,7 @@ const en: Record<StringKey, string> = {
   verseNotifyNote:
     'Notifications are scheduled 7 days ahead and refreshed each time you open the app, because the device cannot work out tomorrow’s verse on its own.',
   verseNotifyOn: 'Set to {time}, scheduled for 7 days.',
+  verseNotifyInexact: 'Android is not allowing exact alarms for this app, so the notification may arrive a few minutes late. It still fires.',
   verseNotifyOff: 'Off',
   verseNotifyClear: 'Turn off',
   verseNotifyGapNote:

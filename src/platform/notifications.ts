@@ -9,7 +9,7 @@ const MAX_SLOTS = 7;
 const VERSE_ID_BASE = 5100;
 const VERSE_DAYS = 7;
 
-export type ReminderStatus = 'scheduled' | 'cancelled' | 'denied' | 'unsupported' | 'error';
+export type ReminderStatus = 'scheduled' | 'inexact' | 'cancelled' | 'denied' | 'unsupported' | 'error';
 
 export function remindersSupported(): boolean {
   return Capacitor.isNativePlatform();
@@ -54,7 +54,7 @@ export async function syncPlanReminder(options: {
     const [hour, minute] = options.time.split(':').map(Number);
     if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 'error';
 
-    await LocalNotifications.schedule({
+    const result = await LocalNotifications.schedule({
       notifications: options.weekdays.slice(0, MAX_SLOTS).map((weekday, index) => ({
         id: ID_BASE + index,
         title: options.title,
@@ -64,10 +64,12 @@ export async function syncPlanReminder(options: {
           on: { weekday: weekday + 1, hour, minute },
           repeats: true,
           allowWhileIdle: true,
+          // بنطلب توقيت مضبوط؛ لو أندرويد رفض الإذن، البلجن بيجدول غير مضبوط وبيرجّع تحذير.
+          isExactNotification: true,
         },
       })),
     });
-    return 'scheduled';
+    return result.warning ? 'inexact' : 'scheduled';
   } catch {
     return 'error';
   }
@@ -123,15 +125,15 @@ export async function syncDailyVerse(options: {
             id: VERSE_ID_BASE + index,
             title: options.title,
             body: entry.body,
-            schedule: { at, allowWhileIdle: true },
+            schedule: { at, allowWhileIdle: true, isExactNotification: true },
             extra: { hash: entry.hash },
           },
         ];
       });
 
     if (notifications.length === 0) return 'cancelled';
-    await LocalNotifications.schedule({ notifications });
-    return 'scheduled';
+    const result = await LocalNotifications.schedule({ notifications });
+    return result.warning ? 'inexact' : 'scheduled';
   } catch {
     return 'error';
   }
