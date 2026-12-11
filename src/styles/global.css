@@ -677,6 +677,29 @@ html[lang='en'] .hour-row__name {
 
 /* السطر اللي بيعدّي تحت الهيدر الثابت بيتقطع في نصه، والتلاشي ده بيخليه
    يذوب في الورق بدل ما يبان مقصوص بحرف مقطوع. */
+/* شريط الحالة: لمّا الصفحة تتزحلق، النص بيمر تحت أيقونات النظام. الشريط ده
+   بيرسم ورق الصفحة فوق المنطقة دي بس، عشان يفضل مقروء ومفيش حرف مقطوع. */
+.status-scrim {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: var(--safe-top);
+  background: transparent;
+  pointer-events: none;
+  z-index: 30;
+  transition: background-color 160ms ease;
+}
+
+html.is-scrolled .status-scrim {
+  background: var(--paper);
+}
+
+/* الفاصل الذهبي تحت الترويسة بينزل جوه أول عنصر في الصفحة، فبنديله مساحة
+   تخلّيه يبان كامل بدل ما حده العلوي يتغطى. */
+.screen > .app-header + * {
+  margin-top: 12px;
+}
+
 .app-header--sticky {
   border-bottom: var(--hairline) solid var(--rule-2);
 }
@@ -2993,22 +3016,61 @@ html[lang='en'] .today__coptic {
 
 .provenance__head {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
 }
 
 .provenance__name {
+  flex: 0 1 auto;
+  min-width: 0;
   font-family: var(--font-text);
   font-size: 16px;
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* شريحة الحالة بتلف لو ضاق العرض بدل ما تتقص على حد الكارت. */
+.provenance .badge {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* الاقتباس اللاتيني جوه كارت عربي: بيتعزل LTR وبيتقري كامل، ومش بيتقص. */
+.provenance__source {
+  margin: 7px 0 0;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--gold-soft);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-align: start;
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
 }
 
 .provenance__meta {
-  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 6px;
   font-family: var(--font-ui);
   font-size: 11.5px;
   color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.provenance__fact {
+  display: inline-flex;
+  gap: 5px;
+  min-width: 0;
+}
+
+.provenance__key {
+  color: var(--gold-ink);
 }
 
 .provenance__note {

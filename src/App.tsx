@@ -32,6 +32,17 @@ function AppShell() {
   const hydrated = useHydrated();
   const route = useRoute();
 
+  // لمّا الصفحة تتزحلق، المحتوى بيمر تحت شريط الحالة. بنحط علامة على الجذر
+  // عشان الشريط اللي فوق يبقى بورق الصفحة بدل ما النص يتقرا مع أيقونات النظام.
+  useEffect(() => {
+    const sync = () => {
+      document.documentElement.classList.toggle('is-scrolled', window.scrollY > 4);
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => window.removeEventListener('scroll', sync);
+  }, [routeKey(route)]);
+
   // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشات القراءة تستعيد موضعها بنفسها.
   useEffect(() => {
     if (route.name === 'hour' || route.name === 'day') return;
@@ -40,6 +51,8 @@ function AppShell() {
 
   // القارئ ووضع الصلاة بياخدوا الشاشة كلها؛ شريط التبويب بيختفي.
   const showNav = route.name !== 'hour';
+  // القارئ وشاشة اليوم ترويستهم ثابتة وبتغطي شريط الحالة بنفسها، فمش محتاجين شريط.
+  const ownStatusBar = route.name === 'hour' || route.name === 'day';
 
   if (!hydrated) {
     return <div className="boot" aria-busy="true" aria-label={t('appLoading')} />;
@@ -47,6 +60,7 @@ function AppShell() {
 
   return (
     <main className={showNav ? 'app app--nav' : 'app'}>
+      {ownStatusBar ? null : <div className="status-scrim" aria-hidden="true" />}
       {route.name === 'home' ? <HomeScreen /> : null}
       {route.name === 'hour' ? (
         <HourScreen
