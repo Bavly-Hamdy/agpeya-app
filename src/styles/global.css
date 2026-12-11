@@ -1129,6 +1129,11 @@ html[lang='en'] .reader-section__title {
   margin: 4px 0 0;
 }
 
+.paragraph-coptic--lead {
+  display: inline;
+  margin: 0;
+}
+
 .reader-note--gap {
   margin-top: 6px;
 }
