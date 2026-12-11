@@ -18,6 +18,7 @@ import type { HourId, LanguageCode, Paragraph, Section } from '../agpeya/schema'
 import { formatNumber } from '../i18n/strings';
 import { READING_SLOTS, formatReference, loadLiturgyDay } from '../liturgy';
 import type { LiturgyDay, Localized, ReadingKey } from '../liturgy';
+import { vocalisedVerse } from './verseTashkeel';
 
 interface PsalmIndexEntry {
   hourId: HourId;
@@ -242,7 +243,11 @@ export function verseText(verse: DailyVerse, language: LanguageCode): { text: st
     if (english.length > 0) return { text: english, missingEnglish: false };
     return { text: verse.ar, missingEnglish: true };
   }
-  return { text: verse.ar, missingEnglish: false };
+  // آية اليوم بس هي اللي بتتقرأ مشكولة؛ بقية نصوص الأجبية زي ما هي.
+  return {
+    text: vocalisedVerse(verse.hourId, verse.sectionIndex, verse.paragraphIndex, verse.ar),
+    missingEnglish: false,
+  };
 }
 
 /** يقرّب نص الآية لطول إشعار من غير ما يقطع كلمة. */
