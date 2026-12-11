@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react';
 import { COPTIC_MONTHS, gregorianToCoptic } from '../core/liturgy/coptic';
-import { formatNumber } from '../core';
+import { clockMinutes, formatNumber, hours, localizedText, nowMinutes } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
-import { useSettings } from '../state/AppState';
+import { useReading, useSettings } from '../state/AppState';
 import { IconButton } from './IconButton';
-import { InfoIcon, MarkIcon, SettingsIcon } from './icons';
+import { ProgressBar } from './ProgressBar';
+import { CopticCross } from './Ornament';
+import { ChevronIcon, InfoIcon, SearchIcon, SettingsIcon } from './icons';
 
 /**
- * ترويسة الصفحة الرئيسية: علامة صغيرة، سطر التعريف، اسم الأجبية، وتاريخ اليوم.
- * خط أفقي واحد يفصلها عن باقي الصفحة.
+ * ترويسة الصفحة الرئيسية: لوحة عنّابي فيها اسم الأجبية والتاريخ القبطي،
+ * وتحتها الساعة اللي جاية دلوقتي — أهم حاجة على الشاشة، بضغطة واحدة.
  */
 export function HomeMasthead() {
   const t = useT();
   const { language } = useSettings();
+  const reading = useReading();
   const [mounted] = useState(() => new Date());
 
   // التاريخ القبطي في سطر لوحده — جزء من هوية الكتاب، مش معلومة إضافية.
@@ -35,13 +38,46 @@ export function HomeMasthead() {
     [language, mounted],
   );
 
+  /**
+   * الساعة الحالية: آخر ساعة بدأت قبل دلوقتي، وإلا أول ساعة في اليوم.
+   * المواعيد كلها من الفهرس نفسه، فمفيش جدول تاني يقدر يختلف عنه.
+   */
+  const current = useMemo(() => {
+    const timed = hours
+      .map((hour) => ({ hour, minutes: clockMinutes(hour.time) }))
+      .filter((item): item is { hour: (typeof hours)[number]; minutes: number } => item.minutes !== null)
+      .sort((a, b) => a.minutes - b.minutes);
+    if (timed.length === 0) return undefined;
+
+    const now = nowMinutes(mounted);
+    const started = timed.filter((item) => item.minutes <= now);
+    const active = started.length > 0 ? started[started.length - 1] : timed[timed.length - 1];
+    const index = timed.findIndex((item) => item.hour.id === active.hour.id);
+    const next = timed[(index + 1) % timed.length];
+    // نهاية الساعة هي بداية اللي بعدها؛ آخر ساعة في اليوم بتخلص بعد ٢٤ ساعة.
+    const endMinutes = next.minutes > active.minutes ? next.minutes : next.minutes + 24 * 60;
+    const elapsed = now >= active.minutes ? now - active.minutes : now + 24 * 60 - active.minutes;
+    const span = Math.max(1, endMinutes - active.minutes);
+    return {
+      hour: active.hour,
+      next: next.hour,
+      minutesLeft: Math.max(0, Math.round(span - elapsed)),
+      ratio: Math.min(1, Math.max(0, elapsed / span)),
+    };
+  }, [mounted]);
+
+  const saved = current ? reading.progress[current.hour.id] : undefined;
+
   return (
     <header className="masthead">
       <div className="masthead__top">
         <span className="masthead__mark" aria-hidden="true">
-          <MarkIcon size={17} />
+          <CopticCross size={22} />
         </span>
         <span className="masthead__actions">
+          <IconButton label={t('searchTitle')} onClick={() => navigate({ name: 'search' })}>
+            <SearchIcon size={17} />
+          </IconButton>
           <IconButton label={t('a11yAbout')} onClick={() => navigate({ name: 'about' })}>
             <InfoIcon size={17} />
           </IconButton>
@@ -50,13 +86,42 @@ export function HomeMasthead() {
           </IconButton>
         </span>
       </div>
+
       <div className="masthead__title">
         <h1 className="masthead__word">{t('appName')}</h1>
-        <p className="masthead__tag">{t('appTagline')}</p>
         <p className="masthead__date">{today}</p>
+        <p className="masthead__tag">{t('appTagline')}</p>
         <p className="masthead__coptic">{coptic}</p>
       </div>
-      <div className="masthead__rule" />
+
+      {current ? (
+        <div className="nowcard">
+          <p className="nowcard__label">
+            <CopticCross size={12} />
+            {t('nowHourLabel')}
+          </p>
+          <div className="nowcard__row">
+            <span className="nowcard__name">{localizedText(current.hour.name, language)}</span>
+            <span className="nowcard__time">{localizedText(current.hour.time, language)}</span>
+          </div>
+          <ProgressBar
+            value={current.ratio}
+            className="nowcard__bar"
+            label={t('progressLabel', { pct: Math.round(current.ratio * 100) })}
+          />
+          <div className="nowcard__foot">
+            <span className="nowcard__hint">{t('nowHourLeft', { n: formatNumber(current.minutesLeft, language) })}</span>
+            <button
+              type="button"
+              className="nowcard__go"
+              onClick={() => navigate({ name: 'hour', hourId: current.hour.id })}
+            >
+              {saved ? t('nowHourContinue') : t('nowHourStart')}
+              <ChevronIcon size={12} />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }
