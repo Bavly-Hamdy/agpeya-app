@@ -28,7 +28,8 @@
   --paper-sunk: #f2f0e9;
   --ink: #171613;
   --ink-2: #4d4a43;
-  --ink-3: #8b867b;
+  /* اتغمّق من #8b867b: كان ٣٫٤٧:١ على الورق، ودلوقتي ٥٫٤٦:١ (AA للنص الصغير). */
+  --ink-3: #6b665c;
   --rule: #e6e2d8;
   --rule-2: #cfc9bb;
   --rule-strong: #1c1a16;
@@ -51,7 +52,8 @@ html[data-theme='dark'] {
   --paper-sunk: #191816;
   --ink: #ece8de;
   --ink-2: #b3ada0;
-  --ink-3: #7c766b;
+  /* اتفتّح من #7c766b: كان ٤٫١٩:١ على الورق الغامق، ودلوقتي ٥٫٨٠:١. */
+  --ink-3: #948e82;
   --rule: #262421;
   --rule-2: #3a3630;
   --rule-strong: #514b42;
@@ -160,7 +162,7 @@ a {
 /* مشترك: عنوان مجموعة صغير بحرف متباعد */
 .caption {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.14em;
@@ -349,7 +351,7 @@ html[lang='en'] .masthead__word {
 .continue__label {
   display: block;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -427,7 +429,7 @@ html[lang='en'] .continue__name {
 
 .ledger__title {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -553,7 +555,7 @@ html[lang='en'] .hour-row__name {
   padding-top: 12px;
   border-top: var(--hairline) solid var(--rule);
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -600,7 +602,7 @@ html[lang='en'] .hour-row__name {
 [dir='rtl'] .app-header__eyebrow {
   letter-spacing: 0;
   text-transform: none;
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .app-header__title {
@@ -622,7 +624,7 @@ html[lang='en'] .app-header__title {
 .app-header__subtitle {
   margin-top: 1px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.3;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -652,6 +654,7 @@ html[lang='en'] .app-header__title {
 /* --------------------------------------------------------------- 10. atoms */
 
 .icon-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -662,6 +665,13 @@ html[lang='en'] .app-header__title {
   transition:
     color 120ms ease,
     background-color 120ms ease;
+}
+
+/* مساحة اللمس ٤٤×٤٤ من غير ما الشكل المرسوم يتغيّر. */
+.icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -7px -5px;
 }
 
 .icon-btn:hover:not(:disabled) {
@@ -694,6 +704,7 @@ html[lang='en'] .app-header__title {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 11px 18px;
   border: var(--hairline) solid var(--rule-2);
   font-family: var(--font-ui);
@@ -747,6 +758,11 @@ html[lang='en'] .app-header__title {
   border-bottom: var(--hairline) solid var(--rule-2);
 }
 
+/* الأزرار النصية اللي واقفة لوحدها (مش جوه جملة) بتاخد ٤٤px ارتفاع لمس. */
+.link-btn--tap {
+  min-height: 44px;
+}
+
 .link-btn:hover {
   color: var(--ink);
   border-bottom-color: var(--ink-3);
@@ -780,14 +796,25 @@ html[lang='en'] .app-header__title {
 }
 
 .segmented__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
-  padding: 5px 0 6px;
+  padding: 5px 6px 6px;
   color: var(--ink-3);
   border-bottom: var(--hairline) solid transparent;
   transition: color 120ms ease;
+}
+
+/* نفس الفكرة: مساحة لمس ٤٤px من غير تغيير الشكل. */
+.segmented__option::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
 }
 
 .segmented__option.is-active {
@@ -807,8 +834,8 @@ html[lang='en'] .app-header__title {
 }
 
 .font-stepper .icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
 }
 
 .font-stepper__value {
@@ -837,7 +864,7 @@ html[lang='en'] .app-header__title {
 [dir='rtl'] .badge {
   letter-spacing: 0;
   text-transform: none;
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .badge--warning {
@@ -873,7 +900,7 @@ html[lang='en'] .app-header__title {
 .reader-section__kicker {
   display: block;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.18em;
@@ -993,7 +1020,7 @@ html[lang='en'] .reader-section__title {
 
 .reader-divider__label {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-align: center;
@@ -1038,7 +1065,7 @@ html[lang='en'] .reader-section__title {
 
 .reader-end__title {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1158,7 +1185,7 @@ html[lang='en'] .reader-section__title {
 
 .sheet__title {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1206,7 +1233,7 @@ html[lang='en'] .reader-section__title {
 
 .sheet__item-index {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -1269,7 +1296,7 @@ html[lang='en'] .reader-section__title {
   padding-bottom: 8px;
   border-bottom: var(--hairline) solid var(--rule-strong);
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1384,7 +1411,7 @@ html[lang='en'] .reader-section__title {
 .settings__meta {
   margin-top: 22px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.8;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -1402,7 +1429,7 @@ html[lang='en'] .reader-section__title {
 
 .about-status__label {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1438,7 +1465,7 @@ html[lang='en'] .reader-section__title {
   padding-bottom: 8px;
   border-bottom: var(--hairline) solid var(--rule-strong);
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1501,7 +1528,7 @@ html[lang='en'] .reader-section__title {
 .source__meta {
   margin-top: 7px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -1526,7 +1553,7 @@ html[lang='en'] .reader-section__title {
 
 .coverage thead th {
   padding: 11px 0 8px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1538,7 +1565,7 @@ html[lang='en'] .reader-section__title {
 [dir='rtl'] .coverage thead th {
   letter-spacing: 0;
   text-transform: none;
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .coverage thead th:first-child {
@@ -1570,7 +1597,7 @@ html[lang='en'] .reader-section__title {
 
 .coverage__sub {
   display: block;
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
@@ -1690,7 +1717,7 @@ html[lang='en'] .reader-section__title {
 .today-teaser__label {
   display: block;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1775,7 +1802,7 @@ html[lang='en'] .today__coptic {
 
 .today__key {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1823,7 +1850,7 @@ html[lang='en'] .today__coptic {
 
 .today__section-title {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2008,14 +2035,14 @@ html[lang='en'] .today__coptic {
   display: block;
   margin-top: 3px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
 .search__state-note {
   margin-top: 8px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.6;
   color: var(--ink-3);
 }
@@ -2024,7 +2051,7 @@ html[lang='en'] .today__coptic {
   display: block;
   margin-top: 4px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.01em;
   color: var(--ink-3);
 }
@@ -2055,8 +2082,8 @@ html[lang='en'] .today__coptic {
 }
 
 .plan__step {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border: var(--hairline) solid var(--rule-2);
   font-family: var(--font-ui);
   font-size: 15px;
@@ -2072,7 +2099,8 @@ html[lang='en'] .today__coptic {
 }
 
 .plan__chip {
-  min-width: 34px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 8px;
   border: var(--hairline) solid var(--rule-2);
   font-family: var(--font-ui);
@@ -2087,7 +2115,8 @@ html[lang='en'] .today__coptic {
 
 .plan__time {
   border: 0;
-  border-bottom: var(--hairline) solid var(--rule-2);
+  min-height: 44px;
+  border-bottom: var(--hairline) solid var(--ink-3);
   background: transparent;
   font-family: var(--font-ui);
   font-size: 14px;
@@ -2125,6 +2154,8 @@ html[lang='en'] .today__coptic {
 
 .plan__done {
   flex: none;
+  min-width: 44px;
+  min-height: 44px;
   padding: 5px 10px;
   border: var(--hairline) solid var(--rule-2);
   font-family: var(--font-ui);
@@ -2152,7 +2183,7 @@ html[lang='en'] .today__coptic {
 
 .verse__title {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2161,7 +2192,7 @@ html[lang='en'] .today__coptic {
 
 .verse__where {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ink-3);
   text-align: end;
 }
@@ -2190,7 +2221,7 @@ html[lang='en'] .today__coptic {
 
 .verse__ref {
   margin-top: 8px;
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .verse__note,
@@ -2202,7 +2233,7 @@ html[lang='en'] .today__coptic {
 
 .verse__rule {
   margin-top: 14px;
-  font-size: 10px;
+  font-size: 11.5px;
   line-height: 1.7;
 }
 
@@ -2289,7 +2320,7 @@ html[lang='en'] .today__coptic {
 .favorites__cap {
   margin-top: 14px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
@@ -2314,7 +2345,7 @@ html[lang='en'] .today__coptic {
 .fav__where {
   display: block;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--accent);
 }
 
@@ -2337,12 +2368,13 @@ html[lang='en'] .today__coptic {
   display: block;
   margin-top: 6px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
 .fav__remove {
   flex: none;
+  padding: 10px 8px;
   font-family: var(--font-ui);
   font-size: 11px;
   color: var(--ink-3);
@@ -2357,6 +2389,7 @@ html[lang='en'] .today__coptic {
 
 .favorites__clear {
   margin-top: 18px;
+  padding-inline: 4px;
   font-family: var(--font-ui);
   font-size: 11px;
   color: var(--ink-3);
@@ -2397,14 +2430,14 @@ html[lang='en'] .today__coptic {
 
 .day-hour__meta {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--ink-3);
 }
 
 .reader-end__note {
   margin-top: 12px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -2414,7 +2447,7 @@ html[lang='en'] .today__coptic {
 .today__rule {
   margin-top: 12px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.7;
   color: var(--ink-3);
 }
@@ -2422,8 +2455,10 @@ html[lang='en'] .today__coptic {
 .time-input {
   font-family: var(--font-ui);
   font-size: 13px;
+  min-height: 44px;
   padding: 8px 10px;
-  border: var(--hairline) solid var(--rule-2);
+  /* حدود حقل الإدخال محتاجة ٣:١ على الأقل، فبتاخد حبر ثانوي مش خط شعري فاتح. */
+  border: var(--hairline) solid var(--ink-3);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);

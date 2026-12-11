@@ -261,7 +261,7 @@ export function DayScreen() {
 
       {state.status === 'ready' ? (
         <>
-          <main className="reader reader--day">
+          <div className="reader reader--day">
             <p className="day__lead">{t('dayLead')}</p>
             {state.hours.map((hour) => {
               const firstGlobal = entries.find((entry) => entry.hour.id === hour.id)?.global ?? 0;
@@ -292,7 +292,7 @@ export function DayScreen() {
                 </section>
               );
             })}
-          </main>
+          </div>
 
           <footer className="reader-end">
             <p className="reader-end__title">{t('dayEnd')}</p>

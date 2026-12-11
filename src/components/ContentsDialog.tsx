@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { formatNumber, resolveSectionTitle } from '../core';
 import type { Hour, LanguageCode } from '../core';
 import { useT } from '../hooks/useT';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { CloseIcon } from './icons';
 import { IconButton } from './IconButton';
 
@@ -23,6 +24,7 @@ export function ContentsDialog({
   onClose,
 }: ContentsDialogProps) {
   const t = useT();
+  const panelRef = useDialogFocus(open);
 
   useEffect(() => {
     if (!open) return;
@@ -44,6 +46,8 @@ export function ContentsDialog({
     <div className="sheet" role="presentation" onClick={onClose}>
       <div
         className="sheet__panel"
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={t('contents')}

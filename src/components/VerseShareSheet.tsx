@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useT } from '../hooks/useT';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { renderVerseImage, shareImage, downloadBlob, canShareFiles } from '../platform/share';
 import type { VerseImageInput } from '../platform/share';
 
@@ -23,6 +24,7 @@ interface VerseShareSheetProps {
  */
 export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSheetProps) {
   const t = useT();
+  const panelRef = useDialogFocus(open);
   const [state, setState] = useState<SheetState>({ status: 'loading' });
   const [status, setStatus] = useState<string | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -80,7 +82,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
 
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={t('shareTitle')}>
-      <div className="sheet__panel share">
+      <div className="sheet__panel share" ref={panelRef} tabIndex={-1}>
         <div className="sheet__header">
           <span className="sheet__title">{t('shareTitle')}</span>
           <IconButton label={t('close')} onClick={onClose}>

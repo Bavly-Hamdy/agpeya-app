@@ -112,7 +112,7 @@ export function SettingsScreen() {
             <>
               {' · '}
               <button type="button" className="link-btn" onClick={() => setVerseTime(null)}>
-                {t('verseNotifyClear')}
+                {t('verseNotifyClearFull')}
               </button>
             </>
           ) : null}
@@ -171,7 +171,12 @@ export function SettingsScreen() {
 
       <section className="group">
         <span className="group__label">{t('groupAbout')}</span>
-        <button type="button" className="row row--link" onClick={() => navigate({ name: 'about' })}>
+        <button
+          type="button"
+          className="row row--link"
+          aria-label={t('about')}
+          onClick={() => navigate({ name: 'about' })}
+        >
           <div className="row__main">
             <span className="row__label">{t('about')}</span>
             <span className="row__hint">{t('personalUseNote')}</span>

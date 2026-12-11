@@ -24,7 +24,7 @@ export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false }: R
   const isDark = useIsDark();
 
   return (
-    <div className="reader-toolbar" role="toolbar" aria-label={t('settings')}>
+    <div className="reader-toolbar" role="toolbar" aria-label={t('readerTools')}>
       <Segmented
         ariaLabel={t('a11yLanguage')}
         className="reader-toolbar__lang"

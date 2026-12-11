@@ -334,7 +334,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
 
       {state.status === 'ready' ? (
         <>
-          <main className="reader">
+          <div className="reader">
             {state.hour.sections.map((section, index) => (
               <div
                 key={section.id}
@@ -346,7 +346,7 @@ export function HourScreen({ hourId, section }: { hourId: HourId; section?: numb
                 <SectionView section={section} language={language} index={index} />
               </div>
             ))}
-          </main>
+          </div>
 
           <footer className="reader-end">
             <p className="reader-end__title">{t('endOfHour')}</p>
