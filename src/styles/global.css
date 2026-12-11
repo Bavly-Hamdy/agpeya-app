@@ -1974,6 +1974,14 @@ html[lang='en'] .today__coptic {
   color: var(--ink-2);
 }
 
+.search__state-missing {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
 .search__state-note {
   margin-top: 8px;
   font-family: var(--font-ui);

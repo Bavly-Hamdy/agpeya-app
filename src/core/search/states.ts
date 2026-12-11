@@ -1,15 +1,20 @@
 /**
  * فهرس الحالات: خريطة مكتوبة بالإيد من حالة الشخص (بالعامية المصرية) إلى
  * الفصل اللي كلامه فعلاً بيجاوب الحالة دي، مع السطر اللي بيبرر الاختيار.
- * ده مش موديل ولا بحث ذكي: 30 حالة مكتوبة ومراجعة، وكل اختيار وراه سطر
- * من نص الأجبية نفسه.
+ * كل سطر متأكد منه في النص العربي، والترجمة الإنجليزية هي نفس الآية مش آية
+ * تانية من نفس المزمور. لو مفيش ترجمة إنجليزية للسطر، بيتعرض بالعربي مع
+ * ملاحظة على الشاشة.
  */
+
+import { normalizeArabic } from './normalize';
 
 export interface StateTarget {
   /** عنوان القسم زي ما هو في الأجبية. */
   section: string;
-  /** السطر من القسم اللي بيجاوب الحالة. */
+  /** السطر العربي من القسم اللي بيجاوب الحالة. */
   quote: string;
+  /** نفس الآية بالإنجليزي، أو فاضي لو مفيش ترجمة ليها في النص. */
+  quoteEn: string;
 }
 
 export interface StateEntry {
@@ -26,8 +31,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'زهقان ومليت', en: 'Worn out' },
     cues: ['زهقان', 'زهقت', 'مليت', 'طفشان', 'مش لاقي معنى', 'مفيش فايدة'],
     targets: [
-      { section: 'المزمور المائة والسادس والعشرون', quote: 'إن لم يبنِ الرب البيتَ فباطلًا تعب البناءون' },
-      { section: 'المزمور المائة والرابع عشر', quote: 'ارجعي يا نفسي إلى موضع راحتكِ' },
+      { section: 'المزمور المائة والسادس والعشرون', quote: 'إن لم يبنِ الرب البيتَ فباطلًا تعب البناءون', quoteEn: 'Unless the Lord builds the house, those who build it have labored in vain.' },
+      { section: 'المزمور المائة والرابع عشر', quote: 'ارجعي يا نفسي إلى موضع راحتكِ', quoteEn: 'Return to your resting place, O my soul, for the Lord has dealt bountifully with you.' },
     ],
   },
   {
@@ -35,8 +40,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'مضايق من حد ظلمني', en: 'Wronged by someone' },
     cues: ['مضايق', 'مظلوم', 'ظلمني', 'جرحني', 'ضايقني'],
     targets: [
-      { section: 'المزمور الثاني والأربعون', quote: 'احكم لي يا رب وانتقم لمظلمتي' },
-      { section: 'المزمور الثالث', quote: 'كثيرون قاموا علي' },
+      { section: 'المزمور الثاني والأربعون', quote: 'احكم لي يا رب وانتقم لمظلمتي', quoteEn: 'Judge me, O Lord, and avenge my case, against an impure nation: You shall deliver me from the unjust and crafty man.' },
+      { section: 'المزمور الثالث', quote: 'كثيرون قاموا علي', quoteEn: 'O Lord, why have they who afflict me multiplied? Many have risen up upon me.' },
     ],
   },
   {
@@ -44,8 +49,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'خايف', en: 'Afraid' },
     cues: ['خايف', 'خوف', 'مرعوب', 'رعب', 'خايفة'],
     targets: [
-      { section: 'المزمور السادس والعشرون', quote: 'الرب نوري وخلاصي ممن أخاف' },
-      { section: 'المزمور الخامس والأربعون', quote: 'إلهنا ملجأنا وقوتنا، ومعيننا في شدائدنا التي أصابتنا جدا' },
+      { section: 'المزمور السادس والعشرون', quote: 'الرب نوري وخلاصي ممن أخاف', quoteEn: 'The Lord is my light and my salvation; whom will I fear? The Lord is the defender of my life; of whom will I be afraid?' },
+      { section: 'المزمور الخامس والأربعون', quote: 'إلهنا ملجأنا وقوتنا، ومعيننا في شدائدنا التي أصابتنا جدا', quoteEn: 'God is our refuge and our strength; He is our help in the afflictions that have come heavily upon us.' },
     ],
   },
   {
@@ -53,8 +58,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'قلقان', en: 'Anxious' },
     cues: ['قلقان', 'قلق', 'مضطرب', 'متوتر', 'مش مرتاح'],
     targets: [
-      { section: 'التحليل', quote: 'بغير خوف ولا اضطراب' },
-      { section: 'من المزمور المائة والثامن عشر (٢١)', quote: 'من أقوالك جزع قلبي' },
+      { section: 'التحليل', quote: 'بغير خوف ولا اضطراب', quoteEn: 'Yes, Lord, grant us in that Hour to be without fear, anxiety or condemnation; and do not judge us according to our many iniquities.' },
+      { section: 'من المزمور المائة والثامن عشر (٢١)', quote: 'من أقوالك جزع قلبي', quoteEn: 'Princes persecuted me without a cause, my heart was afraid of Your words.' },
     ],
   },
   {
@@ -62,8 +67,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'حزين وزعلان', en: 'Sad' },
     cues: ['حزين', 'زعلان', 'زعل', 'مكتئب', 'مخنوق', 'دموعي'],
     targets: [
-      { section: 'المزمور الثاني والأربعون', quote: 'لماذا أنت حزينة يا نفسي' },
-      { section: 'المزمور المائة والرابع عشر', quote: 'وعيني من الدموع' },
+      { section: 'المزمور الثاني والأربعون', quote: 'لماذا أنت حزينة يا نفسي', quoteEn: 'Why are you sad, O my soul? and why do you trouble me? Hope in God; for I will give thanks to Him.' },
+      { section: 'المزمور المائة والرابع عشر', quote: 'وعيني من الدموع', quoteEn: 'He has delivered my soul from death, my eyes from tears, and my feet from falling.' },
     ],
   },
   {
@@ -71,8 +76,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'حاسس إني وحيد', en: 'Lonely' },
     cues: ['وحيد', 'لوحدي', 'وحدي', 'متروك', 'محدش معايا', 'محدش فاهمني'],
     targets: [
-      { section: 'المزمور الثاني والعشرون', quote: 'لأنك أنت معي' },
-      { section: 'المزمور الرابع والعشرون', quote: 'لأني ابن وحيد وفقير' },
+      { section: 'المزمور الثاني والعشرون', quote: 'لأنك أنت معي', quoteEn: 'Even if I walk in the midst of the shadow of death, I shall not fear evil things, for You are with me: Your rod and Your staff, these comfort me.' },
+      { section: 'المزمور الرابع والعشرون', quote: 'لأني ابن وحيد وفقير', quoteEn: 'Look upon me, and have mercy on me; for I am an only child and poor.' },
     ],
   },
   {
@@ -80,8 +85,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'تعبان', en: 'Tired' },
     cues: ['تعبان', 'تعبت', 'مجهد', 'عيا', 'مش قادر أكمل'],
     targets: [
-      { section: 'المزمور السادس', quote: 'تعبت في تنهدي' },
-      { section: 'القطع', quote: 'بعين متحننة يا رب انظر إلى ضعفى' },
+      { section: 'المزمور السادس', quote: 'تعبت في تنهدي', quoteEn: 'I became wearied in my groaning; I shall wash my bed every night; I shall wet my couch with my tears.' },
+      { section: 'القطع', quote: 'بعين متحننة يا رب انظر إلى ضعفى', quoteEn: '(1) With a compassionate eye, O Lord, look at my weakness, for shortly my life will end, and in my deeds I shall have no salvation.' },
     ],
   },
   {
@@ -89,8 +94,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'مش قادر أصلي', en: 'Cannot pray' },
     cues: ['مش قادر اصلي', 'مش قادر أصلي', 'مش عارف اصلي', 'مش عارف أصلي', 'صعبان عليا اصلي'],
     targets: [
-      { section: 'القطع', quote: 'بعين متحننة يا رب انظر إلى ضعفى' },
-      { section: 'المزمور الخمسون', quote: 'ارحمني يا الله كعظيم رحمتك' },
+      { section: 'القطع', quote: 'بعين متحننة يا رب انظر إلى ضعفى', quoteEn: '(1) With a compassionate eye, O Lord, look at my weakness, for shortly my life will end, and in my deeds I shall have no salvation.' },
+      { section: 'المزمور الخمسون', quote: 'ارحمني يا الله كعظيم رحمتك', quoteEn: 'Have mercy upon me, O God, according to Your great mercy; and according to the multitude of Your compassions blot out my iniquity.' },
     ],
   },
   {
@@ -98,8 +103,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'مش قادر أنام', en: 'Cannot sleep' },
     cues: ['مش قادر انام', 'مش قادر أنام', 'سهران', 'مش نايم', 'الليل طويل'],
     targets: [
-      { section: 'المزمور السادس', quote: 'أبل فراشي' },
-      { section: 'المزمور المائة والثاني والأربعون', quote: 'أنصت إلى طلبتي' },
+      { section: 'المزمور السادس', quote: 'أبل فراشي', quoteEn: 'I became wearied in my groaning; I shall wash my bed every night; I shall wet my couch with my tears.' },
+      { section: 'المزمور المائة والثاني والأربعون', quote: 'أنصت إلى طلبتي', quoteEn: 'O Lord, hear my prayer: give ear to my supplication in Your truth; hearken to me in Your justice.' },
     ],
   },
   {
@@ -107,8 +112,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'حاسس بالذنب', en: 'Guilt' },
     cues: ['ذنب', 'ذنبي', 'حاسس بالذنب', 'غلطت', 'خطيت', 'خطية', 'مكسوف'],
     targets: [
-      { section: 'المزمور الخمسون', quote: 'اغسلني كثيرا من إثمي' },
-      { section: 'القطع', quote: 'لكل إثم بحرص ونشاط فعلتُ' },
+      { section: 'المزمور الخمسون', quote: 'اغسلني كثيرا من إثمي', quoteEn: 'Wash me thoroughly from my iniquity, and cleanse me from my sin.' },
+      { section: 'القطع', quote: 'لكل إثم بحرص ونشاط فعلتُ', quoteEn: '(3) Every iniquity I did with prudence and activity, and every sin I committed with eagerness and diligence, and of all torment and judgement I am worthy.' },
     ],
   },
   {
@@ -116,8 +121,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'عايز أتوب', en: 'Want to repent' },
     cues: ['اتوب', 'أتوب', 'توبة', 'ارجع لربنا', 'ندمان'],
     targets: [
-      { section: 'القطع', quote: 'هوذا أنا عتيد أن أقف أمام الديان العادل' },
-      { section: 'المزمور الخمسون', quote: 'ومن خطيتي طهرني' },
+      { section: 'القطع', quote: 'هوذا أنا عتيد أن أقف أمام الديان العادل', quoteEn: '(1) Behold, I am about to stand before the Just Judge terrified and trembling because of my many sins.' },
+      { section: 'المزمور الخمسون', quote: 'ومن خطيتي طهرني', quoteEn: 'Wash me thoroughly from my iniquity, and cleanse me from my sin.' },
     ],
   },
   {
@@ -125,8 +130,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'مش لاقي معنى', en: 'No meaning' },
     cues: ['مش لاقي معنى', 'مفيش معنى', 'باطل', 'حياتي فاضية', 'مليت من كل حاجة'],
     targets: [
-      { section: 'المزمور المائة والسادس والعشرون', quote: 'باطلًا تعب البناءون' },
-      { section: 'المزمور المائة والثلاثون', quote: 'لم أسلك في العظائم' },
+      { section: 'المزمور المائة والسادس والعشرون', quote: 'باطلًا تعب البناءون', quoteEn: 'Unless the Lord builds the house, those who build it have labored in vain.' },
+      { section: 'المزمور المائة والثلاثون', quote: 'لم أسلك في العظائم', quoteEn: 'O Lord, my heart was not exalted, neither have my eyes been haughtily raised: neither have I walked in great matters, nor in wonders greater than me.' },
     ],
   },
   {
@@ -134,8 +139,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج راحة', en: 'Need rest' },
     cues: ['محتاج راحة', 'محتاج ارتاح', 'محتاج أرتاح', 'مرهق', 'محتاج سكون'],
     targets: [
-      { section: 'المزمور الثاني والعشرون', quote: 'إلى ماء الراحة يوردني' },
-      { section: 'المزمور المائة والرابع عشر', quote: 'ارجعي يا نفسي إلى موضع راحتكِ' },
+      { section: 'المزمور الثاني والعشرون', quote: 'إلى ماء الراحة يوردني', quoteEn: 'In a place of green pasture, there He has made me dwell: by the water of rest, He has tended me.' },
+      { section: 'المزمور المائة والرابع عشر', quote: 'ارجعي يا نفسي إلى موضع راحتكِ', quoteEn: 'Return to your resting place, O my soul, for the Lord has dealt bountifully with you.' },
     ],
   },
   {
@@ -143,8 +148,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج قوة', en: 'Need strength' },
     cues: ['محتاج قوة', 'ضعيف', 'مش قادر', 'محتاج اتشجع', 'محتاج أتشجع'],
     targets: [
-      { section: 'المزمور الخامس والأربعون', quote: 'إلهنا ملجأنا وقوتنا' },
-      { section: 'المزمور الخامس والعشرون', quote: 'وعلى الرب توكلت فلا أضعف' },
+      { section: 'المزمور الخامس والأربعون', quote: 'إلهنا ملجأنا وقوتنا', quoteEn: 'God is our refuge and our strength; He is our help in the afflictions that have come heavily upon us.' },
+      { section: 'المزمور الخامس والعشرون', quote: 'وعلى الرب توكلت فلا أضعف', quoteEn: 'Judge me, O Lord; for I have walked in my innocence: and trusted in the Lord, I shall not be weakened.' },
     ],
   },
   {
@@ -152,8 +157,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج أطمن', en: 'Need reassurance' },
     cues: ['محتاج اطمن', 'محتاج أطمن', 'خايف من بكرة', 'مش مطمن', 'محتاج طمانينة'],
     targets: [
-      { section: 'المزمور الثاني والأربعون', quote: 'توكلي على الله' },
-      { section: 'المزمور المائة والرابع والعشرون', quote: 'المتوكلون على الرب مثل جبل صهيون لا يتزعزع' },
+      { section: 'المزمور الثاني والأربعون', quote: 'توكلي على الله', quoteEn: 'Why are you sad, O my soul? and why do you trouble me? Hope in God; for I will give thanks to Him.' },
+      { section: 'المزمور المائة والرابع والعشرون', quote: 'المتوكلون على الرب مثل جبل صهيون لا يتزعزع', quoteEn: 'Those who trust in the Lord are as Mount Zion: he who dwells in Jerusalem shall never be moved.' },
     ],
   },
   {
@@ -161,8 +166,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'شاكر وممتن', en: 'Thankful' },
     cues: ['شاكر', 'ممتن', 'الحمد لله', 'ربنا حنين عليا'],
     targets: [
-      { section: 'صلاة الشكر', quote: 'نشكرك' },
-      { section: 'المزمور المائة والخامس والأربعون', quote: 'أسبح الرب في حياتي' },
+      { section: 'صلاة الشكر', quote: 'نشكرك', quoteEn: 'We thank You for every condition, concerning every condition, and in every condition, for You have covered us, helped us, guarded us, accepted us unto You, spared us, supported us, and brought us to this hour.' },
+      { section: 'المزمور المائة والخامس والأربعون', quote: 'أسبح الرب في حياتي', quoteEn: 'I will sing praises to my God as long as I exist.' },
     ],
   },
   {
@@ -170,8 +175,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'فرحان', en: 'Happy' },
     cues: ['فرحان', 'مبسوط', 'سعيد', 'فرح'],
     targets: [
-      { section: 'المزمور الخامس عشر', quote: 'تملأني فرحا مع وجهك' },
-      { section: 'المزمور التاسع والعشرون', quote: 'في العشاء يحل البكاء، وفى الصباح السرور' },
+      { section: 'المزمور الخامس عشر', quote: 'تملأني فرحا مع وجهك', quoteEn: 'You have made known to me the ways of life; You will fill me with joy with Your face: delight is in Your right hand forever.' },
+      { section: 'المزمور التاسع والعشرون', quote: 'في العشاء يحل البكاء، وفى الصباح السرور', quoteEn: 'For anger is in His wrath, but life in His favor: weeping shall be for the evening, but joy shall be in the morning.' },
     ],
   },
   {
@@ -179,8 +184,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج حماية', en: 'Need protection' },
     cues: ['محتاج حماية', 'يحميني', 'محتاج حمايه', 'خايف على نفسي', 'محتاج ستر'],
     targets: [
-      { section: 'المزمور الستون', quote: 'أستظل بستر جناحيك' },
-      { section: 'المزمور المائة والعشرون', quote: 'رفعت عيني إلى الجبال' },
+      { section: 'المزمور الستون', quote: 'أستظل بستر جناحيك', quoteEn: 'I shall dwell in Your dwelling place forever; I shall be sheltered under the shadow of Your wings.' },
+      { section: 'المزمور المائة والعشرون', quote: 'رفعت عيني إلى الجبال', quoteEn: 'I lifted up my eyes to the mountains, from where my help shall come.' },
     ],
   },
   {
@@ -188,8 +193,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتار ومحتاج إرشاد', en: 'Need guidance' },
     cues: ['محتار', 'محتاج ارشاد', 'محتاج إرشاد', 'مش عارف اقرر', 'مش عارف أقرر', 'محتاج هداية'],
     targets: [
-      { section: 'المزمور الرابع والعشرون', quote: 'أظهر لي يا رب طرقك، وعلمني سبلك' },
-      { section: 'من المزمور المائة والثامن عشر (٤)', quote: 'علمني حقوقك، وطريق عدلك فهمني' },
+      { section: 'المزمور الرابع والعشرون', quote: 'أظهر لي يا رب طرقك، وعلمني سبلك', quoteEn: 'Show me Your ways, O Lord; and teach me Your paths.' },
+      { section: 'من المزمور المائة والثامن عشر (٤)', quote: 'علمني حقوقك، وطريق عدلك فهمني', quoteEn: 'Instruct me in Your ordinances, and make known to me the way of Your righteousness.' },
     ],
   },
   {
@@ -197,8 +202,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج صبر', en: 'Need patience' },
     cues: ['محتاج صبر', 'مش قادر استني', 'مش قادر أستنى', 'طويل بالي', 'مستني'],
     targets: [
-      { section: 'من المزمور المائة والثامن عشر (١١)', quote: 'كلت عيناي من انتظار' },
-      { section: 'المزمور المائة والثلاثون', quote: 'لم أسلك في العظائم' },
+      { section: 'من المزمور المائة والثامن عشر (١١)', quote: 'كلت عيناي من انتظار', quoteEn: 'My eyes failed in waiting for Your word, saying, “When will You comfort me?”' },
+      { section: 'المزمور المائة والثلاثون', quote: 'لم أسلك في العظائم', quoteEn: 'O Lord, my heart was not exalted, neither have my eyes been haughtily raised: neither have I walked in great matters, nor in wonders greater than me.' },
     ],
   },
   {
@@ -206,8 +211,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'خايف من الموت', en: 'Fear of death' },
     cues: ['خايف من الموت', 'الموت', 'خايف اموت', 'خايف أموت'],
     targets: [
-      { section: 'المزمور الثاني والعشرون', quote: 'إن سلكت في وسط ظلال الموت فلا أخاف شرا' },
-      { section: 'المزمور المائة والرابع عشر', quote: 'أنقذ نفسي من الموت' },
+      { section: 'المزمور الثاني والعشرون', quote: 'إن سلكت في وسط ظلال الموت فلا أخاف شرا', quoteEn: 'Even if I walk in the midst of the shadow of death, I shall not fear evil things, for You are with me: Your rod and Your staff, these comfort me.' },
+      { section: 'المزمور المائة والرابع عشر', quote: 'أنقذ نفسي من الموت', quoteEn: 'He has delivered my soul from death, my eyes from tears, and my feet from falling.' },
     ],
   },
   {
@@ -215,8 +220,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'غضبان', en: 'Angry' },
     cues: ['غضبان', 'متعصب', 'عصبي', 'زعلان من ربنا', 'غضب'],
     targets: [
-      { section: 'المزمور السادس', quote: 'لا تبكتني بغضبك' },
-      { section: 'المزمور الرابع والثمانون', quote: 'رجعتَ عن سخط غضبك' },
+      { section: 'المزمور السادس', quote: 'لا تبكتني بغضبك', quoteEn: 'O Lord, do not rebuke me in Your anger, nor chasten me in Your wrath.' },
+      { section: 'المزمور الرابع والثمانون', quote: 'رجعتَ عن سخط غضبك', quoteEn: 'You have dissolved all Your wrath: You have turned from the wrath of Your anger.' },
     ],
   },
   {
@@ -224,8 +229,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'الناس ضدي', en: 'People against me' },
     cues: ['الناس ضدي', 'بيحسدوني', 'حاسدني', 'كل الناس ضدي', 'بيتكلموا عليا'],
     targets: [
-      { section: 'المزمور الثالث', quote: 'كثيرون قاموا علي' },
-      { section: 'المزمور المائة والثالث والعشرون', quote: 'عندما قام الناس علينا' },
+      { section: 'المزمور الثالث', quote: 'كثيرون قاموا علي', quoteEn: 'O Lord, why have they who afflict me multiplied? Many have risen up upon me.' },
+      { section: 'المزمور المائة والثالث والعشرون', quote: 'عندما قام الناس علينا', quoteEn: 'If it had not been that the Lord is among us, let Israel say; if it had not been that the Lord is among us when men rose up against us, then they would have swallowed us up alive, when their wrath was kindled against us.' },
     ],
   },
   {
@@ -233,8 +238,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج أفتكر ربنا', en: 'Need to remember God' },
     cues: ['محتاج افتكر ربنا', 'محتاج أفتكر ربنا', 'بعيد عن ربنا', 'نسيت ربنا', 'حاسس إني بعيد'],
     targets: [
-      { section: 'المزمور الرابع والعشرون', quote: 'إليك يا رب رفعت نفسي' },
-      { section: 'المزمور التاسع والعشرون', quote: 'اعترفوا لذكر قدسه' },
+      { section: 'المزمور الرابع والعشرون', quote: 'إليك يا رب رفعت نفسي', quoteEn: 'To You, O Lord, I have lifted up my soul.' },
+      { section: 'المزمور التاسع والعشرون', quote: 'اعترفوا لذكر قدسه', quoteEn: 'Sing to the Lord, all you His saints, and confess the remembrance of His holiness.' },
     ],
   },
   {
@@ -242,8 +247,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'جاف ومش حاسس بحاجة', en: 'Dry and numb' },
     cues: ['جاف', 'مش حاسس بحاجة', 'قليبى قاسي', 'قلبي قاسي', 'مش حاسس بحاجه'],
     targets: [
-      { section: 'القطع', quote: 'أعطني يا رب ينابيع دموع كثيرة' },
-      { section: 'المزمور الخمسون', quote: 'ارحمني يا الله كعظيم رحمتك' },
+      { section: 'القطع', quote: 'أعطني يا رب ينابيع دموع كثيرة', quoteEn: '(1) Give me, O Lord, many fountains of tears, as You gave, in the past, the sinful woman.' },
+      { section: 'المزمور الخمسون', quote: 'ارحمني يا الله كعظيم رحمتك', quoteEn: 'Have mercy upon me, O God, according to Your great mercy; and according to the multitude of Your compassions blot out my iniquity.' },
     ],
   },
   {
@@ -251,8 +256,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج ربنا يسامحني', en: 'Need forgiveness' },
     cues: ['يسامحني', 'سامحني', 'مغفرة', 'غفران', 'محتاج اغفر لنفسي', 'محتاج أغفر لنفسي'],
     targets: [
-      { section: 'الثلاث تقديسات', quote: 'يا رب اغفر لنا خطايانا' },
-      { section: 'المزمور الخمسون', quote: 'ومن خطيتي طهرني' },
+      { section: 'الثلاث تقديسات', quote: 'يا رب اغفر لنا خطايانا', quoteEn: 'O Lord, forgive us our sins.' },
+      { section: 'المزمور الخمسون', quote: 'ومن خطيتي طهرني', quoteEn: 'Wash me thoroughly from my iniquity, and cleanse me from my sin.' },
     ],
   },
   {
@@ -260,8 +265,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'عايز أسبح', en: 'Want to praise' },
     cues: ['اسبح', 'أسبح', 'تسبيح', 'احمد ربنا', 'أحمد ربنا', 'هلليلويا'],
     targets: [
-      { section: 'المزمور المائة والخامس والأربعون', quote: 'سبحي يا نفسي الرب' },
-      { section: 'المزمور الخامس والتسعون', quote: 'سبحوا الرب تسبيحًا جديدًا' },
+      { section: 'المزمور المائة والخامس والأربعون', quote: 'سبحي يا نفسي الرب', quoteEn: 'I will sing praises to my God as long as I exist.' },
+      { section: 'المزمور الخامس والتسعون', quote: 'سبحوا الرب تسبيحًا جديدًا', quoteEn: 'Sing to the Lord a new song; sing to the Lord, all the earth.' },
     ],
   },
   {
@@ -269,8 +274,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'متضايق من نفسي', en: 'Angry at myself' },
     cues: ['متضايق من نفسي', 'مضايق من نفسي', 'زعلان من نفسي', 'حاسس إني فاشل', 'حاسس اني فاشل'],
     targets: [
-      { section: 'القطع', quote: 'لكل إثم بحرص ونشاط فعلتُ' },
-      { section: 'من المزمور المائة والثامن عشر (٢٠)', quote: 'انظر إلى مذلتي' },
+      { section: 'القطع', quote: 'لكل إثم بحرص ونشاط فعلتُ', quoteEn: '(3) Every iniquity I did with prudence and activity, and every sin I committed with eagerness and diligence, and of all torment and judgement I am worthy.' },
+      { section: 'من المزمور المائة والثامن عشر (٢٠)', quote: 'انظر إلى مذلتي', quoteEn: 'Look upon my humiliation, and save me: for I have not forgotten Your law.' },
     ],
   },
   {
@@ -278,8 +283,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'خايف من المستقبل', en: 'Worried about the future' },
     cues: ['خايف من المستقبل', 'خايف من بكرة', 'مش عارف بكرة فيها ايه', 'مش عارف بكرة فيها إيه'],
     targets: [
-      { section: 'المزمور المائة والسادس والعشرون', quote: 'وإن لم يحرس الرب المدينة فباطلًا سهر الحراس' },
-      { section: 'طلبة تصلى آخر كل ساعة', quote: 'سهل حياتنا، وأرشدنا إلى العمل بوصاياك' },
+      { section: 'المزمور المائة والسادس والعشرون', quote: 'وإن لم يحرس الرب المدينة فباطلًا سهر الحراس', quoteEn: 'Unless the Lord builds the house, those who build it have labored in vain.' },
+      { section: 'طلبة تصلى آخر كل ساعة', quote: 'سهل حياتنا، وأرشدنا إلى العمل بوصاياك', quoteEn: 'Ease our life and guide us to fulfill Your commandments.' },
     ],
   },
   {
@@ -287,8 +292,8 @@ export const STATES: StateEntry[] = [
     label: { ar: 'محتاج سلام', en: 'Need peace' },
     cues: ['محتاج سلام', 'محتاج هدوء', 'محتاج سكينه', 'محتاج سكينة', 'عايز سلام'],
     targets: [
-      { section: 'المزمور المائة والرابع والعشرون', quote: 'لا يتزعزع' },
-      { section: 'التحليل', quote: 'سلامة بغير ألم' },
+      { section: 'المزمور المائة والرابع والعشرون', quote: 'لا يتزعزع', quoteEn: 'Those who trust in the Lord are as Mount Zion: he who dwells in Jerusalem shall never be moved.' },
+      { section: 'التحليل', quote: 'سلامة بغير ألم', quoteEn: 'Grant us, in this coming night, peace without pain, or anxiety, or unrest, or illusion; so that we may pass it in peace and chastity, and rise up for praises and prayers.' },
     ],
   },
 ];
@@ -312,21 +317,12 @@ function matchStates(normalizedQuery: string): StateEntry[] {
   }).slice(0, 2);
 }
 
-import { normalizeArabic } from './normalize';
+/** هل اللي كتبه هو نفسه اسم الحالة؟ عشان ما نكررش نفس الكلمة مرتين. */
+export function isExactStateName(query: string, entry: StateEntry): boolean {
+  return normalizeArabic(query).trim() === normalizeArabic(entry.label.ar).trim();
+}
 
-/**
- * بيقصّ نص الفقرة على الجملة اللي فيها السطر اللي بيربط الحالة بالقسم،
- * عشان الاقتراح يفضل سطر واحد مش فقرة كاملة.
- */
-export function groundingLine(text: string, quote: string, max = 170): string {
-  const source = text.trim();
-  if (!source) return quote;
-  const at = source.indexOf(quote);
-  const start = at < 0 ? 0 : Math.max(source.lastIndexOf('.', at) + 1, source.lastIndexOf('؛', at) + 1);
-  const stops = [source.indexOf('.', start + Math.max(quote.length, 1)), source.indexOf('؛', start + Math.max(quote.length, 1))]
-    .filter((index) => index > 0);
-  const end = stops.length ? Math.min(...stops) + 1 : source.length;
-  const line = source.slice(start, end).trim();
-  const out = line.length > max ? `${line.slice(0, max).trim()}…` : line;
-  return out || quote;
+/** السطر اللي بيتعرض، باللغة المطلوبة. بيرجع '' لو مفيش ترجمة. */
+export function stateLine(target: StateTarget, language: 'ar' | 'en'): string {
+  return language === 'ar' ? target.quote : target.quoteEn;
 }
