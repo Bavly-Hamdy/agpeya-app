@@ -75,6 +75,7 @@ const HOUR_LOADERS: Record<HourId, () => Promise<unknown>> = {
   compline: () => import('./hours/compline.json'),
   midnight: () => import('./hours/midnight.json'),
   veil: () => import('./hours/veil.json'),
+  other: () => import('./hours/other.json'),
 };
 
 const hourCache = new Map<HourId, Hour>();

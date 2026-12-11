@@ -105,7 +105,9 @@ export type HourId =
   | 'vespers'
   | 'compline'
   | 'midnight'
-  | 'veil';
+  | 'veil'
+  /** صلوات أخرى: قسم مستقل مش ساعة، لكن بيمرّ على نفس المخطط والتحقق. */
+  | 'other';
 
 export const HOUR_IDS: readonly HourId[] = [
   'prime',
@@ -116,6 +118,7 @@ export const HOUR_IDS: readonly HourId[] = [
   'compline',
   'midnight',
   'veil',
+  'other',
 ] as const;
 
 /** حالة الحقوق. في هذه النسخة القيمة دائمًا 'unverified'. */

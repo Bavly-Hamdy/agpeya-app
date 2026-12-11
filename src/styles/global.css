@@ -3222,3 +3222,8 @@ html[data-theme='dark'] {
   line-height: 1.7;
   color: var(--ink-3);
 }
+
+/* سطر «صلوات أخرى»: مكان الرقم محفوظ عشان الصف يفضل متراص، من غير دايرة ولا رقم. */
+.hour-row__num--blank {
+  visibility: hidden;
+}
