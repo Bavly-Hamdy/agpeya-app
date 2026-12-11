@@ -1,6 +1,7 @@
 import { formatNumber } from '../core';
 import {
   isDividerSection,
+  locateMark,
   logicalText,
   resolveCopticText,
   resolveParagraphText,
@@ -72,13 +73,23 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
             .filter(Boolean)
             .join(' ');
 
-          const marked = marks.some(
-            (mark) =>
-              mark.hourId === hourId &&
-              mark.sectionIndex === index &&
-              mark.paragraphIndex === paragraphIndex &&
-              mark.lang === resolved.language,
-          );
+          const text = logicalText(resolved.text);
+          // التحديد بيترسم بس لو الاقتباس المحفوظ لسه هو النص اللي عند الموضع،
+          // أو لو الاقتباس لقي مكانه في الفقرة بعد أي تعديل.
+          const paragraphMarks = marks
+            .filter(
+              (mark) =>
+                mark.hourId === hourId &&
+                mark.sectionIndex === index &&
+                mark.paragraphIndex === paragraphIndex &&
+                mark.lang === resolved.language,
+            )
+            .map((mark) => {
+              const range = locateMark(text, mark);
+              return range ? { id: mark.id, start: range.start, end: range.end } : null;
+            })
+            .filter((item): item is { id: string; start: number; end: number } => item !== null);
+          const marked = paragraphMarks.length > 0;
 
           return (
             <div
@@ -113,18 +124,7 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
                 dir={isLatin ? 'ltr' : 'rtl'}
                 data-mark-text=""
               >
-                {segmentByMarks(
-                  logicalText(resolved.text),
-                  marks
-                    .filter(
-                      (mark) =>
-                        mark.hourId === hourId &&
-                        mark.sectionIndex === index &&
-                        mark.paragraphIndex === paragraphIndex &&
-                        mark.lang === resolved.language,
-                    )
-                    .map((mark) => ({ id: mark.id, start: mark.start, end: mark.end })),
-                ).map((segment, segmentIndex) =>
+                {segmentByMarks(text, paragraphMarks).map((segment, segmentIndex) =>
                   segment.markId ? (
                     <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
                       {segment.text}
