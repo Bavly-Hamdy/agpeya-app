@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatDate, formatNumber, meta } from '../core';
 import { AppHeader } from '../components/AppHeader';
+import { CrossDivider } from '../components/CrossDivider';
 import { IconButton } from '../components/IconButton';
 import { Segmented } from '../components/Segmented';
 import { InfoIcon } from '../components/icons';
@@ -89,6 +90,8 @@ export function SettingsScreen({ verseReminderStatus }: { verseReminderStatus?: 
           {t('sampleText')}
         </p>
       </section>
+
+      <CrossDivider />
 
       <section className="group">
         <span className="group__label">{t('verseNotifyTitle')}</span>
