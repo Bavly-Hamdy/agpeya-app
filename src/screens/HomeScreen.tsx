@@ -12,6 +12,7 @@ import {
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useMarks, useReading, useSettings } from '../state/AppState';
+import { CrossDivider } from '../components/CrossDivider';
 import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
@@ -70,6 +71,8 @@ export function HomeScreen() {
       <TodayTeaser />
 
       <DailyVerseCard />
+
+      <CrossDivider />
 
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'prayers' })}>
         <ListIcon size={15} />
