@@ -143,11 +143,114 @@ export function parseBackup(text: string): ParsedBackup {
   };
 }
 
-/** بيكتب النسخة على الجهاز: بيستبدل المفاتيح اللي في الملف ويمسح الباقي. */
-export async function applyBackup(storage: KeyValueStorage, keys: Record<string, string>): Promise<void> {
+/** يكتب النسخة على الجهاز: استبدال كامل أو دمج مع الموجود. */
+export type ImportMode = 'replace' | 'merge';
+
+export async function applyBackup(
+  storage: KeyValueStorage,
+  keys: Record<string, string>,
+  mode: ImportMode = 'replace',
+): Promise<void> {
+  const final = mode === 'merge' ? mergeKeys(await readAll(storage), keys) : keys;
   for (const key of BACKUP_KEYS) {
-    const value = keys[key];
+    const value = final[key];
     if (typeof value === 'string' && value.length > 0) await storage.setItem(key, value);
     else if ('removeItem' in storage && typeof storage.removeItem === 'function') await storage.removeItem(key);
   }
+}
+
+/** مفتاح نتيجة الاستيراد: بيتكتب قبل إعادة التحميل ويتقري بعدها. */
+export const BACKUP_RESULT_KEY = 'agpeya.backup.result';
+
+/** بيقرأ المفاتيح المحفوظة دلوقتي (بيستخدمه الاستيراد عشان يعدّ النتيجة). */
+export function readBackupKeys(storage: KeyValueStorage): Promise<Record<string, string>> {
+  return readAll(storage);
+}
+
+async function readAll(storage: KeyValueStorage): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const key of BACKUP_KEYS) {
+    const value = await storage.getItem(key);
+    if (typeof value === 'string' && value.length > 0) out[key] = value;
+  }
+  return out;
+}
+
+function parseArray(raw: string | undefined): Record<string, unknown>[] {
+  const value = readJson(raw);
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+/**
+ * الدمج: اللي على الجهاز بيفضل زي ما هو، والملف بيضيف اللي مش موجود بس.
+ * الإعدادات مابتتغيّرش خالص في الدمج، لأنها بتاعة الجهاز ده بالتحديد.
+ */
+export function mergeKeys(current: Record<string, string>, incoming: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = { ...current };
+
+  const marks = parseArray(current[MARKS_STORAGE_KEY]);
+  const incomingMarks = parseArray(incoming[MARKS_STORAGE_KEY]);
+  if (incomingMarks.length > 0) {
+    const seen = new Set(marks.map((mark) => String(mark.id ?? '')));
+    const merged = [...marks];
+    for (const mark of incomingMarks) {
+      const id = String(mark.id ?? '');
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      merged.push(mark);
+    }
+    out[MARKS_STORAGE_KEY] = JSON.stringify(merged);
+  }
+
+  const reading = readJson(current[READING_STORAGE_KEY]);
+  const incomingReading = readJson(incoming[READING_STORAGE_KEY]);
+  if (isRecord(reading) && isRecord(incomingReading)) {
+    const progress = isRecord(reading.progress) ? { ...reading.progress } : {};
+    const incomingProgress = isRecord(incomingReading.progress) ? incomingReading.progress : {};
+    for (const [hourId, position] of Object.entries(incomingProgress)) {
+      if (!(hourId in progress)) progress[hourId] = position;
+    }
+    out[READING_STORAGE_KEY] = JSON.stringify({ ...incomingReading, ...reading, progress });
+  } else if (!reading && incoming[READING_STORAGE_KEY]) {
+    out[READING_STORAGE_KEY] = incoming[READING_STORAGE_KEY];
+  }
+
+  const dayread = readJson(current[DAYREAD_STORAGE_KEY]);
+  const incomingDayread = readJson(incoming[DAYREAD_STORAGE_KEY]);
+  const indexOf = (value: unknown) => (isRecord(value) && Number.isFinite(value.index) ? Number(value.index) : 0);
+  if (!dayread && incoming[DAYREAD_STORAGE_KEY]) {
+    out[DAYREAD_STORAGE_KEY] = incoming[DAYREAD_STORAGE_KEY];
+  } else if (indexOf(incomingDayread) > indexOf(dayread)) {
+    out[DAYREAD_STORAGE_KEY] = incoming[DAYREAD_STORAGE_KEY];
+  }
+
+  const plan = readJson(current[PLAN_STORAGE_KEY]);
+  const incomingPlan = readJson(incoming[PLAN_STORAGE_KEY]);
+  if (isRecord(plan) && isRecord(incomingPlan) && Array.isArray(incomingPlan.log)) {
+    const log = Array.isArray(plan.log) ? [...plan.log] : [];
+    const keyOf = (entry: unknown) =>
+      isRecord(entry) ? String(entry.date ?? '') + ':' + String(entry.hourId ?? '') : '';
+    const seen = new Set(log.map(keyOf));
+    for (const entry of incomingPlan.log) {
+      const key = keyOf(entry);
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        log.push(entry);
+      }
+    }
+    out[PLAN_STORAGE_KEY] = JSON.stringify({ ...incomingPlan, ...plan, log });
+  } else if (!plan && incoming[PLAN_STORAGE_KEY]) {
+    out[PLAN_STORAGE_KEY] = incoming[PLAN_STORAGE_KEY];
+  }
+
+  const tasbeha = readJson(current[TASBEHA_STORAGE_KEY]);
+  const incomingTasbeha = readJson(incoming[TASBEHA_STORAGE_KEY]);
+  const countOf = (value: unknown) => (isRecord(value) && Number.isFinite(value.count) ? Number(value.count) : 0);
+  if (!tasbeha && incoming[TASBEHA_STORAGE_KEY]) {
+    out[TASBEHA_STORAGE_KEY] = incoming[TASBEHA_STORAGE_KEY];
+  } else if (countOf(incomingTasbeha) > countOf(tasbeha)) {
+    out[TASBEHA_STORAGE_KEY] = incoming[TASBEHA_STORAGE_KEY];
+  }
+
+  return out;
 }

@@ -14,6 +14,7 @@ export type Route =
   | { name: 'tasbeha' }
   | { name: 'license' }
   | { name: 'policy' }
+  | { name: 'data' }
   | { name: 'copyright' };
 
 /** توجيه بالـ hash: يعمل في الويب وفي Capacitor بدون إعداد سيرفر. */
@@ -29,6 +30,7 @@ export function parseRoute(hash: string): Route {
   if (path === 'tasbeha') return { name: 'tasbeha' };
   if (path === 'license') return { name: 'license' };
   if (path === 'policy') return { name: 'policy' };
+  if (path === 'data') return { name: 'data' };
   if (path === 'copyright') return { name: 'copyright' };
   if (path === 'day') return { name: 'day' };
   if (path === 'favorites') return { name: 'favorites' };
@@ -77,6 +79,8 @@ export function routeToHash(route: Route): string {
       return '#/license';
     case 'policy':
       return '#/policy';
+    case 'data':
+      return '#/data';
     case 'copyright':
       return '#/copyright';
   }

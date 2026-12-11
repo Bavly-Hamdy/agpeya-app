@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { clockMinutes, formatDate, formatNumber, hours, meta } from '../core';
 import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
-import { applyBackup, createBackup, parseBackup } from '../core/backup/backup';
-import type { ParsedBackup } from '../core/backup/backup';
+import { applyBackup, BACKUP_RESULT_KEY, createBackup, parseBackup, readBackupKeys, summarise } from '../core/backup/backup';
+import type { ImportMode, ParsedBackup } from '../core/backup/backup';
 import { browserStorage } from '../platform/storage';
 import { readTextFile, saveBackupFile } from '../platform/backupFile';
 import { AppHeader } from '../components/AppHeader';
@@ -89,13 +89,45 @@ export function SettingsScreen({
     }
   };
 
-  const runImport = async () => {
+  const runImport = async (mode: ImportMode) => {
     if (!pendingImport) return;
-    await applyBackup(browserStorage, pendingImport.keys);
+    await applyBackup(browserStorage, pendingImport.keys, mode);
+    const summary = summarise(await readBackupKeys(browserStorage));
     setPendingImport(null);
     // إعادة تحميل كاملة: كل المخازن بتقرأ من جديد، فمفيش حالة قديمة فاضلة.
+    // النتيجة بتتكتب في sessionStorage عشان تظهر بعد التحميل في نفس مكان الرسائل.
+    try {
+      window.sessionStorage.setItem(
+        BACKUP_RESULT_KEY,
+        JSON.stringify({ mode, marks: summary.marks, notes: summary.notes }),
+      );
+    } catch {
+      // لو التخزين مقفول، بنكمل عادي من غير رسالة بعد التحميل.
+    }
     window.location.reload();
   };
+
+  // رسالة الاستيراد بتظهر بعد إعادة التحميل، لأن الاستيراد بيحمّل التطبيق من جديد.
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(BACKUP_RESULT_KEY);
+      if (raw) window.sessionStorage.removeItem(BACKUP_RESULT_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as { mode?: string; marks?: number; notes?: number };
+      const n = formatNumber(Number(parsed.marks ?? 0), language);
+      const notes = formatNumber(Number(parsed.notes ?? 0), language);
+      setBackupStatus(
+        t(parsed.mode === 'merge' ? 'backupImportedMerge' : 'backupImportedReplace', { n, notes }),
+      );
+    } catch {
+      // نتيجة تالفة: مفيش رسالة، والباقي شغال.
+    }
+  }, [language, t]);
 
   return (
     <div className="screen screen--settings">
@@ -340,8 +372,11 @@ export function SettingsScreen({
               })}
             </p>
             <div className="confirm__actions">
-              <button type="button" className="btn btn--danger" onClick={() => void runImport()}>
-                {t('confirm')}
+              <button type="button" className="btn btn--primary" onClick={() => void runImport('merge')}>
+                {t('backupImportMerge')}
+              </button>
+              <button type="button" className="btn btn--danger" onClick={() => void runImport('replace')}>
+                {t('backupImportReplace')}
               </button>
               <button type="button" className="btn" onClick={() => setPendingImport(null)}>
                 {t('cancel')}
@@ -413,6 +448,7 @@ export function SettingsScreen({
         {([
           ['license', 'legalLicenseTitle', 'settingsLicenseHint'],
           ['policy', 'legalPolicyTitle', 'settingsPolicyHint'],
+          ['data', 'legalDataTitle', 'settingsDataHint'],
           ['copyright', 'legalCopyrightTitle', 'settingsCopyrightHint'],
         ] as const).map(([routeName, title, hint]) => (
           <button
@@ -434,8 +470,7 @@ export function SettingsScreen({
       </section>
 
       <p className="settings__meta">
-        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}:{' '}
-        {formatNumber(formatDate(meta.generatedAt, language), language)}
+        {t('appVersionLabel')}: {APP_VERSION_NAME} ({APP_VERSION_CODE}) · {t('versionLabel')}: {meta.contentVersion}
       </p>
     </div>
   );

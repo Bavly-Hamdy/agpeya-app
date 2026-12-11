@@ -1,4 +1,5 @@
 import { formatDate, formatNumber, hours, localizedText, meta } from '../core';
+import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
 import { provenance, provenanceProgress, verificationLabel } from '../core/agpeya/provenance';
 import { AppHeader } from '../components/AppHeader';
 import { CrossDivider } from '../components/CrossDivider';
@@ -126,8 +127,8 @@ export function AboutScreen() {
       </p>
 
       <p className="settings__meta">
-        {t('versionLabel')}: {meta.contentVersion} · {t('generatedAtLabel')}:{' '}
-        {formatNumber(formatDate(meta.generatedAt, language), language)}
+        {t('appVersionLabel')}: {APP_VERSION_NAME} ({APP_VERSION_CODE}) · {t('versionLabel')}: {meta.contentVersion} ·{' '}
+        {t('generatedAtLabel')}: {formatNumber(formatDate(meta.generatedAt, language), language)}
       </p>
     </div>
   );

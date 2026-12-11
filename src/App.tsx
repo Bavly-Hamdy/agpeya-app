@@ -61,6 +61,7 @@ function AppShell() {
       {route.name === 'prayers' ? <PrayersScreen /> : null}
       {route.name === 'license' ? <LegalScreen kind="license" /> : null}
       {route.name === 'policy' ? <LegalScreen kind="policy" /> : null}
+      {route.name === 'data' ? <LegalScreen kind="data" /> : null}
       {route.name === 'copyright' ? <LegalScreen kind="copyright" /> : null}
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}

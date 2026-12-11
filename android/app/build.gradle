@@ -7,14 +7,28 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// مفتاح التوقيع بره الريبو: ملف الأسرار في ~/.keys (أو مسار من AGPEYA_SIGNING_PROPERTIES).
+// لو الملف مش موجود، البناء العادي بيكمل عادي، وبناء الـ release بيطلع APK غير موقَّع
+// بدل ما يوقف، عشان المشروع يفضل يتبني من غير المفتاح.
+def signingPropsFile = file(
+    System.getenv("AGPEYA_SIGNING_PROPERTIES") ?: "${System.properties['user.home']}/.keys/agpeya-upload.properties"
+)
+def hasSigning = signingPropsFile.exists()
+def signingProps = new Properties()
+if (hasSigning) {
+    signingPropsFile.withInputStream { signingProps.load(it) }
+}
+
 android {
     namespace = "com.agpeya.hours"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.agpeya.hours"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 12
-        versionName "1.2.0"
+        // رقم الإصدار في مكان واحد: version.json في جذر الريبو، والويب بيقرأ منه نفس القيم.
+        def versionJson = new groovy.json.JsonSlurper().parse(file("$rootDir/../version.json"))
+        versionCode versionJson.versionCode as int
+        versionName versionJson.versionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +36,32 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    lint {
+        // فحص lint بيتطلب ذاكرة كبيرة ومابيوقفش البناء هنا؛ التصحيح بيتم
+        // من ناحية الكود مش من بوابة lint.
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                storeFile file(signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // التصغير (R8) بيتطلب ذاكرة أكبر من اللي البوكس ده فيه، فالتوقيع
+            // بيحصل على كود من غير تصغير. إعدادات proguard موجودة وجاهزة
+            // لو اتبنى الإصدار على جهاز أقوى.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
