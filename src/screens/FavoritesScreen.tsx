@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDate, formatNumber, getHourSummary, localizedText } from '../core';
+import { shorten } from '../core/today/verse';
 import { MAX_FAVORITES } from '../core/favorites/store';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
@@ -35,7 +36,7 @@ export function FavoritesScreen() {
       {favorites.length === 0 ? (
         <div className="favorites__empty">
           <p>{t('favoritesEmpty')}</p>
-          <button type="button" className="link-btn" onClick={() => navigate({ name: 'day' })}>
+          <button type="button" className="link-btn link-btn--tap" onClick={() => navigate({ name: 'day' })}>
             {t('favoritesEmptyAction')}
           </button>
         </div>
@@ -66,7 +67,8 @@ export function FavoritesScreen() {
                 </button>
                 <button
                   type="button"
-                  className="link-btn fav__remove"
+                  className="link-btn link-btn--tap fav__remove"
+                  aria-label={t('favoritesRemoveLine', { text: shorten(text, 40) })}
                   onClick={() => {
                     remove(line.id);
                     setStatus(t('favoritesRemoved'));
@@ -107,7 +109,7 @@ export function FavoritesScreen() {
             </div>
           </div>
         ) : (
-          <button type="button" className="link-btn favorites__clear" onClick={() => setConfirming(true)}>
+          <button type="button" className="link-btn link-btn--tap favorites__clear" onClick={() => setConfirming(true)}>
             {t('favoritesClear')}
           </button>
         )

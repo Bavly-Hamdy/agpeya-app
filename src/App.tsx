@@ -14,8 +14,10 @@ import { DayScreen } from './screens/DayScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
+import { useT } from './hooks/useT';
 
 function AppShell() {
+  const t = useT();
   useDocumentChrome();
   useNotificationRoutes();
   useDailyVerseNotifications();
@@ -29,11 +31,11 @@ function AppShell() {
   }, [routeKey(route), route.name]);
 
   if (!hydrated) {
-    return <div className="boot" aria-busy="true" aria-label="loading" />;
+    return <div className="boot" aria-busy="true" aria-label={t('appLoading')} />;
   }
 
   return (
-    <div className="app">
+    <main className="app">
       {route.name === 'home' ? <HomeScreen /> : null}
       {route.name === 'hour' ? (
         <HourScreen key={`${route.hourId}:${route.section ?? ''}`} hourId={route.hourId} section={route.section} />
@@ -45,7 +47,7 @@ function AppShell() {
       {route.name === 'plan' ? <PlanScreen /> : null}
       {route.name === 'settings' ? <SettingsScreen /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
-    </div>
+    </main>
   );
 }
 

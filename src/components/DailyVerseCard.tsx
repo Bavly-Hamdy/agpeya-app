@@ -128,16 +128,16 @@ export function DailyVerseCard() {
           <div className="verse__actions">
             <button
               type="button"
-              className="link-btn"
+              className="link-btn link-btn--tap"
               onClick={() => navigate({ name: 'hour', hourId: verse.hourId, section: verse.sectionIndex })}
             >
               {t('verseOpen')}
             </button>
-            <button type="button" className="link-btn" onClick={() => setShareOpen(true)}>
+            <button type="button" className="link-btn link-btn--tap" onClick={() => setShareOpen(true)}>
               <ShareIcon size={14} />
               {t('verseShare')}
             </button>
-            <button type="button" className="link-btn" onClick={saveLine}>
+            <button type="button" className="link-btn link-btn--tap" onClick={saveLine}>
               {saved ? t('a11yLineSaved') : t('verseSave')}
             </button>
           </div>

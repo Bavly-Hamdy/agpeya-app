@@ -114,6 +114,7 @@ export function HomeScreen() {
           <ProgressBar
             value={progressRatio(lastProgress.sectionIndex, lastHour.sectionCount)}
             className="continue__progress"
+            label={t('progressLabel', { pct: Math.round(progressRatio(lastProgress.sectionIndex, lastHour.sectionCount) * 100) })}
           />
         </button>
       ) : null}
