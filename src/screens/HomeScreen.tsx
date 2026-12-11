@@ -16,7 +16,7 @@ import { HomeMasthead } from '../components/HomeMasthead';
 import { HourRow } from '../components/HourRow';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
-import { ChevronIcon, SearchIcon } from '../components/icons';
+import { ChevronIcon, ListIcon, SearchIcon } from '../components/icons';
 
 export function HomeScreen() {
   const t = useT();
@@ -71,6 +71,11 @@ export function HomeScreen() {
       <button type="button" className="search-entry" onClick={() => navigate({ name: 'search' })}>
         <SearchIcon size={15} />
         <span>{t('searchTitle')}</span>
+      </button>
+
+      <button type="button" className="search-entry" onClick={() => navigate({ name: 'plan' })}>
+        <ListIcon size={15} />
+        <span>{t('planTitle')}</span>
       </button>
 
       {lastHour && lastProgress ? (

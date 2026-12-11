@@ -1940,3 +1940,105 @@ html[lang='en'] .today__coptic {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* --------------------------------------------------------- خطة صلاتي */
+
+.screen--plan { padding-bottom: 44px; }
+
+.plan__lead {
+  margin-top: 16px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.plan__control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.plan__step {
+  width: 28px;
+  height: 28px;
+  border: var(--hairline) solid var(--rule-2);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.plan__value {
+  font-family: var(--font-text);
+  font-size: 17px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan__chip {
+  min-width: 34px;
+  padding: 4px 8px;
+  border: var(--hairline) solid var(--rule-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.plan__chip--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.plan__time {
+  border: 0;
+  border-bottom: var(--hairline) solid var(--rule-2);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--ink);
+  padding: 2px 0;
+}
+
+.plan__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.plan__open {
+  flex: 1;
+  text-align: start;
+}
+
+.plan__day {
+  display: inline-block;
+  min-width: 4.5rem;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+.plan__hour {
+  font-family: var(--font-text);
+  font-size: 16.5px;
+  color: var(--ink);
+}
+
+.plan__done {
+  flex: none;
+  padding: 5px 10px;
+  border: var(--hairline) solid var(--rule-2);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.plan__done--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}

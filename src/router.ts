@@ -5,6 +5,7 @@ export type Route =
   | { name: 'hour'; hourId: HourId }
   | { name: 'today' }
   | { name: 'search' }
+  | { name: 'plan' }
   | { name: 'settings' }
   | { name: 'about' };
 
@@ -14,6 +15,7 @@ export function parseRoute(hash: string): Route {
   if (path === '') return { name: 'home' };
   if (path === 'today') return { name: 'today' };
   if (path === 'search') return { name: 'search' };
+  if (path === 'plan') return { name: 'plan' };
   if (path === 'settings') return { name: 'settings' };
   if (path === 'about') return { name: 'about' };
 
@@ -32,6 +34,8 @@ export function routeToHash(route: Route): string {
       return '#/today';
     case 'search':
       return '#/search';
+    case 'plan':
+      return '#/plan';
     case 'settings':
       return '#/settings';
     case 'about':
