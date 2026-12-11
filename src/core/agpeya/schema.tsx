@@ -151,6 +151,8 @@ export interface Paragraph {
   coptic?: string;
   /** النص القبطي نفسه بالحروف العربية (القبطي المعرب)، من المصدر. */
   copticAr?: string;
+  /** سطر إرشادي من المحرر («ثم يصلي:»)، لا نص يُصلّى. */
+  rubric?: boolean;
   /** اللغات الناقصة في هذه الفقرة. */
   missing?: LanguageCode[];
   /**

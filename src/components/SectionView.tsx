@@ -34,7 +34,10 @@ export function SectionView({ section, language, index }: SectionViewProps) {
     paragraph,
     resolved: resolveParagraphText(paragraph, language),
   }));
-  const bodyGaps = resolvedList.filter((item) => !item.resolved || item.resolved.fellBack).length;
+  // السطور الإرشادية ليست نصًا يُصلّى، فلا تُحسب فراغًا ولا تُعرض بالإنجليزية.
+  const bodyGaps = resolvedList.filter(
+    (item) => (!item.resolved || item.resolved.fellBack) && !item.paragraph.rubric,
+  ).length;
 
   return (
     <section className="reader-section" id={`section-${index}`} aria-labelledby={`section-title-${index}`}>
