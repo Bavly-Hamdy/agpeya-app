@@ -93,6 +93,11 @@ const ar = {
   tocSection: 'قسم {n}',
   todayTitle: 'الطقس النهارده',
   openToday: 'افتح',
+  searchTitle: 'دوّر بالمعنى',
+  searchPlaceholder: 'اكتب كلمة أو جملة…',
+  searchHint: '{n} فقرة من الأجبية على الجهاز، والبحث بيشتغل أوفلاين.',
+  searchEmpty: 'مفيش نتائج. جرّب كلمة تانية أو أقصر.',
+  searchResults: '{n} نتيجة',
 } as const;
 
 export type StringKey = keyof typeof ar;
@@ -185,6 +190,11 @@ const en: Record<StringKey, string> = {
   tocSection: 'Section {n}',
   todayTitle: "Today's rite",
   openToday: 'Open',
+  searchTitle: 'Search by meaning',
+  searchPlaceholder: 'Type a word or a phrase…',
+  searchHint: '{n} paragraphs on this device; search runs offline.',
+  searchEmpty: 'No results. Try another or a shorter word.',
+  searchResults: '{n} results',
 };
 
 export const STRINGS: Record<LanguageCode, Record<StringKey, string>> = { ar, en };

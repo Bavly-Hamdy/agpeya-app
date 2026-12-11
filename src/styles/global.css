@@ -1863,3 +1863,80 @@ html[lang='en'] .today__coptic {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ------------------------------------------------------------- البحث */
+
+.search-entry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-align: start;
+}
+
+.search-entry svg { color: var(--ink-3); flex: none; }
+
+.screen--search { padding-bottom: 44px; }
+
+.search__field {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 0 12px;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  background: transparent;
+  font-family: var(--font-text);
+  font-size: 21px;
+  color: var(--ink);
+  outline: none;
+}
+
+.search__field::placeholder { color: var(--ink-3); font-size: 17px; }
+
+.search__meta {
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.search__hit {
+  display: block;
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  text-align: start;
+}
+
+.search__hit-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.search__hit-hour { color: var(--accent); }
+
+.search__hit-text {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.search__field::-webkit-search-cancel-button,
+.search__field::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
