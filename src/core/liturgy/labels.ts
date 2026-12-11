@@ -234,7 +234,11 @@ export function formatReference(reference: string, lang: LanguageCode): string {
       continue;
     }
     const book = match[1].trim();
-    const numbers = match[2].trim().replace(/\bLXX\b/, lang === 'ar' ? 'السبعينية' : 'LXX');
+    const numbers = match[2]
+      .trim()
+      .replace(/\bLXX\b/, lang === 'ar' ? 'السبعينية' : 'LXX')
+      // فواصل الأرقام جوه المرجع نفسه بتتكتب بفاصلة اللغة، مش فاصلة لاتينية ملزوقة.
+      .replace(/\s*,\s*/g, lang === 'ar' ? '، ' : ', ');
     const label = bookLabel(book, lang) ?? book;
     if (book === previousBook) {
       out.push(numbers);
