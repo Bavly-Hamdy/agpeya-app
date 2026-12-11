@@ -33,6 +33,7 @@ export function AboutScreen() {
           <span className="badge badge--warning">{rightsStatusLabel(rights.status, t)}</span>
           <span className="about-status__label">{t('rightsStatusLabel')}</span>
         </div>
+        <p className="about-text about-text--muted">{t('rightsNoteCaption')}</p>
         <p className="about-text about-text--arabic" lang="ar" dir="rtl">
           {rights.summary}
         </p>
