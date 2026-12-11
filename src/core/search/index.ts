@@ -2,14 +2,19 @@ import { hours, loadHour, localizedText } from '../agpeya';
 import type { HourId } from '../agpeya';
 import { expand, normalizeArabic, tokenize } from './normalize';
 
-export interface SearchHit {
+export interface SearchPlacement {
   hourId: HourId;
   hourOrder: number;
   hourName: { ar: string; en: string };
   sectionIndex: number;
   sectionTitle: { ar: string; en: string };
+}
+
+export interface SearchHit extends SearchPlacement {
   text: { ar: string; en: string };
   score: number;
+  /** نفس الفقرة بالحرف في ساعات تانية. */
+  alsoIn: SearchPlacement[];
 }
 
 interface Doc {
@@ -27,6 +32,7 @@ interface Doc {
 interface SearchIndex {
   docs: Doc[];
   postings: Map<string, Map<number, number>>;
+  byText: Map<string, number[]>;
   averageLength: number;
 }
 
@@ -80,8 +86,15 @@ async function build(): Promise<SearchIndex> {
     }
   });
 
+  const byText = new Map<string, number[]>();
+  docs.forEach((doc, index) => {
+    const list = byText.get(doc.flat);
+    if (list) list.push(index);
+    else byText.set(doc.flat, [index]);
+  });
+
   const averageLength = docs.reduce((sum, doc) => sum + doc.length, 0) / Math.max(docs.length, 1);
-  return { docs, postings, averageLength };
+  return { docs, postings, byText, averageLength };
 }
 
 export function prepareSearch(): Promise<SearchIndex> {
@@ -137,19 +150,46 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
     });
   }
 
-  return [...scores.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
+  // الفقرة الواحدة بتتكرر في كل الساعات، فبنجمعها في نتيجة واحدة بدل ما
+  // تملأ القائمة بنفس النص ثماني مرات.
+  const grouped: SearchHit[] = [];
+  const byText = new Map<string, SearchHit>();
+  // الفقرة القصيرة جدًا (زي «هلليلويا») بتغلب الفقرة الكاملة لو النتيجتين
+  // قريبين، فبنرجّح الأطول شوية من غير ما نلغي تطابق الكلمة.
+  const weighted = [...scores.entries()]
     .map(([docIndex, score]) => {
       const doc = index.docs[docIndex];
-      return {
-        hourId: doc.hourId,
-        hourOrder: doc.hourOrder,
-        hourName: doc.hourName,
-        sectionIndex: doc.sectionIndex,
-        sectionTitle: doc.sectionTitle,
-        text: doc.text,
-        score,
-      };
-    });
+      const fullness = 0.85 + 0.15 * (Math.min(doc.length, 60) / 60);
+      return [docIndex, score * fullness] as [number, number];
+    })
+    .sort((a, b) => b[1] - a[1]);
+
+  for (const [docIndex, score] of weighted) {
+    const doc = index.docs[docIndex];
+    const seenHit = byText.get(doc.flat);
+    if (seenHit) continue;
+    const hit: SearchHit = {
+      hourId: doc.hourId,
+      hourOrder: doc.hourOrder,
+      hourName: doc.hourName,
+      sectionIndex: doc.sectionIndex,
+      sectionTitle: doc.sectionTitle,
+      text: doc.text,
+      score,
+      alsoIn: (index.byText.get(doc.flat) ?? [])
+        .map((other) => index.docs[other])
+        .filter((other) => other.hourId !== doc.hourId || other.sectionIndex !== doc.sectionIndex)
+        .map((other) => ({
+          hourId: other.hourId,
+          hourOrder: other.hourOrder,
+          hourName: other.hourName,
+          sectionIndex: other.sectionIndex,
+          sectionTitle: other.sectionTitle,
+        })),
+    };
+    byText.set(doc.flat, hit);
+    grouped.push(hit);
+  }
+
+  return grouped.slice(0, limit);
 }
