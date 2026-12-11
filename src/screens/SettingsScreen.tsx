@@ -368,7 +368,10 @@ export function SettingsScreen({
               {t('backupImportConfirmBody', {
                 n: formatNumber(pendingImport.summary.marks, language),
                 notes: formatNumber(pendingImport.summary.notes, language),
-                date: pendingImport.exportedAt.slice(0, 10),
+                date: formatNumber(
+                  formatDate(new Date(pendingImport.exportedAt || Date.now()), language),
+                  language,
+                ),
               })}
             </p>
             <div className="confirm__actions">
