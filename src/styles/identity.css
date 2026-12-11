@@ -1416,3 +1416,16 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   color: var(--ink-3);
   font-size: 13px;
 }
+
+/* ------------------------------------------------- 14. النسخة الاحتياطية */
+
+.backup__input {
+  display: none;
+}
+
+.backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}

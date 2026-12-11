@@ -22,6 +22,25 @@ const ar = {
   legalLicenseTitle: 'الترخيص',
   legalPolicyTitle: 'الخصوصية',
   legalCopyrightTitle: 'حقوق الملكية',
+  legalDataTitle: 'بيان البيانات',
+  legalDataCollectHead: 'مفيش جمع بيانات',
+  legalDataCollect:
+    'التطبيق مابيجمعش أي بيانات عنك: مفيش حساب ولا بريد ولا رقم تليفون، ومفيش تحليلات ولا إعلانات ولا تتبّع، ومفيش أي مكتبة طرف تالت بتجمع حاجة.',
+  legalDataStoredHead: 'اللي بيتحفظ على جهازك',
+  legalDataStored:
+    'السطور اللي حفظتها وملاحظاتك عليها، عدّاد التسبيح ودوراته، إعداداتك (اللغة، الوضع الليلي، حجم الخط، وقت تنبيه آية اليوم، تذكيرات السواعي، شكل كارت الآية)، مواضع القراءة، وخطة القراءة. كله في مساحة التطبيق على الجهاز نفسه، ومابيتشافش من برّاه.',
+  legalDataNetworkHead: 'مفيش إرسال',
+  legalDataNetwork:
+    'التطبيق مابيعملش أي طلب شبكة وقت التشغيل: مفيش سيرفر بيستقبل حاجة، ومفيش نسخة من بياناتك عند حد.',
+  legalDataShareHead: 'اللي بيخرج من الجهاز بإيدك',
+  legalDataShare:
+    'حاجتين بس: صورة الآية لما تضغط مشاركة، وملف النسخة الاحتياطية لما تصدّره. الاتنين بيروحوا للمكان اللي إنت تختاره (واتساب، Drive، أي حاجة)، والتطبيق مابيبعتهمش لوحده.',
+  legalDataEraseHead: 'الحذف',
+  legalDataErase:
+    '«امسح مواضع القراءة» في الإعدادات بتمسح المواضع، ومسح بيانات التطبيق من إعدادات أندرويد أو إلغاء التثبيت بيمسح كل حاجة. مفيش نسخة عندنا نمسحها، لأن مفيش نسخة عندنا أصلًا.',
+  legalDataChildrenHead: 'الأطفال',
+  legalDataChildren:
+    'التطبيق مش موجّه للأطفال، ومابيجمعش بيانات من أي حد، كبير ولا صغير.',
   legalLicenseTextsHead: 'نصوص الصلوات',
   legalLicenseTexts: 'الصلوات نفسها قديمة وملك عام. النسخة المنقول عنها النص هنا (التحرير أو التفريغ أو الترجمة) منسوبة إلى مصدرها المعلن، والنصوص منقولة من مصادر ويب قبطية معلنة.',
   legalLicenseSourcesHead: 'المصادر',
@@ -45,7 +64,7 @@ const ar = {
   legalPolicyShareHead: 'المشاركة',
   legalPolicyShare: 'مفيش بيانات بتتشارك مع أي طرف تالت، لأن مفيش بيانات بتتجمع من الأساس.',
   legalCopyrightAppHead: 'التطبيق',
-  legalCopyrightApp: 'كود التطبيق وتصميمه وأيقوناته من عمل صاحب التطبيق.',
+  legalCopyrightApp: 'كود التطبيق وتصميمه وأيقوناته وزخارفه من عمل صاحب التطبيق، © ٢٠٢٦ بافلي حمدي. النسخة دي مخصصة للاستخدام الشخصي، ومفيش ترخيص لنشرها أو بيعها من غير إذنه.',
   legalCopyrightTextsHead: 'نصوص الصلوات',
   legalCopyrightTexts: 'نصوص الصلوات ليست ملكًا للتطبيق. كل نص منسوب إلى مصدره بالاسم والرابط في صفحة «عن النصوص»، وتفاصيل الحقوق والمصادر في صفحة الترخيص.',
   legalCopyrightCalendarHead: 'التقويم القبطي',
@@ -57,6 +76,7 @@ const ar = {
   homeCredit: 'النصوص من مصادرها · الترخيص',
   settingsLicenseHint: 'المصادر والمكوّنات وشروط الاستخدام',
   settingsPolicyHint: 'إيه اللي بيتحفظ على الجهاز، وإيه اللي مابيخرجش منه',
+  settingsDataHint: 'مفيش جمع ولا إرسال: كل حاجة على الجهاز، وبإيدك بس',
   settingsCopyrightHint: 'ملكية النصوص والتقويم والخطوط',
 
   prayersTitle: 'الصلوات',
@@ -154,9 +174,13 @@ const ar = {
   backupImport: 'استورد نسخة',
   backupExported: 'اتصدّرت النسخة: {n} سطر محفوظ و{notes} ملاحظة.',
   backupExportFailed: 'مش قادر أكتب ملف النسخة على الجهاز.',
-  backupImportConfirm: 'استبدال البيانات من الملف؟',
+  backupImportConfirm: 'استيراد نسخة احتياطية',
   backupImportConfirmBody:
-    'الملف فيه {n} سطر محفوظ و{notes} ملاحظة، متصدّر بتاريخ {date}. اللي على الجهاز دلوقتي هيتشال.',
+    'الملف فيه {n} سطر محفوظ و{notes} ملاحظة، متصدّر بتاريخ {date}. الدمج بيضيف اللي مش موجود عندك، والاستبدال بيشيل اللي على الجهاز ويحط اللي في الملف.',
+  backupImportMerge: 'دمج',
+  backupImportReplace: 'استبدال',
+  backupImportedMerge: 'اتدمجت النسخة: بقى عندك {n} سطر محفوظ و{notes} ملاحظة.',
+  backupImportedReplace: 'اتستبدلت البيانات: {n} سطر محفوظ و{notes} ملاحظة.',
   backupImportFailed: 'الملف ده مش نسخة أجبية سليمة.',
   generatedAtLabel: 'تاريخ التوليد',
   accessedAtLabel: 'تم الوصول',
@@ -387,6 +411,25 @@ const en: Record<StringKey, string> = {
   legalLicenseTitle: 'License',
   legalPolicyTitle: 'Privacy',
   legalCopyrightTitle: 'Copyright',
+  legalDataTitle: 'Data statement',
+  legalDataCollectHead: 'Nothing is collected',
+  legalDataCollect:
+    'The app collects no data about you: no account, no email, no phone number, no analytics, no ads, no tracking, and no third-party library that collects anything.',
+  legalDataStoredHead: 'What is stored on your device',
+  legalDataStored:
+    'The lines you saved and your notes on them, the tasbeha count and its cycles, your settings (language, night mode, text size, the verse reminder time, hour reminders, card style), your reading positions and your reading plan. All of it sits in the app storage on the device itself and is not visible from outside it.',
+  legalDataNetworkHead: 'Nothing is sent',
+  legalDataNetwork:
+    'The app makes no network request while it runs: no server receives anything, and no copy of your data exists anywhere else.',
+  legalDataShareHead: 'What leaves the device is what you send',
+  legalDataShare:
+    'Two things only: the verse image when you tap share, and the backup file when you export it. Both go where you send them (WhatsApp, Drive, anywhere), and the app never sends them on its own.',
+  legalDataEraseHead: 'Deleting it',
+  legalDataErase:
+    'Clear reading positions in Settings removes the positions; clearing the app data in Android settings or uninstalling removes everything. There is no copy on our side to delete, because there is no copy on our side.',
+  legalDataChildrenHead: 'Children',
+  legalDataChildren:
+    'The app is not aimed at children and collects no data from anyone, adult or child.',
   legalLicenseTextsHead: 'The prayer texts',
   legalLicenseTexts: 'The prayers themselves are ancient and in the public domain. The edition these texts were copied from, its editing, transcription or translation, is credited to its stated source, and the texts come from Coptic web sources that name their sources openly.',
   legalLicenseSourcesHead: 'Sources',
@@ -410,7 +453,7 @@ const en: Record<StringKey, string> = {
   legalPolicyShareHead: 'Sharing',
   legalPolicyShare: 'Nothing is shared with anyone, because nothing is collected in the first place.',
   legalCopyrightAppHead: 'The app',
-  legalCopyrightApp: 'The app code, its design and its icons are the work of the app owner.',
+  legalCopyrightApp: 'The app code, design, icons and ornament are the work of the app owner, © 2026 Bavly Hamdy. This copy is for personal use; it carries no licence to redistribute or sell it without his permission.',
   legalCopyrightTextsHead: 'The prayer texts',
   legalCopyrightTexts: 'The prayer texts are not the property of the app. Each one is credited to its source by name and link on the About page, and the rights and sources are set out on the License page.',
   legalCopyrightCalendarHead: 'The Coptic calendar',
@@ -422,6 +465,7 @@ const en: Record<StringKey, string> = {
   homeCredit: 'Texts from their sources · License',
   settingsLicenseHint: 'Sources, components and terms of use',
   settingsPolicyHint: 'What stays on the device, and what never leaves it',
+  settingsDataHint: 'Nothing collected, nothing sent: all of it stays on the device',
   settingsCopyrightHint: 'Ownership of the texts, calendar and fonts',
 
   prayersTitle: 'The prayers',
@@ -519,9 +563,13 @@ const en: Record<StringKey, string> = {
   backupImport: 'Import',
   backupExported: 'Backup exported: {n} saved lines and {notes} notes.',
   backupExportFailed: 'Could not write the backup file.',
-  backupImportConfirm: 'Replace your data from this file?',
+  backupImportConfirm: 'Import a backup',
   backupImportConfirmBody:
-    'The file holds {n} saved lines and {notes} notes, exported on {date}. What is on this device now will be removed.',
+    'The file holds {n} saved lines and {notes} notes, exported on {date}. Merge adds what you do not have; replace removes what is on this device and puts the file in its place.',
+  backupImportMerge: 'Merge',
+  backupImportReplace: 'Replace',
+  backupImportedMerge: 'Backup merged: you now have {n} saved lines and {notes} notes.',
+  backupImportedReplace: 'Data replaced: {n} saved lines and {notes} notes.',
   backupImportFailed: 'That file is not a valid Agpeya backup.',
   generatedAtLabel: 'Generated',
   accessedAtLabel: 'Accessed',

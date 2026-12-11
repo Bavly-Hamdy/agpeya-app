@@ -2,11 +2,12 @@ import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 
-export type LegalKind = 'license' | 'policy' | 'copyright';
+export type LegalKind = 'license' | 'policy' | 'data' | 'copyright';
 
-const TITLES: Record<LegalKind, 'legalLicenseTitle' | 'legalPolicyTitle' | 'legalCopyrightTitle'> = {
+const TITLES: Record<LegalKind, 'legalLicenseTitle' | 'legalPolicyTitle' | 'legalDataTitle' | 'legalCopyrightTitle'> = {
   license: 'legalLicenseTitle',
   policy: 'legalPolicyTitle',
+  data: 'legalDataTitle',
   copyright: 'legalCopyrightTitle',
 };
 
@@ -26,6 +27,14 @@ const SECTIONS: Record<LegalKind, { head: Parameters<ReturnType<typeof useT>>[0]
     { head: 'legalPolicyNotifyHead', body: 'legalPolicyNotify' },
     { head: 'legalPolicyEraseHead', body: 'legalPolicyErase' },
     { head: 'legalPolicyShareHead', body: 'legalPolicyShare' },
+  ],
+  data: [
+    { head: 'legalDataCollectHead', body: 'legalDataCollect' },
+    { head: 'legalDataStoredHead', body: 'legalDataStored' },
+    { head: 'legalDataNetworkHead', body: 'legalDataNetwork' },
+    { head: 'legalDataShareHead', body: 'legalDataShare' },
+    { head: 'legalDataEraseHead', body: 'legalDataErase' },
+    { head: 'legalDataChildrenHead', body: 'legalDataChildren' },
   ],
   copyright: [
     { head: 'legalCopyrightAppHead', body: 'legalCopyrightApp' },
