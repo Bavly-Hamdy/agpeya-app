@@ -91,6 +91,14 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
             .filter((item): item is { id: string; start: number; end: number } => item !== null);
           const marked = paragraphMarks.length > 0;
 
+          const copticNode = coptic ? (
+            <p className="paragraph-coptic" lang={coptic.language} dir={coptic.dir}>
+              {/* السطر القبطي بين قوسين زي طبعة المستخدم. رابط الكلمة الواحدة
+                  (U+2060) بيمنع القوس إنه يقع لوحده في آخر السطر أو أوله. */}
+              {`(\u2060${coptic.text}\u2060)`}
+            </p>
+          ) : null;
+
           return (
             <div
               key={`${section.id}-p-${paragraphIndex}`}
@@ -118,6 +126,7 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
               >
                 {marked ? t('a11yLineMarked') : t('a11yMarkLine')}
               </button>
+              {coptic && paragraph.copticBefore ? copticNode : null}
               <p
                 className={classes}
                 lang={resolved.language}
@@ -134,13 +143,7 @@ export function SectionView({ section, language, index, hourId }: SectionViewPro
                   ),
                 )}
               </p>
-              {coptic ? (
-                <p className="paragraph-coptic" lang={coptic.language} dir={coptic.dir}>
-                  {/* السطر القبطي بين قوسين زي طبعة المستخدم. رابط الكلمة الواحدة
-                      (U+2060) بيمنع القوس إنه يقع لوحده في آخر السطر أو أوله. */}
-                  {`(\u2060${coptic.text}\u2060)`}
-                </p>
-              ) : null}
+              {coptic && !paragraph.copticBefore ? copticNode : null}
               {paragraph.note ? <p className="reader-note">{paragraph.note}</p> : null}
             </div>
           );
