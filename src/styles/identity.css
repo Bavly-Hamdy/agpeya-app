@@ -743,10 +743,6 @@ html[data-theme='dark'] .hour-row__num {
   margin-top: 9px;
 }
 
-.hour-row:hover .hour-row__name {
-  color: var(--accent);
-}
-
 /* --------------------------------------------------------------- 9. reader */
 
 .reader-section__header {
