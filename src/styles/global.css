@@ -1855,8 +1855,8 @@ html[lang='en'] .reader-section__title {
 
 .source__note {
   margin-top: 4px;
-  color: var(--ink-3);
-  font-size: 13px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
 
 .source__meta {

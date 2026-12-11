@@ -40,7 +40,7 @@ export function verificationLabel(status: VerificationStatus, language: Language
   if (status === 'page-verified-partial') {
     return language === 'ar' ? 'متحقق جزئيًا من الصفحة' : 'Partly verified against the page';
   }
-  return language === 'ar' ? 'من نسخة الويب بس' : 'Web edition only';
+  return language === 'ar' ? 'من نسخة الويب فقط' : 'Web edition only';
 }
 
 /** ملخّص صادق لعدد الساعات في كل حالة. */
