@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { locateQuote, locateSection, prepareSearch, search } from '../core/search';
+import { locateSection, prepareSearch, search } from '../core/search';
 import type { SearchHit } from '../core/search';
-import { groundingLine, matchStatesForQuery } from '../core/search/states';
+import { isExactStateName, matchStatesForQuery, stateLine } from '../core/search/states';
 import type { StateEntry } from '../core/search/states';
 import { formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
@@ -18,9 +18,7 @@ export function SearchScreen() {
   const [corpus, setCorpus] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [states, setStates] = useState<StateEntry[]>([]);
-  const [resolved, setResolved] = useState<
-    Record<string, { title: { ar: string; en: string }; quote: { ar: string; en: string } }>
-  >({});
+  const [titles, setTitles] = useState<Record<string, { ar: string; en: string }>>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -62,32 +60,18 @@ export function SearchScreen() {
   useEffect(() => {
     let alive = true;
     if (!states.length) return;
-    const wanted = states.flatMap((state) =>
-      state.targets.map((target) => ({ section: target.section, quote: target.quote })),
-    );
-    Promise.all(
-      wanted.map(async (item) => {
-        const [place, text] = await Promise.all([
-          locateSection(item.section),
-          locateQuote(item.section, item.quote),
-        ]);
-        return { key: `${item.section}|${item.quote}`, place, text };
-      }),
-    )
+    const wanted = [...new Set(states.flatMap((state) => state.targets.map((target) => target.section)))];
+    Promise.all(wanted.map((title) => locateSection(title).then((place) => [title, place] as const)))
       .then((entries) => {
         if (!alive) return;
-        const next: Record<string, { title: { ar: string; en: string }; quote: { ar: string; en: string } }> = {};
-        for (const entry of entries) {
-          if (!entry.place) continue;
-          next[entry.key] = {
-            title: entry.place.sectionTitle,
-            quote: entry.text ?? { ar: '', en: '' },
-          };
+        const next: Record<string, { ar: string; en: string }> = {};
+        for (const [title, place] of entries) {
+          if (place) next[title] = place.sectionTitle;
         }
-        setResolved(next);
+        setTitles(next);
       })
       .catch(() => {
-        if (alive) setResolved({});
+        if (alive) setTitles({});
       });
     return () => {
       alive = false;
@@ -113,12 +97,7 @@ export function SearchScreen() {
     return rest > 0 ? `${shown} +${formatNumber(rest, language)}` : shown;
   };
 
-  const quoteFor = (target: { section: string; quote: string }) => {
-    const entry = resolved[`${target.section}|${target.quote}`];
-    if (!entry) return target.quote;
-    const text = language === 'ar' ? entry.quote.ar || target.quote : entry.quote.en || target.quote;
-    return groundingLine(text, language === 'ar' ? target.quote : '');
-  };
+  const quoteFor = (target: StateEntry['targets'][number]) => stateLine(target, language);
 
   const openSection = async (title: string) => {
     const place = await locateSection(title);
@@ -159,7 +138,13 @@ export function SearchScreen() {
           {states.map((state) => (
             <div key={state.id} className="search__state">
               <p className="search__state-head">
-                {t('searchStatesTitle')} <strong>{state.label[language]}</strong>
+                {isExactStateName(query, state) ? (
+                  t('searchStatesTitle')
+                ) : (
+                  <>
+                    {t('searchStatesTitle')} <strong>{state.label[language]}</strong>
+                  </>
+                )}
               </p>
               <ul className="search__state-list">
                 {state.targets.map((target) => (
@@ -169,12 +154,15 @@ export function SearchScreen() {
                       className="search__state-target"
                       onClick={() => void openSection(target.section)}
                     >
-                      <span className="search__state-section">
-                        {resolved[`${target.section}|${target.quote}`]?.title[language] ?? target.section}
-                      </span>
-                      <span className="search__state-quote">
-                        «{quoteFor(target)}»
-                      </span>
+                      <span className="search__state-section">{titles[target.section]?.[language] ?? target.section}</span>
+                      {quoteFor(target) ? (
+                        <span className="search__state-quote">«{quoteFor(target)}»</span>
+                      ) : (
+                        <>
+                          <span className="search__state-quote">«{target.quote}»</span>
+                          <span className="search__state-missing">{t('searchStatesNoEnglish')}</span>
+                        </>
+                      )}
                     </button>
                   </li>
                 ))}
