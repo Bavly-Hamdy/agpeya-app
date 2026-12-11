@@ -59,7 +59,15 @@ await build({
   build: {
     outDir,
     emptyOutDir: true,
-    lib: { entry: { verse: 'src/core/today/verse.ts', upcoming: 'src/core/today/upcoming.ts' }, formats: ['es'] },
+    lib: {
+      entry: {
+        verse: 'src/core/today/verse.ts',
+        upcoming: 'src/core/today/upcoming.ts',
+        share: 'src/platform/share.ts',
+        favorites: 'src/core/favorites/store.ts',
+      },
+      formats: ['es'],
+    },
     minify: false,
   },
 });
@@ -197,6 +205,87 @@ for (let month = 1; month <= 12; month += 1) {
   }
 }
 check('every verse reference names the psalm the line is printed in', refOk, refSample.join(' | '));
+
+// ---------- صورة المشاركة: النص بيتصغّر بدل ما يخرج بره الإطار ----------
+const { layoutVerse } = await load('share.js');
+const region = { maxWidth: 1080 - 220, regionHeight: 1120 - 70 - 250 };
+/** قياس تقديري: متوسط عرض الحرف نص حجم الخط، زي ما بيحصل في أميري وEB Garamond. */
+const fakeMeasure = (text, font) => text.length * Number.parseInt(font, 10) * 0.5;
+const shortLine = 'سبحوا الرب أيها الفتيان، سبحوا اسم الرب. ليكن اسم الرب مباركا من الآن وإلى الأبد.';
+const shortLayout = layoutVerse({ text: shortLine, language: 'ar', ...region, measure: fakeMeasure });
+check(
+  'a normal verse keeps the largest size and is not truncated',
+  shortLayout.fontSize === 62 && shortLayout.truncated === false && shortLayout.lines.length * shortLayout.lineHeight <= region.regionHeight,
+  `${shortLayout.fontSize}px, ${shortLayout.lines.length} lines`,
+);
+
+const longArabic = `${shortLine} `.repeat(12).trim();
+const longLayout = layoutVerse({ text: longArabic, language: 'ar', ...region, measure: fakeMeasure });
+check(
+  'a very long Arabic line shrinks or truncates instead of overflowing',
+  longLayout.lines.length * longLayout.lineHeight <= region.regionHeight && longLayout.lines.length > 0,
+  `${longLayout.fontSize}px, ${longLayout.lines.length} lines, truncated=${longLayout.truncated}`,
+);
+check(
+  'a truncated block ends with an ellipsis',
+  longLayout.truncated === false || longLayout.lines[longLayout.lines.length - 1].endsWith('…'),
+  longLayout.lines[longLayout.lines.length - 1]?.slice(-12) ?? '',
+);
+const longEnglish = `${'The Lord is my shepherd, I shall not want. '.repeat(14)}`.trim();
+const englishLayout = layoutVerse({ text: longEnglish, language: 'en', ...region, measure: fakeMeasure });
+check(
+  'the English block fits too',
+  englishLayout.lines.length * englishLayout.lineHeight <= region.regionHeight,
+  `${englishLayout.fontSize}px, ${englishLayout.lines.length} lines`,
+);
+const oneWord = 'كلمةطويلةجداجداجداجداجداجداجداجداجداجداجداجداجداجدا';
+const wordLayout = layoutVerse({ text: oneWord, language: 'ar', maxWidth: 120, regionHeight: region.regionHeight, measure: fakeMeasure });
+check(
+  'a single over-wide word is broken instead of running out of the frame',
+  wordLayout.lines.every((line) => fakeMeasure(line, `${wordLayout.fontSize}px x`) <= 120),
+  `${wordLayout.lines.length} chunks`,
+);
+
+// ---------- المفضلة: السقف مابيقصّش حاجة بصمت ----------
+const { FavoritesStore, MAX_FAVORITES } = await load('favorites.js');
+const memory = new Map();
+const store = new FavoritesStore({
+  getItem: async (key) => memory.get(key) ?? null,
+  setItem: async (key, value) => {
+    memory.set(key, value);
+  },
+});
+await store.hydrate();
+let added = 0;
+for (let index = 0; index < MAX_FAVORITES; index += 1) {
+  const result = store.add({
+    hourId: 'prime',
+    sectionIndex: index,
+    paragraphIndex: 0,
+    ar: `سطر ${index}`,
+    en: null,
+    sectionTitle: { ar: 'قسم', en: null },
+  });
+  if (result === 'added') added += 1;
+}
+const overflow = store.add({
+  hourId: 'prime',
+  sectionIndex: MAX_FAVORITES + 1,
+  paragraphIndex: 0,
+  ar: 'سطر زيادة',
+  en: null,
+  sectionTitle: { ar: 'قسم', en: null },
+});
+const oldest = store.getState()[store.getState().length - 1];
+check(
+  'the favourites cap refuses the 501st line and keeps what is saved',
+  added === MAX_FAVORITES && overflow === 'full' && store.getState().length === MAX_FAVORITES && oldest?.ar === 'سطر 0',
+  `${added} added, overflow=${overflow}, kept ${store.getState().length}, oldest=${oldest?.ar}`,
+);
+check(
+  'saving the same line twice reports it as already saved',
+  store.add({ hourId: 'prime', sectionIndex: 0, paragraphIndex: 0, ar: 'سطر 0', en: null, sectionTitle: { ar: 'قسم', en: null } }) === 'exists',
+);
 
 console.log(failures === 0 ? '\nall feature checks passed' : `\n${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

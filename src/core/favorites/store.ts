@@ -83,6 +83,12 @@ export function parseFavorites(raw: string | null): FavoriteLine[] {
 
 export type FavoriteDraft = Omit<FavoriteLine, 'id' | 'savedAt'>;
 
+/**
+ * نتيجة الحفظ: اتحفظ، أو موجود أصلًا، أو المفضلة وصلت سقفها.
+ * السقف مش بيقصّ حاجة بصمت — الحفظ بيترفض واللي موجود بيفضل زي ما هو.
+ */
+export type FavoriteAddResult = 'added' | 'exists' | 'full';
+
 /** مخزن المفضلة: الأحدث الأول، والحفظ فوري لأن الإضافة فعل صريح من المستخدم. */
 export class FavoritesStore {
   private state: FavoriteLine[] = [];
@@ -119,13 +125,13 @@ export class FavoritesStore {
 
   has = (id: string): boolean => this.state.some((line) => line.id === id);
 
-  /** بيرجّع false لو السطر محفوظ أصلًا. */
-  add = (draft: FavoriteDraft): boolean => {
+  add = (draft: FavoriteDraft): FavoriteAddResult => {
     const id = favoriteId(draft.hourId, draft.sectionIndex, draft.paragraphIndex);
-    if (this.has(id)) return false;
+    if (this.has(id)) return 'exists';
+    if (this.state.length >= MAX_FAVORITES) return 'full';
     const line: FavoriteLine = { ...draft, id, savedAt: new Date().toISOString() };
-    this.commit([line, ...this.state].slice(0, MAX_FAVORITES));
-    return true;
+    this.commit([line, ...this.state]);
+    return 'added';
   };
 
   remove = (id: string): void => {

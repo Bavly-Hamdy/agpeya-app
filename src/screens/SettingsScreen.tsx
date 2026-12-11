@@ -118,6 +118,7 @@ export function SettingsScreen() {
           ) : null}
         </p>
         <p className="row__hint">{t('verseNotifyNote')}</p>
+        <p className="row__hint">{t('verseNotifyGapNote')}</p>
         <p className="row__hint">{t('planReminderWeb')}</p>
       </section>
 

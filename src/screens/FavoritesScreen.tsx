@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { formatDate, getHourSummary, localizedText } from '../core';
+import { formatDate, formatNumber, getHourSummary, localizedText } from '../core';
+import { MAX_FAVORITES } from '../core/favorites/store';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
@@ -32,7 +33,12 @@ export function FavoritesScreen() {
       ) : null}
 
       {favorites.length === 0 ? (
-        <p className="favorites__empty">{t('favoritesEmpty')}</p>
+        <div className="favorites__empty">
+          <p>{t('favoritesEmpty')}</p>
+          <button type="button" className="link-btn" onClick={() => navigate({ name: 'day' })}>
+            {t('favoritesEmptyAction')}
+          </button>
+        </div>
       ) : (
         <ul className="favorites">
           {favorites.map((line) => {
@@ -73,6 +79,10 @@ export function FavoritesScreen() {
           })}
         </ul>
       )}
+
+      {favorites.length >= MAX_FAVORITES - 50 ? (
+        <p className="favorites__cap">{t('favoritesCapNote', { n: formatNumber(MAX_FAVORITES, language) })}</p>
+      ) : null}
 
       {favorites.length > 0 ? (
         confirming ? (

@@ -3,7 +3,7 @@ import { formatReference } from '../core/liturgy';
 import { formatNumber } from '../core';
 import { psalmReference, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
-import { favoriteId } from '../core/favorites/store';
+import { favoriteId, MAX_FAVORITES } from '../core/favorites/store';
 import { useFavorites, useFavoritesActions, useSettings } from '../state/AppState';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
@@ -19,7 +19,7 @@ type State = { status: 'loading' } | { status: 'ready'; result: DailyVerseResult
  */
 export function DailyVerseCard() {
   const t = useT();
-  const { language } = useSettings();
+  const { language, verseTime } = useSettings();
   const favorites = useFavorites();
   const { add } = useFavoritesActions();
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -73,7 +73,13 @@ export function DailyVerseCard() {
       en: verse.en,
       sectionTitle: verse.sectionTitle,
     });
-    setStatus(added ? t('verseSaved') : t('verseAlreadySaved'));
+    setStatus(
+      added === 'added'
+        ? t('verseSaved')
+        : added === 'full'
+          ? t('favoritesFull', { n: formatNumber(MAX_FAVORITES, language) })
+          : t('verseAlreadySaved'),
+    );
   };
 
   return (
@@ -103,7 +109,9 @@ export function DailyVerseCard() {
       {state.status === 'ready' && state.result.status === 'not-in-corpus' ? (
         <p className="verse__pending">
           {t('verseNotInCorpus', {
-            ref: state.result.refs.map((entry) => formatReference(entry.reference, language)).join(' · '),
+            ref: state.result.refs
+              .map((entry) => formatNumber(formatReference(entry.reference, language), language))
+              .join(' · '),
           })}
         </p>
       ) : null}
@@ -143,13 +151,22 @@ export function DailyVerseCard() {
         </>
       ) : null}
 
-      <p className="verse__rule">
-        {t('verseRule', {
-          ref: verse
-            ? formatNumber(formatReference(verse.readingReference, language), language)
-            : '—',
-        })}
-      </p>
+      {state.status === 'ready' && !verseTime ? (
+        <p className="verse__note">
+          {t('verseNotifyPrompt')}{' '}
+          <button type="button" className="link-btn" onClick={() => navigate({ name: 'settings' })}>
+            {t('verseNotifySetup')}
+          </button>
+        </p>
+      ) : null}
+
+      {verse ? (
+        <p className="verse__rule">
+          {t('verseRule', {
+            ref: formatNumber(formatReference(verse.readingReference, language), language),
+          })}
+        </p>
+      ) : null}
 
       <VerseShareSheet
         open={shareOpen}
