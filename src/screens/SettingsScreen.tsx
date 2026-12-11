@@ -6,12 +6,20 @@ import { IconButton } from '../components/IconButton';
 import { Segmented } from '../components/Segmented';
 import { InfoIcon } from '../components/icons';
 import { FontStepper } from '../components/FontStepper';
+import { VerseCardPreview } from '../components/VerseCardPreview';
 import { Toggle } from '../components/Toggle';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
+
+/** أنماط كارت الآية بالترتيب اللي بتظهر بيه في الإعدادات. */
+const CARD_STYLE_OPTIONS = [
+  { id: 'a', name: 'cardStyleModern', desc: 'cardStyleModernHint' },
+  { id: 'b', name: 'cardStyleIlluminated', desc: 'cardStyleIlluminatedHint' },
+  { id: 'c', name: 'cardStylePattern', desc: 'cardStylePatternHint' },
+] as const;
 
 export function SettingsScreen({
   verseReminderStatus,
@@ -21,7 +29,7 @@ export function SettingsScreen({
   hourReminderStatus?: ReminderStatus | null;
 }) {
   const t = useT();
-  const { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted } =
+  const { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted, cardStyle } =
     useSettings();
   const {
     setLanguage,
@@ -31,6 +39,7 @@ export function SettingsScreen({
     setVerseTime,
     setHourReminders,
     setHourReminderOffset,
+    setCardStyle,
     toggleHourReminder,
   } = useSettingsActions();
   const timedHours = hours.filter((hour) => clockMinutes(hour.time) !== null);
@@ -145,6 +154,35 @@ export function SettingsScreen({
         <p className="row__hint">{t('verseNotifyMobileOnly')}</p>
       </section>
 
+
+      <section className="group">
+        <span className="group__label">{t('cardStyleTitle')}</span>
+        <p className="row__hint card-style__hint">{t('cardStyleHint')}</p>
+        <div className="card-style" role="radiogroup" aria-label={t('cardStyleTitle')}>
+          {CARD_STYLE_OPTIONS.map((option) => {
+            const selected = cardStyle === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={selected ? 'card-style__opt is-active' : 'card-style__opt'}
+                onClick={() => setCardStyle(option.id)}
+              >
+                <span className={`card-style__swatch card-style__swatch--${option.id}`} aria-hidden="true" />
+                <span className="card-style__text">
+                  <span className="card-style__name">{t(option.name)}</span>
+                  <span className="card-style__desc">{t(option.desc)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="settings__subhead">{t('cardStylePreview')}</p>
+        <VerseCardPreview style={cardStyle} />
+        <p className="row__hint">{t('cardStylePreviewHint')}</p>
+      </section>
 
       <section className="group">
         <span className="group__label">{t('hourRemindersTitle')}</span>

@@ -9,6 +9,9 @@
  * في المساحة المتاحة، ولو لسه طويل بيتكمّل اللي بيدخل وبيتعلّم بالثلاث نقط.
  */
 import type { LanguageCode } from '../core/agpeya/schema';
+import type { CardStyle } from '../core/settings/store';
+
+export type { CardStyle };
 
 export interface VerseImageInput {
   text: string;
@@ -42,12 +45,12 @@ const FRAME_IN = 58;
 const TEXT_INSET = 168;
 
 /** أنماط الكارت الثلاثة: بتختلف في خط الآية وأرضية اللوحة بس. */
-export type CardStyle = 'a' | 'b' | 'c';
+export type CardStyleKey = CardStyle;
 
 const CARD_STYLE: Record<CardStyle, { family: string; max: number; min: number; line: number }> = {
-  a: { family: '"El Messiri"', max: 68, min: 46, line: 1.95 },
+  a: { family: '"Alexandria"', max: 60, min: 42, line: 2.0 },
   b: { family: '"Scheherazade New"', max: 62, min: 44, line: 2.15 },
-  c: { family: '"Cairo"', max: 66, min: 44, line: 1.95 },
+  c: { family: '"Cairo"', max: 62, min: 42, line: 2.05 },
 };
 
 const VERSE_SIZE = { ar: 62, en: 60 } as const;
@@ -196,24 +199,41 @@ function drawCross(
 
 /** أ: أرضية غنية مسطّحة مع ضوء شعاعي ناعم وحبيبات ورق خفيفة. */
 function groundLight(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = OXBLOOD;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const light = ctx.createRadialGradient(WIDTH * 0.42, HEIGHT * 0.3, 60, WIDTH * 0.5, HEIGHT * 0.45, HEIGHT * 0.95);
-  light.addColorStop(0, 'rgba(255, 226, 176, 0.16)');
-  light.addColorStop(0.45, 'rgba(120, 32, 44, 0.35)');
-  light.addColorStop(1, 'rgba(43, 10, 16, 0.92)');
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  // التدرّج بيترسم على كانفس صغير وبعدين يتكبّر: الرندر المباشر بيحطّ نقط
+  // تدريج خفيفة على كل بكسل، فالـ PNG بيطلع ملايين البايتات بدل مية وخمسين ألف.
+  const scale = 4;
+  const small = document.createElement('canvas');
+  small.width = Math.round(WIDTH / scale);
+  small.height = Math.round(HEIGHT / scale);
+  const g = small.getContext('2d');
+  if (g) {
+    const w = small.width;
+    const h = small.height;
+    g.fillStyle = OXBLOOD;
+    g.fillRect(0, 0, w, h);
+    const light = g.createRadialGradient(w * 0.42, h * 0.3, 15, w * 0.5, h * 0.45, h * 0.95);
+    light.addColorStop(0, 'rgba(255, 226, 176, 0.16)');
+    light.addColorStop(0.45, 'rgba(120, 32, 44, 0.35)');
+    light.addColorStop(1, 'rgba(43, 10, 16, 0.92)');
+    g.fillStyle = light;
+    g.fillRect(0, 0, w, h);
+    ctx.drawImage(small, 0, 0, WIDTH, HEIGHT);
+  } else {
+    ctx.fillStyle = OXBLOOD;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  }
   let seed = 20261211;
   const rnd = () => {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
     return seed / 0x7fffffff;
   };
-  for (let i = 0; i < 5200; i += 1) {
+  // حبيبات ورق خفيفة: نقط قليلة وكبيرة نسبيًا، عشان الملمس يبان والـ PNG
+  // ميكبرش عشر مرات من النقط الدقيقة.
+  for (let i = 0; i < 1500; i += 1) {
     const x = rnd() * WIDTH;
     const y = rnd() * HEIGHT;
-    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255, 240, 210, 0.035)' : 'rgba(30, 8, 12, 0.05)';
-    ctx.fillRect(x, y, 1.6, 1.6);
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255, 240, 210, 0.05)' : 'rgba(30, 8, 12, 0.07)';
+    ctx.fillRect(x, y, 2.6, 2.6);
   }
 }
 

@@ -4,6 +4,7 @@ import { CloseIcon } from './icons';
 import { useT } from '../hooks/useT';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { renderVerseImage, shareImage, downloadBlob } from '../platform/share';
+import { useSettings } from '../state/AppState';
 import type { VerseImageInput } from '../platform/share';
 import { saveImageToGallery, shareImageFile } from '../platform/gallery';
 
@@ -25,6 +26,7 @@ interface VerseShareSheetProps {
  */
 export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSheetProps) {
   const t = useT();
+  const { cardStyle } = useSettings();
   const panelRef = useDialogFocus(open);
   const [state, setState] = useState<SheetState>({ status: 'loading' });
   const [status, setStatus] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
     let alive = true;
     setState({ status: 'loading' });
     setStatus(null);
-    renderVerseImage(input)
+    renderVerseImage(input, cardStyle)
       .then((blob) => {
         if (!alive) return;
         const url = URL.createObjectURL(blob);
@@ -52,7 +54,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
         urlRef.current = null;
       }
     };
-  }, [open, input]);
+  }, [open, input, cardStyle]);
 
   useEffect(() => {
     if (!open) return;

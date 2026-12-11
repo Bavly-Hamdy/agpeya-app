@@ -6,6 +6,10 @@ import { clampFontStep, DEFAULT_FONT_STEP } from './fontScale';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+/** أنماط كارت الآية الثلاثة: بيفرّقوا في خط الآية وأرضية اللوحة. */
+export const CARD_STYLES = ['a', 'b', 'c'] as const;
+export type CardStyle = (typeof CARD_STYLES)[number];
+
 /** دقايق التقديم المتاحة لتذكير مواعيد الساعة (٠ = في الموعد نفسه). */
 export const HOUR_REMINDER_OFFSETS = [0, 5, 10, 15] as const;
 export type HourReminderOffset = (typeof HOUR_REMINDER_OFFSETS)[number];
@@ -22,6 +26,8 @@ export interface Settings {
   hourReminderOffset: HourReminderOffset;
   /** الساعات اللي المستخدم قفل تذكيرها هو بس. */
   hourReminderMuted: HourId[];
+  /** شكل كارت الآية اللي بيتشارك، والمستخدم بيختاره من الإعدادات. */
+  cardStyle: CardStyle;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hourReminders: false,
   hourReminderOffset: 0,
   hourReminderMuted: [],
+  cardStyle: 'b',
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -77,7 +84,20 @@ export function parseSettings(raw: string | null): Settings {
       ) as HourId[])
     : [];
 
-  return { language, themeMode, fontStep, verseTime, hourReminders, hourReminderOffset, hourReminderMuted };
+  const cardStyle: CardStyle = (CARD_STYLES as readonly unknown[]).includes(parsed.cardStyle)
+    ? (parsed.cardStyle as CardStyle)
+    : 'b';
+
+  return {
+    language,
+    themeMode,
+    fontStep,
+    verseTime,
+    hourReminders,
+    hourReminderOffset,
+    hourReminderMuted,
+    cardStyle,
+  };
 }
 
 function isSameSettings(a: Settings, b: Settings): boolean {
@@ -88,7 +108,8 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.verseTime === b.verseTime &&
     a.hourReminders === b.hourReminders &&
     a.hourReminderOffset === b.hourReminderOffset &&
-    a.hourReminderMuted.join(',') === b.hourReminderMuted.join(',')
+    a.hourReminderMuted.join(',') === b.hourReminderMuted.join(',') &&
+    a.cardStyle === b.cardStyle
   );
 }
 
@@ -147,6 +168,10 @@ export class SettingsStore {
 
   setVerseTime = (verseTime: string | null): void => {
     this.update({ ...this.state, verseTime: parseTimeOfDay(verseTime) });
+  };
+
+  setCardStyle = (cardStyle: CardStyle): void => {
+    this.update({ ...this.state, cardStyle });
   };
 
   setHourReminders = (hourReminders: boolean): void => {

@@ -21,6 +21,8 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@fontsource/alexandria": "^5.3.1",
+    "@fontsource/almarai": "^5.3.1",
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/amiri-quran": "^5.3.1",
     "@fontsource/aref-ruqaa": "^5.3.1",
@@ -32,6 +34,7 @@
     "@fontsource/noto-naskh-arabic": "^5.3.1",
     "@fontsource/reem-kufi": "^5.3.1",
     "@fontsource/scheherazade-new": "^5.3.1",
+    "@fontsource/tajawal": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
