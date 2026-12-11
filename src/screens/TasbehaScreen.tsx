@@ -114,7 +114,7 @@ export function TasbehaScreen() {
             <span
               className={`tasbeha__num${state.count === 0 ? ' tasbeha__num--zero' : ''}`}
             >
-              {formatNumber(state.count, language)}
+              {state.count === 0 ? '0' : formatNumber(state.count, language)}
             </span>
             <span className="tasbeha__unit">
               {t('tasbehaUnit', { target: formatNumber(state.target, language) })}
