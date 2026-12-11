@@ -10,15 +10,21 @@ import { AboutScreen } from './screens/AboutScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { PlanScreen } from './screens/PlanScreen';
+import { DayScreen } from './screens/DayScreen';
+import { FavoritesScreen } from './screens/FavoritesScreen';
+import { useNotificationRoutes } from './hooks/useNotificationRoutes';
+import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
 
 function AppShell() {
   useDocumentChrome();
+  useNotificationRoutes();
+  useDailyVerseNotifications();
   const hydrated = useHydrated();
   const route = useRoute();
 
-  // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشة الساعة تستعيد موضعها بنفسها.
+  // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشات القراءة تستعيد موضعها بنفسها.
   useEffect(() => {
-    if (route.name === 'hour') return;
+    if (route.name === 'hour' || route.name === 'day') return;
     window.scrollTo({ top: 0 });
   }, [routeKey(route), route.name]);
 
@@ -29,7 +35,11 @@ function AppShell() {
   return (
     <div className="app">
       {route.name === 'home' ? <HomeScreen /> : null}
-      {route.name === 'hour' ? <HourScreen key={route.hourId} hourId={route.hourId} /> : null}
+      {route.name === 'hour' ? (
+        <HourScreen key={`${route.hourId}:${route.section ?? ''}`} hourId={route.hourId} section={route.section} />
+      ) : null}
+      {route.name === 'day' ? <DayScreen /> : null}
+      {route.name === 'favorites' ? <FavoritesScreen /> : null}
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}

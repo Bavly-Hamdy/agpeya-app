@@ -12,16 +12,24 @@ import {
   type ThemeMode,
 } from '../core';
 import { browserStorage } from '../platform/storage';
+import { FavoritesStore } from '../core/favorites/store';
+import type { FavoriteDraft, FavoriteLine } from '../core/favorites/store';
+import { DayReadStore } from '../core/dayread/store';
+import type { DayReadState } from '../core/dayread/store';
 
 export interface AppStores {
   settings: SettingsStore;
   reading: ReadingStore;
+  favorites: FavoritesStore;
+  dayread: DayReadStore;
 }
 
 function createStores(): AppStores {
   return {
     settings: new SettingsStore(browserStorage),
     reading: new ReadingStore(browserStorage),
+    favorites: new FavoritesStore(browserStorage),
+    dayread: new DayReadStore(browserStorage),
   };
 }
 
@@ -35,13 +43,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([stores.settings.hydrate(), stores.reading.hydrate()]).finally(() => {
+    void Promise.all([
+      stores.settings.hydrate(),
+      stores.reading.hydrate(),
+      stores.favorites.hydrate(),
+      stores.dayread.hydrate(),
+    ]).finally(() => {
       if (alive) setHydrated(true);
     });
     return () => {
       alive = false;
       void stores.settings.flush();
       void stores.reading.flush();
+      void stores.favorites.flush();
+      void stores.dayread.flush();
     };
   }, [stores]);
 
@@ -71,6 +86,7 @@ export interface SettingsActions {
   setLanguage: (language: LanguageCode) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setFontStep: (step: number) => void;
+  setVerseTime: (time: string | null) => void;
   increaseFontStep: () => void;
   decreaseFontStep: () => void;
   reset: () => void;
@@ -83,6 +99,7 @@ export function useSettingsActions(): SettingsActions {
       setLanguage: settings.setLanguage,
       setThemeMode: settings.setThemeMode,
       setFontStep: settings.setFontStep,
+      setVerseTime: settings.setVerseTime,
       increaseFontStep: settings.increaseFontStep,
       decreaseFontStep: settings.decreaseFontStep,
       reset: settings.reset,
@@ -111,5 +128,49 @@ export function useReadingActions(): ReadingActions {
       progressFor: reading.progressFor,
     }),
     [reading],
+  );
+}
+
+export function useFavorites(): FavoriteLine[] {
+  const { favorites } = useStores();
+  return useSyncExternalStore(favorites.subscribe, favorites.getState, favorites.getState);
+}
+
+export interface FavoritesActions {
+  add: (draft: FavoriteDraft) => boolean;
+  remove: (id: string) => void;
+  clear: () => void;
+}
+
+export function useFavoritesActions(): FavoritesActions {
+  const { favorites } = useStores();
+  return useMemo<FavoritesActions>(
+    () => ({
+      add: favorites.add,
+      remove: favorites.remove,
+      clear: favorites.clear,
+    }),
+    [favorites],
+  );
+}
+
+export function useDayRead(): DayReadState {
+  const { dayread } = useStores();
+  return useSyncExternalStore(dayread.subscribe, dayread.getState, dayread.getState);
+}
+
+export interface DayReadActions {
+  save: (index: number, total: number) => void;
+  clear: () => void;
+}
+
+export function useDayReadActions(): DayReadActions {
+  const { dayread } = useStores();
+  return useMemo<DayReadActions>(
+    () => ({
+      save: dayread.save,
+      clear: dayread.clear,
+    }),
+    [dayread],
   );
 }

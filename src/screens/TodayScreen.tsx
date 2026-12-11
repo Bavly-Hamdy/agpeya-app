@@ -13,12 +13,16 @@ import {
   TUNE_RULES,
   formatReference,
   gregorianToCoptic,
+  isoDate,
   loadLiturgyDay,
+  loadLiturgyYear,
   pick,
   resolveTune,
 } from '../core/liturgy';
 import type { LiturgyDay, Localized } from '../core/liturgy';
-import { formatNumber } from '../core';
+import { nextObservances } from '../core/today/upcoming';
+import type { Observance } from '../core/today/upcoming';
+import { formatDate, formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
@@ -47,6 +51,7 @@ export function TodayScreen() {
   const { language } = useSettings();
   const [today] = useState(() => new Date());
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -57,6 +62,19 @@ export function TodayScreen() {
       .catch(() => {
         if (alive) setState({ status: 'error' });
       });
+    return () => {
+      alive = false;
+    };
+  }, [today]);
+
+  // العدّاد محتاج السنة الحالية واللي بعدها، عشان آخر ديسمبر يلاقي عيد يناير.
+  useEffect(() => {
+    let alive = true;
+    const year = today.getFullYear();
+    void Promise.all([loadLiturgyYear(year), loadLiturgyYear(year + 1)]).then((years) => {
+      if (!alive) return;
+      setCalendar(years.filter((days): days is LiturgyDay[] => Boolean(days)).flat());
+    });
     return () => {
       alive = false;
     };
@@ -80,6 +98,15 @@ export function TodayScreen() {
     ? day.ce.filter(([, type]) => type !== 'fast').map(([name]) => label(CELEBRATIONS, name, language))
     : [];
   const readings = day ? READING_SLOTS.filter((slot) => day.r[slot.key]) : [];
+  const upcoming = calendar.length > 0 ? nextObservances(isoDate(today), calendar) : null;
+
+  const observanceLine = (observance: Observance | null): string => {
+    if (!observance) return t('upcomingNone');
+    const names = observance.names.map((name) => pick(name, language)).join(' · ');
+    const when =
+      observance.daysAway <= 1 ? t('upcomingTomorrow') : t('upcomingInDays', { n: observance.daysAway });
+    return `${names} — ${when} · ${formatNumber(formatDate(observance.dateISO, language), language)}`;
+  };
 
   return (
     <div className="screen screen--today">
@@ -164,6 +191,31 @@ export function TodayScreen() {
             )}
           </section>
         </>
+      ) : null}
+
+      {upcoming ? (
+        <section className="today__section" aria-labelledby="today-upcoming">
+          <div className="today__section-head">
+            <h2 className="today__section-title" id="today-upcoming">
+              {t('upcomingTitle')}
+            </h2>
+          </div>
+          <dl className="today__facts">
+            <div className="today__fact">
+              <dt className="today__key">{t('upcomingFast')}</dt>
+              <dd className="today__value">{observanceLine(upcoming.fast)}</dd>
+            </div>
+            <div className="today__fact">
+              <dt className="today__key">{t('upcomingFeast')}</dt>
+              <dd className="today__value">{observanceLine(upcoming.feast)}</dd>
+            </div>
+          </dl>
+          <p className="today__rule">
+            {t('upcomingRule', {
+              date: upcoming.horizonEnd ? formatNumber(formatDate(upcoming.horizonEnd, language), language) : '—',
+            })}
+          </p>
+        </section>
       ) : null}
 
       <footer className="today__notes">

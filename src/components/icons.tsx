@@ -161,3 +161,29 @@ export function SearchIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function BookmarkIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M7 4h10v16l-5-3.6L7 20z" />
+    </Svg>
+  );
+}
+
+export function BookmarkFilledIcon(props: IconProps) {
+  return (
+    <Svg fill="currentColor" stroke="none" {...props}>
+      <path d="M7 4h10v16l-5-3.6L7 20z" />
+    </Svg>
+  );
+}
+
+export function ShareIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 15V4" />
+      <path d="M8 7.5L12 3.5l4 4" />
+      <path d="M5 13v6h14v-6" />
+    </Svg>
+  );
+}

@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * فحص مميزات الدفعة التانية على مستوى المنطق، من غير متصفح.
+ *
+ * بيبني ملفات `src/core/today/*` كوحدة ESM في /tmp، وبعدين بيتأكد من:
+ *  ١) فهرس المزامير مطابق لملفات الساعات (مفيش رقم مزمور مخترع ولا قسم غلط).
+ *  ٢) آية اليوم ثابتة: نفس التاريخ = نفس الآية، في أي ساعة من اليوم.
+ *  ٣) كل آية مختارة بترجّع قسم موجود فعلًا ورقم مزمور مطابق للمرجع اللي جه منه.
+ *  ٤) العدّاد (الصوم/العيد الجاي) بيطابق تواريخ معروفة في التقويم القبطي.
+ *
+ * التشغيل: node scripts/verify-features.mjs
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'vite';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = '/tmp/agpeya-core-verify';
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!ok) failures += 1;
+}
+
+const HOUR_ORDER = ['prime', 'terce', 'sext', 'none', 'vespers', 'compline', 'midnight', 'veil'];
+const hours = new Map();
+for (const id of HOUR_ORDER) {
+  const data = JSON.parse(readFileSync(path.join(root, 'src/core/agpeya/hours', `${id}.json`), 'utf8'));
+  hours.set(id, data.hours[0]);
+}
+
+// ---------- ١) فهرس المزامير ----------
+const index = JSON.parse(readFileSync(path.join(root, 'src/core/agpeya/psalmIndex.json'), 'utf8'));
+let indexOk = true;
+let indexed = 0;
+for (const [number, entries] of Object.entries(index.psalms)) {
+  for (const entry of entries) {
+    indexed += 1;
+    const hour = hours.get(entry.hourId);
+    const section = hour?.sections[entry.sectionIndex];
+    if (!section || section.psalmNumber !== Number(number) || section.id !== entry.sectionId) {
+      indexOk = false;
+      console.log(`     stale index entry: psalm ${number} -> ${entry.hourId}[${entry.sectionIndex}]`);
+    }
+  }
+}
+const actualSections = [...hours.values()].reduce(
+  (total, hour) => total + hour.sections.filter((section) => typeof section.psalmNumber === 'number').length,
+  0,
+);
+check('psalm index matches the hour files', indexOk && indexed === actualSections, `${indexed} entries, ${actualSections} psalm sections`);
+
+// ---------- بناء الوحدة ----------
+await build({
+  configFile: false,
+  logLevel: 'silent',
+  build: {
+    outDir,
+    emptyOutDir: true,
+    lib: { entry: { verse: 'src/core/today/verse.ts', upcoming: 'src/core/today/upcoming.ts' }, formats: ['es'] },
+    minify: false,
+  },
+});
+const load = (file) => import(pathToFileURL(path.join(outDir, file)).href);
+const { resolveDailyVerse, verseText, verseHash, shorten } = await load('verse.js');
+const { nextObservances } = await load('upcoming.js');
+const yearFile = (year) => readdirSync(outDir).find((file) => file.startsWith(`${year}-`) && file.endsWith('.js'));
+const days2026 = (await load(yearFile(2026))).default;
+const days2027 = (await load(yearFile(2027))).default;
+
+// ---------- ٢ و٣) آية اليوم ----------
+const counts = { verse: 0, 'no-psalm': 0, 'not-in-corpus': 0, 'no-day': 0 };
+let verseOk = true;
+let determinismOk = true;
+const detail = [];
+for (let month = 1; month <= 12; month += 1) {
+  const dayCount = new Date(2026, month, 0).getDate();
+  for (let day = 1; day <= dayCount; day += 1) {
+    const result = await resolveDailyVerse(new Date(2026, month - 1, day, 12, 0, 0));
+    counts[result.status] += 1;
+    if (result.status !== 'verse') continue;
+    const { verse } = result;
+    const section = hours.get(verse.hourId)?.sections[verse.sectionIndex];
+    const numbers = [...verse.readingReference.matchAll(/(?:Psalms?|Psalm)\s*(\d+)/gi)].map((m) => Number(m[1]));
+    if (!section || section.psalmNumber !== verse.psalmNumber || !numbers.includes(verse.psalmNumber)) {
+      verseOk = false;
+      detail.push(`${verse.dateISO}: ${verse.psalmNumber} not in ${verse.hourId}[${verse.sectionIndex}]`);
+    }
+    if (!verse.ar || verse.ar.trim().length === 0) {
+      verseOk = false;
+      detail.push(`${verse.dateISO}: empty arabic line`);
+    }
+    if (verse.en !== null && verse.en.trim().length === 0) {
+      verseOk = false;
+      detail.push(`${verse.dateISO}: empty english string`);
+    }
+    const later = await resolveDailyVerse(new Date(2026, month - 1, day, 23, 45, 0));
+    if (later.status !== 'verse' || later.verse.ar !== verse.ar) {
+      determinismOk = false;
+      detail.push(`${verse.dateISO}: changed between morning and night`);
+    }
+  }
+}
+check('every verse points at a real section of the day psalm', verseOk, detail.slice(0, 3).join(' | '));
+check('the verse is the same all day for a given date', determinismOk);
+const covered = counts.verse;
+check(
+  'coverage of 2026 psalmody',
+  covered > 0,
+  `${covered}/365 days have a verse; ${counts['not-in-corpus']} days the psalm is not in this edition; ${counts['no-psalm']} days without a psalm slot`,
+);
+
+// كل آية لازم تفتح على قسم صحيح في القارئ
+const sample = await resolveDailyVerse(new Date(2026, 11, 11, 9, 0, 0));
+const hashMatch = sample.status === 'verse' ? /^#\/hour\/([a-z]+)\/(\d+)$/.exec(verseHash(sample.verse)) : null;
+check('verse link opens the right hour and section', Boolean(hashMatch) && hashMatch[1] === sample.verse.hourId && Number(hashMatch[2]) === sample.verse.sectionIndex + 1, hashMatch?.[0] ?? 'no link');
+check('notification text is shortened on a word boundary', shorten(sample.verse.ar, 60).length <= 61 && shorten('abc def ghi', 100) === 'abc def ghi');
+const englishText = sample.status === 'verse' ? verseText(sample.verse, 'en') : null;
+check('english mode shows an english line', Boolean(englishText?.text) && !englishText.missingEnglish, englishText?.text.slice(0, 40) ?? '');
+
+// ---------- ٤) العدّاد ----------
+const two = [...days2026, ...days2027];
+const known = [
+  // [اليوم، تاريخ العيد المتوقع، اسم العيد] — تواريخ معروفة في التقويم القبطي
+  ['2026-01-01', '2026-01-07', 'عيد الميلاد'],
+  // 2026-04-07 عيد البشارة بيقع جوه أسبوع الآلام، فبيتقال ٧ أبريل مش ٢٥ مارس.
+  ['2026-04-06', '2026-04-07', 'عيد البشارة'],
+  ['2026-12-11', '2027-01-07', 'عيد الميلاد'],
+];
+for (const [today, expected, name] of known) {
+  const result = nextObservances(today, two);
+  const ok = result.feast?.dateISO === expected && result.feast.names.some((entry) => entry.ar === name);
+  check(`next feast after ${today}`, ok, `${result.feast?.dateISO ?? 'none'} ${result.feast?.names.map((entry) => entry.ar).join('+') ?? ''} (expected ${expected} ${name})`);
+}
+// القيامة ٢٠٢٦ = ١٢ أبريل في بيانات coptic.io؛ بنتأكد إنها العيد الجاي بعد أسبوع الآلام.
+const afterHolyWeek = nextObservances('2026-04-11', two);
+check(
+  'next feast after Holy Saturday 2026 is Easter on 2026-04-12',
+  afterHolyWeek.feast?.dateISO === '2026-04-12' && afterHolyWeek.feast.names.some((entry) => entry.ar === 'عيد القيامة'),
+  `${afterHolyWeek.feast?.dateISO ?? 'none'} ${afterHolyWeek.feast?.names.map((entry) => entry.ar).join('+') ?? ''}`,
+);
+const adventStart = nextObservances('2026-11-24', two);
+check('next fast before Advent starts is Advent', adventStart.fast?.dateISO === '2026-11-25' && adventStart.fast.names[0].ar === 'صوم الميلاد', `${adventStart.fast?.dateISO} ${adventStart.fast?.names[0].ar}`);
+const insideAdvent = nextObservances('2026-12-11', two);
+check(
+  'inside a fast the counter points at the next fast, not the one we are in',
+  Boolean(insideAdvent.fast) && insideAdvent.fast.names[0].ar !== 'صوم الميلاد',
+  `${insideAdvent.fast?.dateISO} ${insideAdvent.fast?.names[0].ar}`,
+);
+const weekly = nextObservances('2026-06-03', two); // الأربع
+check('weekly fasts are not the seasonal counter', weekly.fast?.names[0].ar !== 'صوم الأربعاء', `${weekly.fast?.names[0].ar}`);
+
+console.log(failures === 0 ? '\nall feature checks passed' : `\n${failures} check(s) failed`);
+process.exit(failures === 0 ? 0 : 1);

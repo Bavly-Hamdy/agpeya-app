@@ -2,7 +2,9 @@ import { isHourId, type HourId } from './core';
 
 export type Route =
   | { name: 'home' }
-  | { name: 'hour'; hourId: HourId }
+  | { name: 'hour'; hourId: HourId; section?: number }
+  | { name: 'day' }
+  | { name: 'favorites' }
   | { name: 'today' }
   | { name: 'search' }
   | { name: 'plan' }
@@ -18,9 +20,18 @@ export function parseRoute(hash: string): Route {
   if (path === 'plan') return { name: 'plan' };
   if (path === 'settings') return { name: 'settings' };
   if (path === 'about') return { name: 'about' };
+  if (path === 'day') return { name: 'day' };
+  if (path === 'favorites') return { name: 'favorites' };
 
-  const [segment, value] = path.split('/');
-  if (segment === 'hour' && isHourId(value)) return { name: 'hour', hourId: value };
+  const [segment, value, sectionValue] = path.split('/');
+  if (segment === 'hour' && isHourId(value)) {
+    const section = Number(sectionValue);
+    // القسم في المسار ١-based زي ما بيظهر في القارئ، والتخزين 0-based.
+    if (Number.isFinite(section) && section >= 1) {
+      return { name: 'hour', hourId: value, section: Math.floor(section) - 1 };
+    }
+    return { name: 'hour', hourId: value };
+  }
   return { name: 'home' };
 }
 
@@ -29,7 +40,13 @@ export function routeToHash(route: Route): string {
     case 'home':
       return '#/';
     case 'hour':
-      return `#/hour/${route.hourId}`;
+      return route.section === undefined
+        ? `#/hour/${route.hourId}`
+        : `#/hour/${route.hourId}/${route.section + 1}`;
+    case 'day':
+      return '#/day';
+    case 'favorites':
+      return '#/favorites';
     case 'today':
       return '#/today';
     case 'search':
@@ -50,5 +67,6 @@ export function navigate(route: Route): void {
 }
 
 export function routeKey(route: Route): string {
-  return route.name === 'hour' ? `hour:${route.hourId}` : route.name;
+  if (route.name === 'hour') return `hour:${route.hourId}:${route.section ?? ''}`;
+  return route.name;
 }

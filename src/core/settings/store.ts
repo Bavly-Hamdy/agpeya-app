@@ -9,13 +9,23 @@ export interface Settings {
   language: LanguageCode;
   themeMode: ThemeMode;
   fontStep: number;
+  /** وقت إشعار «آية اليوم» بصيغة HH:MM، أو null لو الإشعار مقفول. */
+  verseTime: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   language: 'ar',
   themeMode: 'system',
   fontStep: DEFAULT_FONT_STEP,
+  verseTime: null,
 };
+
+/** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
+export function parseTimeOfDay(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  return match ? `${match[1]}:${match[2]}` : null;
+}
 
 export const SETTINGS_STORAGE_KEY = 'agpeya.settings.v1';
 
@@ -42,12 +52,18 @@ export function parseSettings(raw: string | null): Settings {
       ? parsed.themeMode
       : 'system';
   const fontStep = typeof parsed.fontStep === 'number' ? clampFontStep(parsed.fontStep) : DEFAULT_FONT_STEP;
+  const verseTime = parseTimeOfDay(parsed.verseTime);
 
-  return { language, themeMode, fontStep };
+  return { language, themeMode, fontStep, verseTime };
 }
 
 function isSameSettings(a: Settings, b: Settings): boolean {
-  return a.language === b.language && a.themeMode === b.themeMode && a.fontStep === b.fontStep;
+  return (
+    a.language === b.language &&
+    a.themeMode === b.themeMode &&
+    a.fontStep === b.fontStep &&
+    a.verseTime === b.verseTime
+  );
 }
 
 /**
@@ -101,6 +117,10 @@ export class SettingsStore {
 
   setFontStep = (fontStep: number): void => {
     this.update({ ...this.state, fontStep: clampFontStep(fontStep) });
+  };
+
+  setVerseTime = (verseTime: string | null): void => {
+    this.update({ ...this.state, verseTime: parseTimeOfDay(verseTime) });
   };
 
   increaseFontStep = (): void => {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  formatNumber,
   getHourSummary,
   loadHour,
   localizedText,
@@ -14,15 +13,14 @@ import { Banner } from '../components/Banner';
 import { ContentsDialog } from '../components/ContentsDialog';
 import { IconButton } from '../components/IconButton';
 import { ProgressBar } from '../components/ProgressBar';
+import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
-import { Segmented } from '../components/Segmented';
 import { AppHeader } from '../components/AppHeader';
-import { ArrowUpIcon, ListIcon, MoonIcon, SunIcon } from '../components/icons';
-import { FontStepper } from '../components/FontStepper';
-import { useIsDark } from '../hooks/useIsDark';
+import { ArrowUpIcon, ListIcon } from '../components/icons';
+import { favoriteId } from '../core/favorites/store';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
-import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
+import { useFavorites, useFavoritesActions, useReadingActions, useSettings } from '../state/AppState';
 
 type LoadState =
   | { status: 'loading' }
@@ -33,18 +31,20 @@ const SAVE_DEBOUNCE_MS = 600;
 /** نسبة من ارتفاع الشاشة تُعتبر "السطر الحالي" */
 const ACTIVE_LINE_RATIO = 0.3;
 
-export function HourScreen({ hourId }: { hourId: HourId }) {
+export function HourScreen({ hourId, section }: { hourId: HourId; section?: number }) {
   const t = useT();
   const { language, fontStep } = useSettings();
-  const { setLanguage, increaseFontStep, decreaseFontStep, setThemeMode } = useSettingsActions();
   const { savePosition, progressFor } = useReadingActions();
-  const isDark = useIsDark();
+  const favorites = useFavorites();
+  const { add } = useFavoritesActions();
   const summary = getHourSummary(hourId);
 
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadToken, setReloadToken] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeParagraph, setActiveParagraph] = useState({ sectionIndex: 0, paragraphIndex: 0 });
   const [restoredTitle, setRestoredTitle] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
@@ -77,6 +77,23 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
     const scrollY = window.scrollY;
     offsetsRef.current = sectionRefs.current.map((element) =>
       element ? element.getBoundingClientRect().top + scrollY : Number.POSITIVE_INFINITY,
+    );
+  }, []);
+
+  const updateActiveParagraph = useCallback((sectionIndex: number) => {
+    const slot = sectionRefs.current[sectionIndex];
+    if (!slot) return;
+    const line = window.scrollY + window.innerHeight * ACTIVE_LINE_RATIO;
+    let best = 0;
+    for (const node of slot.querySelectorAll<HTMLElement>('.paragraph-wrap[data-p]')) {
+      const top = node.getBoundingClientRect().top + window.scrollY;
+      if (top <= line) best = Number(node.dataset.p ?? 0);
+      else break;
+    }
+    setActiveParagraph((current) =>
+      current.sectionIndex === sectionIndex && current.paragraphIndex === best
+        ? current
+        : { sectionIndex, paragraphIndex: best },
     );
   }, []);
 
@@ -132,14 +149,19 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
 
     const hour = state.hour;
     const saved = progressFor(hourId);
-    const index = resolveRestoreIndex(saved, hour.sections.length);
+    const explicit = section === undefined ? null : Math.min(Math.max(0, section), hour.sections.length - 1);
+    const index = explicit ?? resolveRestoreIndex(saved, hour.sections.length);
     setActiveIndex(index);
 
     let cancelled = false;
     const apply = () => {
       if (cancelled) return;
       measureOffsets();
-      if (index > 0) {
+      if (explicit !== null) {
+        // جاي من رابط سطر معيّن: بنروح له على طول، ومفيش تنبيه استعادة.
+        scrollToSection(index);
+        queueSave(index);
+      } else if (index > 0) {
         scrollToSection(index);
         setRestoredTitle(sectionTitleAt(hour, index, language));
       } else {
@@ -155,7 +177,7 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
     };
     // language مقصود عدم متابعته هنا: تغيير اللغة لا يعيد التمرير.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, hourId, progressFor, measureOffsets, scrollToSection]);
+  }, [state, hourId, progressFor, measureOffsets, scrollToSection, section, queueSave]);
 
   // متابعة القسم الحالي أثناء التمرير.
   useEffect(() => {
@@ -167,6 +189,7 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
         frame = 0;
         const index = computeActiveIndex();
         setActiveIndex((current) => (current === index ? current : index));
+        updateActiveParagraph(index);
         queueSave(index);
       });
     };
@@ -187,7 +210,7 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
       window.removeEventListener('resize', onResize);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [state, computeActiveIndex, measureOffsets, queueSave]);
+  }, [state, computeActiveIndex, measureOffsets, queueSave, updateActiveParagraph]);
 
   // إعادة القياس عند تغيير اللغة أو حجم الخط (الأطوال تتغيّر).
   useEffect(() => {
@@ -195,6 +218,13 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
     const frame = window.requestAnimationFrame(measureOffsets);
     return () => window.cancelAnimationFrame(frame);
   }, [state, language, fontStep, measureOffsets]);
+
+  // إخفاء تأكيد الحفظ بعد فترة قصيرة.
+  useEffect(() => {
+    if (!saveStatus) return;
+    const timer = window.setTimeout(() => setSaveStatus(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [saveStatus]);
 
   // إخفاء تنبيه الاستعادة تلقائيًا بعد فترة قصيرة.
   useEffect(() => {
@@ -214,6 +244,27 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
       flushSave();
     };
   }, [flushSave]);
+
+  const saveActiveLine = () => {
+    if (state.status !== 'ready') return;
+    const { sectionIndex, paragraphIndex } = activeParagraph;
+    const current = state.hour.sections[sectionIndex];
+    const paragraph = current?.paragraphs[paragraphIndex];
+    if (!current || !paragraph?.ar) return;
+    const added = add({
+      hourId,
+      sectionIndex,
+      paragraphIndex,
+      ar: paragraph.ar,
+      en: paragraph.en,
+      sectionTitle: { ar: current.title.ar, en: current.title.en },
+    });
+    setSaveStatus(added ? t('verseSaved') : t('verseAlreadySaved'));
+  };
+
+  const lineSaved = favorites.some(
+    (line) => line.id === favoriteId(hourId, activeParagraph.sectionIndex, activeParagraph.paragraphIndex),
+  );
 
   const hourName = summary ? localizedText(summary.name, language) : t('appName');
   const time = summary ? localizedText(summary.time, language) : '';
@@ -319,39 +370,18 @@ export function HourScreen({ hourId }: { hourId: HourId }) {
         </>
       ) : null}
 
-      <div className="reader-toolbar" role="toolbar" aria-label={t('settings')}>
-        <Segmented
-          ariaLabel={t('a11yLanguage')}
-          className="reader-toolbar__lang"
-          value={language}
-          onChange={setLanguage}
-          options={[
-            { value: 'ar', label: t('arabic'), ariaLabel: t('arabic') },
-            { value: 'en', label: t('english'), ariaLabel: t('english') },
-          ]}
-        />
-        <FontStepper
-          fontStep={fontStep}
-          onDecrease={decreaseFontStep}
-          onIncrease={increaseFontStep}
-          decreaseLabel={t('a11yDecreaseFont')}
-          increaseLabel={t('a11yIncreaseFont')}
-        />
-        <IconButton
-          label={t('a11yToggleTheme')}
-          onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
-        >
-          {isDark ? <SunIcon /> : <MoonIcon />}
-        </IconButton>
-        <span
-          className="reader-toolbar__count"
-          aria-label={t('progressLabel', { pct: Math.round(ratio * 100) })}
-        >
-          {formatNumber(activeIndex + 1, language)}
-          {' / '}
-          {formatNumber(sections.length, language)}
-        </span>
-      </div>
+      <ReaderToolbar
+        index={activeIndex}
+        total={sections.length}
+        onSaveLine={state.status === 'ready' ? saveActiveLine : undefined}
+        lineSaved={lineSaved}
+      />
+
+      {saveStatus ? (
+        <div className="toast toast--status">
+          <Banner>{saveStatus}</Banner>
+        </div>
+      ) : null}
 
       {restoredTitle ? (
         <div className="toast">
