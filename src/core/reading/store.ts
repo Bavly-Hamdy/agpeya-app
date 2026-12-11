@@ -21,12 +21,26 @@ export interface HourProgress {
   updatedAt: string;
 }
 
+/** حدث قراءة واحد: أي ساعة، أي قسم، وإمتى. ده اللي الخطة بتتعلم منه. */
+export interface ReadingEvent {
+  hourId: HourId;
+  sectionIndex: number;
+  at: string;
+}
+
 export interface ReadingState {
   lastHourId: HourId | null;
   progress: Partial<Record<HourId, HourProgress>>;
+  /** سجل أحداث القراءة، الأقدم الأول. */
+  events: ReadingEvent[];
 }
 
-export const EMPTY_READING_STATE: ReadingState = { lastHourId: null, progress: {} };
+/** أقصى عدد أحداث محفوظة، عشان الملف ما يكبرش بلا حد. */
+const MAX_EVENTS = 4000;
+/** نفس القسم في نفس الساعة خلال المدة دي بيتحسب حدث واحد. */
+const EVENT_DEDUPE_MS = 5 * 60 * 1000;
+
+export const EMPTY_READING_STATE: ReadingState = { lastHourId: null, progress: {}, events: [] };
 
 export const READING_STORAGE_KEY = 'agpeya.reading.v1';
 
@@ -71,9 +85,30 @@ export function parseReadingState(raw: string | null): ReadingState {
     }
   }
 
+  const events: ReadingEvent[] = Array.isArray(parsed.events)
+    ? parsed.events.filter(isRecord).flatMap((value) => {
+        if (!isHourIdValue(value.hourId)) return [];
+        const index = value.sectionIndex;
+        if (typeof index !== 'number' || !Number.isFinite(index) || index < 0) return [];
+        if (typeof value.at !== 'string') return [];
+        return [{ hourId: value.hourId, sectionIndex: Math.floor(index), at: value.at }];
+      })
+    : [];
+
+  // ترحيل: نسخة أقدم من التطبيق كانت بتحفظ آخر موضع بس لكل ساعة، فبنولّد
+  // من كل موضع حدث واحد بوقته المحفوظ بدل ما نرميه.
+  if (!events.length) {
+    for (const [hourId, entry] of Object.entries(progress)) {
+      if (!entry) continue;
+      events.push({ hourId: hourId as HourId, sectionIndex: entry.sectionIndex, at: entry.updatedAt });
+    }
+    events.sort((a, b) => a.at.localeCompare(b.at));
+  }
+
   return {
     lastHourId: isHourIdValue(parsed.lastHourId) ? parsed.lastHourId : null,
     progress,
+    events: events.slice(-MAX_EVENTS),
   };
 }
 
@@ -134,6 +169,18 @@ export class ReadingStore {
       return;
     }
 
+    const at = new Date().toISOString();
+    const last = this.state.events[this.state.events.length - 1];
+    const duplicate =
+      last !== undefined &&
+      last.hourId === hourId &&
+      last.sectionIndex === index &&
+      Date.parse(at) - Date.parse(last.at) < EVENT_DEDUPE_MS;
+
+    const events = duplicate
+      ? this.state.events
+      : [...this.state.events, { hourId, sectionIndex: index, at }].slice(-MAX_EVENTS);
+
     const next: ReadingState = {
       lastHourId: hourId,
       progress: {
@@ -141,9 +188,10 @@ export class ReadingStore {
         [hourId]: {
           sectionIndex: index,
           ...(titles ? { titles } : {}),
-          updatedAt: new Date().toISOString(),
+          updatedAt: at,
         },
       },
+      events,
     };
     this.commit(next);
   };
@@ -158,6 +206,7 @@ export class ReadingStore {
     this.commit({
       lastHourId: this.state.lastHourId === hourId ? null : this.state.lastHourId,
       progress,
+      events: this.state.events,
     });
   };
 
