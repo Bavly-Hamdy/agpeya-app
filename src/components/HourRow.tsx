@@ -9,13 +9,15 @@ interface HourRowProps {
   /** نسبة التقدّم المحفوظة، أو null لو لم تُقرأ الساعة بعد */
   progress: number | null;
   onOpen: () => void;
+  /** يخفي رقم الترتيب والدايرة: للأقسام اللي مش ساعة (زي «صلوات أخرى»). */
+  hideOrder?: boolean;
 }
 
 /**
  * سطر الساعة في الفهرس: رقم في الهامش، الاسم، ثم موعدها وحجمها وسطر واحد
  * يشرح موضوعها. الفاصل خط شعري واحد، ومفيش أي إطار أو ظل.
  */
-export function HourRow({ hour, progress, onOpen }: HourRowProps) {
+export function HourRow({ hour, progress, onOpen, hideOrder = false }: HourRowProps) {
   const t = useT();
   const { language } = useSettings();
   const name = localizedText(hour.name, language);
@@ -25,8 +27,11 @@ export function HourRow({ hour, progress, onOpen }: HourRowProps) {
 
   return (
     <button type="button" className="hour-row" onClick={onOpen} aria-label={t('a11yOpenHour', { name })}>
-      <span className="hour-row__num" aria-hidden="true">
-        {formatNumber(hour.order, language)}
+      <span
+        className={hideOrder ? 'hour-row__num hour-row__num--blank' : 'hour-row__num'}
+        aria-hidden="true"
+      >
+        {hideOrder ? '' : formatNumber(hour.order, language)}
       </span>
       <span className="hour-row__main">
         <span className="hour-row__name">{name}</span>

@@ -9,10 +9,11 @@ import { useReading, useSettings } from '../state/AppState';
  * توزيع الساعات على أوقات اليوم زي ما هي مكتوبة في الفهرس نفسه
  * (مواعيد الصلوات في catalog.json)، مش ترتيب مخترع.
  */
-const BANDS: { key: 'day' | 'evening' | 'night'; hours: HourId[] }[] = [
+const BANDS: { key: 'day' | 'evening' | 'night' | 'other'; hours: HourId[] }[] = [
   { key: 'day', hours: ['prime', 'terce', 'sext', 'none'] },
   { key: 'evening', hours: ['vespers', 'compline'] },
   { key: 'night', hours: ['midnight', 'veil'] },
+  { key: 'other', hours: ['other'] },
 ];
 
 /**
@@ -53,6 +54,7 @@ export function PrayersScreen() {
                 return (
                   <li key={hour.id}>
                     <HourRow
+                      hideOrder={band.key === 'other'}
                       hour={
                         TIME_OVERRIDES[hour.id]
                           ? { ...hour, time: TIME_OVERRIDES[hour.id] as typeof hour.time }
