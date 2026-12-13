@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { displayDigits, formatNumber } from '../core';
 import { toCopticNumeral } from '../core/liturgy/numerals';
 import { CopticCross } from './Ornament';
@@ -15,6 +16,43 @@ import {
 import type { HourId, LanguageCode, Section } from '../core';
 import { useT } from '../hooks/useT';
 import { useMarks, useMarksActions, useSettings } from '../state/AppState';
+
+/** حالة شريط الأدوات اللي بيطلع فوق التحديد أو فوق تحديد محفوظ. */
+type ReaderSelection =
+  | { kind: 'range'; paragraphIndex: number; start: number; end: number; text: string; x: number; y: number }
+  | { kind: 'mark'; markId: string; hasNote: boolean; x: number; y: number };
+
+/** أقرب فقرة لعقدة في الـDOM (التحديد ممكن يبدأ من نص جوه span). */
+function paragraphElementOf(node: Node | null): HTMLElement | null {
+  let current: Node | null = node;
+  while (current) {
+    if (current instanceof HTMLElement && current.classList.contains('paragraph')) return current;
+    current = current.parentNode;
+  }
+  return null;
+}
+
+/**
+ * بداية ونهاية التحديد بالمحارف جوه الفقرة. القبطي اللي في أول سطر بيتشال من
+ * الحساب لأنه مش جزء من نص الفقرة العربي.
+ */
+function offsetsIn(paragraph: HTMLElement, range: Range): { start: number; end: number } | null {
+  try {
+    const lead = paragraph.querySelector('.paragraph-coptic--lead');
+    const leadLength = lead ? (lead.textContent ?? '').length : 0;
+    const before = range.cloneRange();
+    before.selectNodeContents(paragraph);
+    before.setEnd(range.startContainer, range.startOffset);
+    const start = Math.max(0, before.toString().length - leadLength);
+    const through = range.cloneRange();
+    through.selectNodeContents(paragraph);
+    through.setEnd(range.endContainer, range.endOffset);
+    const end = Math.max(0, through.toString().length - leadLength);
+    return { start, end };
+  } catch {
+    return null;
+  }
+}
 
 interface SectionViewProps {
   section: Section;
@@ -66,7 +104,80 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
   const t = useT();
   const { sectionNumerals } = useSettings();
   const marks = useMarks();
-  const { addParagraph, remove } = useMarksActions();
+
+  /**
+   * تحديد جزء من نص المزمور: التطبيق بيسيب المتصفح يعمل تحديد عادي جوه القارئ،
+   * وبعدين بيرسم شريط أدوات بتاعه فوق التحديد. التحديد بيتخزن كمدى (بداية
+   * ونهاية بالمحارف) جوه الفقرة، مش الفقرة كلها.
+   */
+  const [sel, setSel] = useState<ReaderSelection | null>(null);
+
+  useEffect(() => {
+    const readSelection = () => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+        setSel((current) => (current && current.kind === 'range' ? null : current));
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const startEl = paragraphElementOf(range.startContainer);
+      const endEl = paragraphElementOf(range.endContainer);
+      if (!startEl || startEl !== endEl) {
+        setSel(null);
+        return;
+      }
+      const wrap = startEl.closest('.paragraph-wrap');
+      const paragraphIndex = Number(wrap?.getAttribute('data-p'));
+      if (!Number.isFinite(paragraphIndex)) {
+        setSel(null);
+        return;
+      }
+      const offsets = offsetsIn(startEl, range);
+      if (!offsets || offsets.end - offsets.start < 1) {
+        setSel(null);
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      setSel({
+        kind: 'range',
+        paragraphIndex,
+        start: offsets.start,
+        end: offsets.end,
+        text: range.toString(),
+        x: rect.left + rect.width / 2,
+        y: rect.top,
+      });
+    };
+    document.addEventListener('selectionchange', readSelection);
+    return () => document.removeEventListener('selectionchange', readSelection);
+  }, []);
+
+  const clearSelection = () => {
+    window.getSelection()?.removeAllRanges();
+    setSel(null);
+  };
+
+  const markSelection = () => {
+    if (!sel || sel.kind !== 'range') return;
+    const paragraph = section.paragraphs[sel.paragraphIndex];
+    if (!paragraph) return;
+    const resolved = resolveParagraphText(paragraph, language);
+    if (!resolved) return;
+    add({
+      hourId,
+      sectionIndex: index,
+      paragraphIndex: sel.paragraphIndex,
+      lang: resolved.language,
+      start: sel.start,
+      end: sel.end,
+      quote: sel.text,
+      note: null,
+      sectionTitle: { ar: section.title.ar, en: section.title.en },
+    });
+    clearSelection();
+  };
+
+  const { add, addParagraph, remove } = useMarksActions();
   const title = displayDigits(isolateReferences(resolveSectionTitle(section, language)), language);
   const rawReference = resolveReference(section, language);
   const reference = rawReference ? displayDigits(rawReference, language) : null;
@@ -171,34 +282,6 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
               </span>
             ) : null;
 
-          const existing = marks.find(
-            (mark) =>
-              mark.hourId === hourId &&
-              mark.sectionIndex === index &&
-              mark.paragraphIndex === paragraphIndex &&
-              mark.lang === resolved.language,
-          );
-          // الدوسة على الآية بتعلّمها (وتتحفظ في المحفوظات) أو تشيل التعلم.
-          // الآية اللي عليها ملاحظة بتفتح الملاحظة بدل ما تتمسح بالغلط.
-          const toggleParagraph = (target: { language: 'ar' | 'en'; text: string }) => {
-            if (existing) {
-              if (existing.note && existing.note.trim().length > 0) {
-                onOpenNote?.(existing.id);
-                return;
-              }
-              remove(existing.id);
-              return;
-            }
-            addParagraph({
-              hourId,
-              sectionIndex: index,
-              paragraphIndex,
-              lang: target.language,
-              text: target.text,
-              sectionTitle: { ar: section.title.ar, en: section.title.en },
-            });
-          };
-
           return (
             <div
               key={`${section.id}-p-${paragraphIndex}`}
@@ -231,16 +314,6 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                 lang={resolved.language}
                 dir={isLatin ? 'ltr' : 'rtl'}
                 data-mark-text=""
-                role="button"
-                tabIndex={0}
-                aria-pressed={marked}
-                aria-label={marked ? t('a11yLineMarked') : t('a11yMarkLine')}
-                onClick={() => toggleParagraph(resolved)}
-                onKeyDown={(event) => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return;
-                  event.preventDefault();
-                  toggleParagraph(resolved);
-                }}
               >
                 {/* إضاءة أول القسم: صليب في ميدالية مذهّبة، وأول سطر بيلتفّ
                     حواليها. الحرف الأول نفسه ما بيتغيّرش — فصله بيكسر وصل
@@ -273,7 +346,23 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                         <span className="hl__note-dot" aria-hidden="true" />
                       </mark>
                     ) : (
-                      <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
+                      <mark
+                        className="hl"
+                        key={`${segment.markId}-${segmentIndex}`}
+                        data-mark-id={segment.markId}
+                        role="button"
+                        tabIndex={0}
+                        onClick={(event) => {
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          setSel({
+                            kind: 'mark',
+                            markId: segment.markId as string,
+                            hasNote: false,
+                            x: rect.left + rect.width / 2,
+                            y: rect.top,
+                          });
+                        }}
+                      >
                         {displayDigits(segment.text, language)}
                       </mark>
                     )
@@ -298,6 +387,54 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
           />
         ) : null}
       </div>
+
+      {/* شريط أدوات التطبيق فوق التحديد: مفيش قائمة المتصفح ولا كوبي/بحث. */}
+      {sel ? (
+        <div
+          className="sel-bar"
+          style={{ left: `${sel.x}px`, top: `${sel.y}px` }}
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {sel.kind === 'range' ? (
+            <>
+              <button type="button" className="sel-bar__btn sel-bar__btn--primary" onClick={markSelection}>
+                {t('markSelected')}
+              </button>
+              <button type="button" className="sel-bar__btn" onClick={clearSelection}>
+                {t('cancel')}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="sel-bar__btn sel-bar__btn--primary"
+                onClick={() => {
+                  remove(sel.markId);
+                  setSel(null);
+                }}
+              >
+                {t('removeMark')}
+              </button>
+              {sel.hasNote ? (
+                <button
+                  type="button"
+                  className="sel-bar__btn"
+                  onClick={() => {
+                    onOpenNote?.(sel.markId);
+                    setSel(null);
+                  }}
+                >
+                  {t('openNoteHint')}
+                </button>
+              ) : null}
+              <button type="button" className="sel-bar__btn" onClick={() => setSel(null)}>
+                {t('cancel')}
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

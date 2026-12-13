@@ -48,7 +48,7 @@ function AppShell() {
   useEffect(() => {
     const onContextMenu = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.reader, input, textarea, [contenteditable="true"]')) return;
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
       event.preventDefault();
     };
     document.addEventListener('contextmenu', onContextMenu);
