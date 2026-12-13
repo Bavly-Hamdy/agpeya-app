@@ -1263,3 +1263,28 @@ html[data-theme='dark'] .hour-row__num {
   border-radius: var(--r-2);
   text-align: center;
 }
+
+/* ========================================================================== *
+ * الوضع الليلي: الكروت لازم تبان أسطح على الورق الغامق.
+ * ========================================================================== */
+html[data-theme='dark'] .today-teaser,
+html[data-theme='dark'] .continue,
+html[data-theme='dark'] .nowcard,
+html[data-theme='dark'] .verse,
+html[data-theme='dark'] .quick__item,
+html[data-theme='dark'] .dayrule {
+  background-color: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .today-teaser__title,
+html[data-theme='dark'] .continue__name,
+html[data-theme='dark'] .verse__title {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .dayrule {
+  background-color: transparent;
+  border-color: transparent;
+}

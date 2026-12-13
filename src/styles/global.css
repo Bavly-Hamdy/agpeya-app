@@ -26,8 +26,10 @@
 
   /* هوامش النظام (شريط الحالة فوق، شريط الإيماءات تحت). كاباسيتور بيحط
      --safe-area-inset-* على أندرويد، و env() بتشتغل على iOS والويب. */
-  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
-  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* الهامش الآمن فوق: القيمة اللي النظام بيقولها، وإلا أرضية صغيرة تضمن إن
+     مفيش أيقونة أو عنوان يلزق في شريط الحالة لو ظهر بالسحب. */
+  --safe-top: max(var(--safe-area-inset-top, 0px), var(--status-bar-floor, 24px));
+  --safe-bottom: max(var(--safe-area-inset-bottom, 0px), var(--gesture-bar-floor, 12px));
 }
 
 html[lang='en'] {
@@ -741,8 +743,11 @@ html[lang='en'] .app-header__title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  /* هدف لمس ٤٤×٤٤ على الأقل، والأيقونة نفسها أصغر جوه. */
+  min-width: var(--tap);
+  min-height: var(--tap);
+  width: var(--tap);
+  height: var(--tap);
   color: var(--ink-2);
   border-radius: 0;
   transition: color var(--dur-1) ease,

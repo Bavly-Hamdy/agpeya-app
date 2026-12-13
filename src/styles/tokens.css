@@ -151,19 +151,20 @@
 /* ------------------------------------------------------------ الوضع الليلي
    نفس العائلة الدافية، مش كحلي: عنّابي أعمق، ورق شبه أسود، وذهبي خافت. */
 html[data-theme='dark'] {
-  --paper: #0f0d09;
-  --paper-2: #1c1712;
-  --paper-sunk: #251f17;
-  --ink: #f2e9d8;
-  --ink-2: #cdc0a9;
-  --ink-3: #a29684;
-  --rule: #382e22;
-  --rule-2: #4e4130;
-  --rule-strong: #7a6a52;
+  /* بني غامق دافي (مش أسود مخضر) عشان يفضل من نفس عائلة النهاري. */
+  --paper: #16110c;
+  --paper-2: #221b14;
+  --paper-sunk: #2b2219;
+  --ink: #f4ecdc;
+  --ink-2: #d6c9b2;
+  --ink-3: #b0a390;
+  --rule: #453a2c;
+  --rule-2: #5d4e3c;
+  --rule-strong: #8a7a62;
 
   --surface: var(--paper-2);
-  --surface-line: #3f3427;
-  --nav-bg: #1c1712;
+  --surface-line: #4a3e30;
+  --nav-bg: #221b14;
 
   --oxblood: #3a0f18;
   --oxblood-deep: #280a11;

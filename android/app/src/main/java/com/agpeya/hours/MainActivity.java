@@ -1,7 +1,12 @@
 package com.agpeya.hours;
 
 import android.os.Bundle;
+
 import androidx.activity.EdgeToEdge;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,5 +15,28 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // النظام بيرجّع الشريط بعد أي تفاعل؛ بنخفيه تاني أول ما التطبيق يرجع.
+        if (hasFocus) hideSystemBars();
+    }
+
+    /**
+     * ملء الشاشة: شريط الحالة وشريط التنقل مخفيين، وبيظهروا مؤقتًا لما المستخدم
+     * يسحب من الحافة ويرجعوا يختفوا لوحدهم (immersive sticky). الـgesture bar
+     * بيفضل شغال لأننا بنخفي الأشرطة مش الإيماءات.
+     */
+    private void hideSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller == null) return;
+        controller.hide(WindowInsetsCompat.Type.systemBars());
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
 }

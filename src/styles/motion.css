@@ -278,4 +278,18 @@ html.theme-fade .quick__card {
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* المحتوى لازم يبان كامل حتى لو الحركة اتقفلت من إعدادات النظام. */
+  .screen,
+  .screen > *,
+  .card,
+  .today-teaser,
+  .continue,
+  .verse,
+  .nowcard,
+  .banner {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
