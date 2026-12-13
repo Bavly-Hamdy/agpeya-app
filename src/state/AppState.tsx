@@ -178,6 +178,8 @@ export interface MarksActions {
   }) => MarkAddResult;
   hasParagraph: (hourId: HourId, sectionIndex: number, paragraphIndex: number, lang: 'ar' | 'en') => boolean;
   setNote: (id: string, note: string) => void;
+  setName: (id: string, name: string) => void;
+  toggleStar: (id: string) => void;
   remove: (id: string) => void;
   clear: () => void;
 }
@@ -190,6 +192,8 @@ export function useMarksActions(): MarksActions {
       addParagraph: marks.addParagraph,
       hasParagraph: marks.hasParagraph,
       setNote: marks.setNote,
+      setName: marks.setName,
+      toggleStar: marks.toggleStar,
       remove: marks.remove,
       clear: marks.clear,
     }),

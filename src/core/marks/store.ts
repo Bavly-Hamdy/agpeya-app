@@ -25,6 +25,10 @@ export interface Mark {
   /** النص المحدد وقت الحفظ، للعرض في القائمة لو النص الأصلي اتغيّر. */
   quote: string;
   note: string | null;
+  /** اسم الإشارة اللي صاحبها كتبه بنفسه؛ بيفضل ظاهر في القايمة وفي البحث. */
+  name: string | null;
+  /** في المفضلة؟ المفضلة بتروح أول القايمة. */
+  starred: boolean;
   sectionTitle: { ar: string | null; en: string | null };
   savedAt: string;
   updatedAt: string;
@@ -91,6 +95,8 @@ function parseMark(value: unknown): Mark | null {
     end,
     quote,
     note,
+    name: typeof value.name === 'string' && value.name.trim().length > 0 ? value.name.trim() : null,
+    starred: value.starred === true,
     sectionTitle: titleValue(value.sectionTitle),
     savedAt,
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : savedAt,
@@ -154,6 +160,8 @@ export function migrateFavorites(raw: string | null): Mark[] {
       end: quote.length,
       quote,
       note: null,
+      name: null,
+      starred: false,
       sectionTitle: titleValue(value.sectionTitle),
       savedAt,
       updatedAt: savedAt,
@@ -291,6 +299,8 @@ export class MarksStore {
       end: draft.end,
       quote: draft.quote,
       note: draft.note && draft.note.trim().length > 0 ? draft.note.trim() : null,
+      name: null,
+      starred: false,
       sectionTitle: draft.sectionTitle,
       savedAt: now,
       updatedAt: now,
@@ -308,6 +318,28 @@ export class MarksStore {
             updatedAt: new Date().toISOString(),
           }
         : mark,
+    );
+    this.commit(next);
+  };
+
+  /** اسم الإشارة: بيتكتب بإيد صاحبها، وفاضي بيرجّعها من غير اسم. */
+  setName = (id: string, name: string): void => {
+    const next = this.state.map((mark) =>
+      mark.id === id
+        ? {
+            ...mark,
+            name: name.trim().length > 0 ? name.trim() : null,
+            updatedAt: new Date().toISOString(),
+          }
+        : mark,
+    );
+    this.commit(next);
+  };
+
+  /** نجمة المفضلة: بتتفتح وتتقفل، والمفضلة بتترتب فوق في الشاشة. */
+  toggleStar = (id: string): void => {
+    const next = this.state.map((mark) =>
+      mark.id === id ? { ...mark, starred: !mark.starred, updatedAt: new Date().toISOString() } : mark,
     );
     this.commit(next);
   };

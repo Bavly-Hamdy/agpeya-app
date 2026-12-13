@@ -5,6 +5,7 @@ import { MAX_MARKS } from '../core/marks/store';
 import { filterMarks } from '../core/marks/filter';
 import type { Mark } from '../core/marks/store';
 import { AppHeader } from '../components/AppHeader';
+import { BookmarkFilledIcon, BookmarkIcon } from '../components/icons';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
@@ -22,10 +23,14 @@ export function FavoritesScreen() {
   const t = useT();
   const { language } = useSettings();
   const marks = useMarks();
-  const { remove, clear, setNote } = useMarksActions();
+  const { remove, clear, setNote, setName, toggleStar } = useMarksActions();
   const [status, setStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<Mark | null>(null);
+  // تسمية الإشارة: خانة تانية في نفس الورقة، عشان الإشارة يبقى لها اسم يعرفها بيه.
+  const [renaming, setRenaming] = useState<Mark | null>(null);
+  // فلتر المفضلة: بيوري النجوم بس.
+  const [starredOnly, setStarredOnly] = useState(false);
   const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
   const [shareName, setShareName] = useState('agpeya-mark.png');
   // قايمة «⋯» لكل سطر: بتفتح زراير المشاركة النصية والمسح بعيد عن الأزرار الأساسية.
@@ -38,6 +43,8 @@ export function FavoritesScreen() {
   const ordered = useMemo(
     () =>
       [...marks].sort((a, b) => {
+        // المفضلة فوق، وبعدها ترتيب الكتاب زي ما هو.
+        if (a.starred !== b.starred) return a.starred ? -1 : 1;
         const byHour = HOUR_IDS.indexOf(a.hourId) - HOUR_IDS.indexOf(b.hourId);
         if (byHour !== 0) return byHour;
         if (a.sectionIndex !== b.sectionIndex) return a.sectionIndex - b.sectionIndex;
@@ -52,13 +59,15 @@ export function FavoritesScreen() {
       const summary = getHourSummary(hourId);
       return summary ? localizedText(summary.name, language) : '';
     };
-    return filterMarks(ordered, query, (mark) => ({
+    const found = filterMarks(ordered, query, (mark) => ({
+      name: mark.name ?? '',
       quote: mark.quote,
       note: mark.note ?? '',
       hourName: nameOf(mark.hourId),
       sectionTitle: mark.sectionTitle[language] ?? mark.sectionTitle.ar ?? '',
     }));
-  }, [ordered, query, language]);
+    return starredOnly ? found.filter((mark) => mark.starred) : found;
+  }, [ordered, query, language, starredOnly]);
 
   const countLabel =
     marks.length === 1
@@ -121,6 +130,31 @@ export function FavoritesScreen() {
         </p>
       ) : null}
 
+      {marks.length > 0 ? (
+        <div className="fav__filters" role="group" aria-label={t('marksStarredOnly')}>
+          <button
+            type="button"
+            className={`fav__chip${starredOnly ? '' : ' fav__chip--on'}`}
+            aria-pressed={!starredOnly}
+            onClick={() => setStarredOnly(false)}
+          >
+            {t('marksAll')}
+          </button>
+          <button
+            type="button"
+            className={`fav__chip${starredOnly ? ' fav__chip--on' : ''}`}
+            aria-pressed={starredOnly}
+            onClick={() => setStarredOnly(true)}
+          >
+            {t('marksStarredOnly')}
+          </button>
+        </div>
+      ) : null}
+
+      {marks.length > 0 && visible.length === 0 && starredOnly ? (
+        <p className="favorites__status">{t('marksNoStarred')}</p>
+      ) : null}
+
       {marks.length === 0 ? (
         <div className="favorites__empty">
           <p>{t('marksEmpty')}</p>
@@ -142,6 +176,7 @@ export function FavoritesScreen() {
                   className="fav__open"
                   onClick={() => navigate({ name: 'hour', hourId: mark.hourId, section: mark.sectionIndex, mark: mark.id })}
                 >
+                  {mark.name ? <span className="fav__name">{mark.name}</span> : null}
                   <span className="fav__where">
                     {hourName}
                     {sectionTitle ? ` · ${sectionTitle}` : ''}
@@ -160,6 +195,16 @@ export function FavoritesScreen() {
                   </p>
                 ) : null}
                 <div className="fav__actions">
+                  <button
+                    type="button"
+                    className={`link-btn link-btn--tap fav__star${mark.starred ? ' fav__star--on' : ''}`}
+                    aria-pressed={mark.starred}
+                    aria-label={mark.starred ? t('marksUnstar') : t('marksStar')}
+                    onClick={() => toggleStar(mark.id)}
+                  >
+                    {mark.starred ? <BookmarkFilledIcon size={15} /> : <BookmarkIcon size={15} />}
+                    <span>{mark.starred ? t('marksUnstar') : t('marksStar')}</span>
+                  </button>
                   <button
                     type="button"
                     className="link-btn link-btn--tap"
@@ -221,6 +266,9 @@ export function FavoritesScreen() {
                       }}
                     >
                       {t('marksShare')}
+                    </button>
+                    <button type="button" className="link-btn link-btn--tap" onClick={() => setRenaming(mark)}>
+                      {mark.name ? t('marksRenameEdit') : t('marksRename')}
                     </button>
                     <button
                       type="button"
@@ -297,6 +345,24 @@ export function FavoritesScreen() {
           setStatus(t('noteSaved'));
         }}
         onCancel={() => setEditing(null)}
+      />
+
+      <NoteSheet
+        open={renaming !== null}
+        title={t('marksRenameTitle')}
+        label={t('marksNameLabel')}
+        placeholder={t('marksNamePlaceholder')}
+        quote={renaming?.quote ?? ''}
+        initial={renaming?.name ?? ''}
+        saveLabel={t('save')}
+        cancelLabel={t('cancel')}
+        onSave={(name) => {
+          if (!renaming) return;
+          setName(renaming.id, name);
+          setRenaming(null);
+          setStatus(t('marksNameSaved'));
+        }}
+        onCancel={() => setRenaming(null)}
       />
     </div>
   );

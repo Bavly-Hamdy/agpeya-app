@@ -34,6 +34,7 @@ export function notesToText(marks: Mark[], options: NotesExportOptions): string 
     const lines = [
       language === 'ar' ? `ساعة ${hourName(mark.hourId)}` : hourName(mark.hourId),
       title,
+      mark.name ? (language === 'ar' ? `الاسم: ${mark.name}` : `Name: ${mark.name}`) : '',
       `«${mark.quote}»`,
       language === 'ar' ? `ملاحظة: ${mark.note ?? ''}` : `Note: ${mark.note ?? ''}`,
       mark.updatedAt.slice(0, 10),

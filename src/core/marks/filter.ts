@@ -2,6 +2,8 @@ import { normalizeArabic, tokenize } from '../search/normalize';
 
 /** كل النصوص اللي البحث بيدوّر فيها لعلامة واحدة. */
 export interface MarkSearchFields {
+  /** اسم الإشارة لو صاحبها سمّاها. */
+  name: string;
   quote: string;
   note: string;
   hourName: string;
@@ -17,7 +19,7 @@ export function markMatches(query: string, fields: MarkSearchFields): boolean {
   if (normalizedQuery.trim().length === 0) return true;
 
   const haystack = normalizeArabic(
-    [fields.quote, fields.note, fields.hourName, fields.sectionTitle].filter(Boolean).join(' '),
+    [fields.name, fields.quote, fields.note, fields.hourName, fields.sectionTitle].filter(Boolean).join(' '),
   );
   const tokens = tokenize(normalizedQuery);
   // استعلام كله كلمات وظيفية («في»، «من») مالوش جذر، فبنطابقه كنص عادي.
