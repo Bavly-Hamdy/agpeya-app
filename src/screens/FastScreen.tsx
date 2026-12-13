@@ -94,7 +94,12 @@ export function FastScreen() {
               <p className="fasts__left">{t('fastsLoading')}</p>
             ) : (
               <p className="fasts__left">
-                {t('fastsDates', { from: formatDate(run.start, language), to: formatDate(run.end, language) })}
+                {run.start === run.end
+                  ? formatDate(run.start, language)
+                  : t('fastsDates', {
+                      from: formatDate(run.start, language),
+                      to: formatDate(run.end, language),
+                    })}
               </p>
             )}
           </section>
