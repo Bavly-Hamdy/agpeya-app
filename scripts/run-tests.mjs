@@ -44,6 +44,7 @@ const entries = {
   syncFirestore: 'src/core/sync/firestore.ts',
   syncOnce: 'src/core/sync/sync.ts',
   syncMeta: 'src/core/sync/meta.ts',
+  syncService: 'src/core/sync/service.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -83,6 +84,7 @@ const syncRecords = await import(path.join(out, 'syncRecords.mjs'));
 const syncFirestore = await import(path.join(out, 'syncFirestore.mjs'));
 const syncOnce = await import(path.join(out, 'syncOnce.mjs'));
 const syncMeta = await import(path.join(out, 'syncMeta.mjs'));
+const syncService = await import(path.join(out, 'syncService.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -1336,6 +1338,49 @@ test('مزامنة: الذاكرة بتتحفظ وبتتقري زي ما هي', 
   const round = syncMeta.parseMeta(syncMeta.serializeMeta(meta));
   assert.equal(round.k.times.a, 500);
   assert.equal(round.k.values.a, JSON.stringify([1, false]));
+});
+
+
+test('خدمة: الميزة مش متاحة من غير إعدادات', () => {
+  const state = syncService.syncState(memStorage({}), false, null);
+  assert.equal(state.available, false);
+  assert.equal(state.enabled, false);
+});
+test('خدمة: مفتاح التشغيل ما بيفتحش لو الميزة مش متاحة', () => {
+  const storage = memStorage({});
+  const state = syncService.setSyncEnabled(storage, true, null);
+  assert.equal(state.enabled, false);
+  assert.equal(storage.dump()['agpeya.sync.on.v1'], undefined);
+});
+test('خدمة: التشغيل والقفل بيتحفظوا', () => {
+  const storage = memStorage({});
+  assert.equal(syncService.setSyncEnabled(storage, true, fakeConfig).enabled, true);
+  assert.equal(syncService.setSyncEnabled(storage, false, fakeConfig).enabled, false);
+});
+test('خدمة: من غير ما يشغّلها المستخدم مفيش طلب شبكة', async () => {
+  let calls = 0;
+  const fetcher = async () => { calls += 1; return { ok: true, status: 200, json: async () => ({}) }; };
+  const out = await syncService.runSync({ config: fakeConfig, uid: 'u', token: 't', storage: memStorage({}), fetcher, now: 1 });
+  assert.equal(out.status, 'off');
+  assert.equal(calls, 0);
+});
+test('خدمة: من غير تسجيل دخول مفيش طلب شبكة', async () => {
+  let calls = 0;
+  const fetcher = async () => { calls += 1; return { ok: true, status: 200, json: async () => ({}) }; };
+  const out = await syncService.runSync({ config: fakeConfig, uid: null, token: null, storage: memStorage({ 'agpeya.sync.on.v1': 'on' }), fetcher, now: 1 });
+  assert.equal(out.status, 'signed-out');
+  assert.equal(calls, 0);
+});
+test('خدمة: الشروط كاملة → دورة مزامنة فعلية', async () => {
+  const server = {};
+  const storage = memStorage({ 'agpeya.sync.on.v1': 'on', 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }) });
+  const out = await syncService.runSync({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000 });
+  assert.equal(out.status, 'done');
+  assert.ok(out.result.pushed >= 1);
+});
+test('خدمة: الميزة مش متاحة → unavailable', async () => {
+  const out = await syncService.runSync({ config: null, uid: 'u', token: 't', storage: memStorage({ 'agpeya.sync.on.v1': 'on' }), fetcher: fakeFetcher({}), now: 1 });
+  assert.equal(out.status, 'unavailable');
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
