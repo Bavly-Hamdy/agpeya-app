@@ -1,0 +1,124 @@
+/**
+ * قسم المزامنة في الإعدادات.
+ *
+ * القسم ده **مش بيظهر خالص** طول ما مفيش مشروع فايربيز متظبط في البناء
+ * (`FIREBASE_CONFIG` فاضي). ده مقصود: مفيش ميزة بتتعرض للناس قبل ما تكون
+ * شغالة، ومفيش نص بيوعد بحاجة مش موجودة.
+ */
+import { useState } from 'react';
+import { Toggle } from './Toggle';
+import { useT } from '../hooks/useT';
+import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
+import { runSync, setSyncEnabled, syncState } from '../core/sync/service';
+import { syncFetcher, syncSession } from '../platform/sync';
+
+/** تخزين متزامن بسيط فوق localStorage — نفس أسلوب المخازن التانية في التطبيق. */
+const storage = {
+  getItem(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem(key: string, value: string): void {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // التخزين مقفول — الحالة بتفضل في الذاكرة.
+    }
+  },
+};
+
+export function SyncSection() {
+  const t = useT();
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [tick, setTick] = useState(0);
+
+  if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
+
+  const session = syncSession();
+  const state = syncState(storage, session.signedIn, FIREBASE_CONFIG);
+  void tick;
+
+  const refresh = () => setTick((value) => value + 1);
+
+  const toggle = (enabled: boolean) => {
+    setSyncEnabled(storage, enabled, FIREBASE_CONFIG);
+    setStatus(null);
+    refresh();
+  };
+
+  const run = async () => {
+    setBusy(true);
+    setStatus(t('syncWorking'));
+    const outcome = await runSync({
+      config: FIREBASE_CONFIG,
+      uid: session.uid,
+      token: session.token,
+      storage,
+      fetcher: syncFetcher,
+      now: Date.now(),
+    });
+    setBusy(false);
+    if (outcome.status === 'done') {
+      setStatus(
+        outcome.result.errors.length > 0
+          ? t('syncFailed', { n: String(outcome.result.errors.length) })
+          : `${t('syncDone')} · ${t('syncDoneDetail', {
+              keys: String(outcome.result.keys),
+              pushed: String(outcome.result.pushed),
+              applied: String(outcome.result.applied),
+            })}`,
+      );
+      return;
+    }
+    setStatus(outcome.status === 'signed-out' ? t('syncNeedsSignIn') : t('syncDone'));
+  };
+
+  return (
+    <section className="group">
+      <span className="group__label">{t('syncTitle')}</span>
+      <div className="row">
+        <div className="row__main">
+          <span className="row__label">{t('syncToggle')}</span>
+          <span className="row__hint">{t('syncHint')}</span>
+        </div>
+        <div className="row__control">
+          <Toggle checked={state.enabled} onChange={toggle} label={t('syncToggle')} />
+        </div>
+      </div>
+      {state.enabled ? (
+        <>
+          <div className="row row--stacked">
+            <div className="row__main">
+              <span className="row__label">{state.signedIn ? t('syncSignedIn') : t('syncSignIn')}</span>
+            </div>
+            <div className="row__control backup__actions">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  const result = session.signIn();
+                  setStatus(result.ok ? null : t('syncSignInPending'));
+                  refresh();
+                }}
+              >
+                {state.signedIn ? t('syncSignOut') : t('syncSignIn')}
+              </button>
+              <button type="button" className="btn" onClick={() => void run()} disabled={busy}>
+                {t('syncNow')}
+              </button>
+            </div>
+          </div>
+          {status ? (
+            <p className="row__hint" role="status">
+              {status}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+    </section>
+  );
+}

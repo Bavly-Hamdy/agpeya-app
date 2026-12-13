@@ -14,6 +14,7 @@ import { InfoIcon } from '../components/icons';
 import { FontStepper } from '../components/FontStepper';
 import { VerseCardPreview } from '../components/VerseCardPreview';
 import { Toggle } from '../components/Toggle';
+import { SyncSection } from '../components/SyncSection';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
@@ -545,6 +546,8 @@ export function SettingsScreen({
           </>
         ) : null}
       </section>
+
+      <SyncSection />
 
       <section className="group">
         <span className="group__label">{t('groupData')}</span>
