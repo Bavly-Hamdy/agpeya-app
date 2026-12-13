@@ -1101,6 +1101,14 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   background-color: var(--gold-bright);
 }
 
+.reader-remaining {
+  margin: 0 var(--pad) var(--s-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  text-align: center;
+}
+
 .fasts__week {
   margin-top: var(--s-6);
   padding: var(--s-4);

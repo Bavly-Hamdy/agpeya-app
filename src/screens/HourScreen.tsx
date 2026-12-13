@@ -31,6 +31,7 @@ import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
+import { remainingMinutes } from '../core/reading/timeEstimate';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
@@ -574,6 +575,8 @@ export function HourScreen({
       : 0;
   const time = summary ? localizedText(summary.time, language) : '';
   const sections = state.status === 'ready' ? state.hour.sections : [];
+  // تقدير وقت القراءة الباقي في الساعة من القسم الحالي — تقدير للعرض بس.
+  const remaining = sections.length > 0 ? remainingMinutes(sections, activeIndex, language) : 0;
   const ratio = progressRatio(activeIndex, sections.length);
   const nextId = nextHourId(hourId);
   const nextSummary = nextId ? getHourSummary(nextId) : undefined;
@@ -784,6 +787,14 @@ export function HourScreen({
           ) : null
         }
       />
+
+      {state.status === 'ready' && remaining > 0 ? (
+        <p className="reader-remaining">
+          {remaining === 1
+            ? t('readerRemainingOne')
+            : t('readerRemaining', { n: formatNumber(remaining, language) })}
+        </p>
+      ) : null}
 
       {state.status === 'loading' ? (
         <p className="reader-status" role="status">

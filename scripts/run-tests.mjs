@@ -31,6 +31,7 @@ const entries = {
   fastYear: 'src/core/fasts/year.ts',
   fastLog: 'src/core/fasts/log.ts',
   fastExport: 'src/core/fasts/exportLog.ts',
+  readTime: 'src/core/reading/timeEstimate.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -57,6 +58,7 @@ const fastMonth = await import(path.join(out, 'fastMonth.mjs'));
 const fastYear = await import(path.join(out, 'fastYear.mjs'));
 const fastLog = await import(path.join(out, 'fastLog.mjs'));
 const fastExport = await import(path.join(out, 'fastExport.mjs'));
+const readTime = await import(path.join(out, 'readTime.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -775,6 +777,21 @@ test('تصدير سجل الصوم: نص مقروء بالشهور', () => {
   assert.ok(text.includes('أطول سلسلة: 2 يوم'));
   // النص مقروء: مفيش JSON ولا أقواس
   assert.ok(!text.includes('{'));
+});
+
+
+test('تقدير وقت القراءة', () => {
+  assert.equal(readTime.minutesForWords(0), 0);
+  assert.equal(readTime.minutesForWords(10), 1); // أقل من دقيقة = دقيقة
+  assert.equal(readTime.minutesForWords(140), 1);
+  assert.equal(readTime.minutesForWords(280), 2);
+  assert.equal(readTime.minutesForWords(700, 140), 5);
+  const section = (n) => ({ paragraphs: [{ ar: Array(n).fill('كلمة').join(' '), en: null }] });
+  const sections = [section(140), section(280), section(140)];
+  assert.equal(readTime.sectionWords(sections[0], 'ar'), 140);
+  assert.equal(readTime.remainingMinutes(sections, 0, 'ar'), 4);
+  assert.equal(readTime.remainingMinutes(sections, 1, 'ar'), 3);
+  assert.equal(readTime.remainingMinutes([], 0, 'ar'), 0);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
