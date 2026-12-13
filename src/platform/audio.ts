@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem, type ProgressStatus } from '@capacitor/filesystem';
+import { bytesForFile } from '../core/audio/catalog';
 
 /**
  * مشغّل صوت الصلوات: بينزّل الملف مرة واحدة على الجهاز، وبعد كده بيشتغل
@@ -82,8 +83,37 @@ export async function isSaved(file: string): Promise<boolean> {
   }
 }
 
+/**
+ * الملفات الصوتية بتتحدّث من صفحة إصدارات الريبو بس. أي رابط تاني بيتمنع قبل
+ * ما يخرج أي طلب، حتى لو الرابط اتغيّر بالغلط في الكتالوج أو في مكان تاني.
+ */
+const ALLOWED_HOSTS = new Set([
+  'github.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+]);
+
+function assertTrustedUrl(url: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('blocked-host');
+  }
+  if (parsed.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsed.hostname)) {
+    throw new Error('blocked-host');
+  }
+}
+
+/** الملف لازم يكون بنفس الحجم المسجّل في الكتالوج، وإلا مش بنشغّله. */
+function assertExpectedSize(file: string, size: number): void {
+  const expected = bytesForFile(file);
+  if (expected > 0 && size !== expected) throw new Error('size-mismatch');
+}
+
 /** بينزّل الملف ويحفظه على الجهاز، وبيبلّغ بنسبة التقدّم. */
 export async function download(file: string, url: string): Promise<boolean> {
+  assertTrustedUrl(url);
   downloadAbort?.abort();
   const controller = new AbortController();
   downloadAbort = controller;
@@ -124,6 +154,12 @@ export async function download(file: string, url: string): Promise<boolean> {
 
       const info = await Filesystem.stat({ path: pathFor(file), directory: Directory.Data });
       if ((info.size ?? 0) === 0) throw new Error('empty file');
+      try {
+        assertExpectedSize(file, info.size ?? 0);
+      } catch (error) {
+        await Filesystem.deleteFile({ path: pathFor(file), directory: Directory.Data }).catch(() => undefined);
+        throw error;
+      }
     } else {
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
@@ -140,6 +176,7 @@ export async function download(file: string, url: string): Promise<boolean> {
         received += value.length;
         if (total > 0) emit({ progress: Math.min(0.99, received / total) });
       }
+      assertExpectedSize(file, received);
       const blob = new Blob(chunks as BlobPart[], { type: 'audio/mpeg' });
       memoryBlobs.set(file, URL.createObjectURL(blob));
     }

@@ -145,8 +145,15 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
               <p className="audio__hint">{t('audioWifiHint')}</p>
               {failed ? <p className="audio__error">{t('audioFailed')}</p> : null}
               {failed && player.errorDetail ? (
-                <p className="audio__error-detail" dir="ltr">
-                  {player.errorDetail}
+                <p
+                  className="audio__error-detail"
+                  dir={player.errorDetail === 'blocked-host' || player.errorDetail === 'size-mismatch' ? undefined : 'ltr'}
+                >
+                  {player.errorDetail === 'blocked-host'
+                    ? t('audioErrHost')
+                    : player.errorDetail === 'size-mismatch'
+                      ? t('audioErrSize')
+                      : player.errorDetail}
                 </p>
               ) : null}
               <button

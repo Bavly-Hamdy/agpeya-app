@@ -36,6 +36,12 @@ export function audioFor(hourId: HourId): HourAudio | null {
   return HOUR_AUDIO[hourId] ?? null;
 }
 
+/** الحجم المسجّل للملف ده بالبايت، أو صفر لو مش في الكتالوج. */
+export function bytesForFile(file: string): number {
+  const entry = Object.values(HOUR_AUDIO).find((value) => value.file === file);
+  return entry?.bytes ?? 0;
+}
+
 /** الساعة اللي الملف ده بتاعتها — بيستخدمها قسم الصوت في الإعدادات. */
 export function hourIdForFile(file: string): HourId | null {
   const entry = Object.entries(HOUR_AUDIO).find(([, value]) => value.file === file);
