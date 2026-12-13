@@ -1,5 +1,6 @@
 import psalmIndexJson from '../agpeya/psalmIndex.json';
 import type { HourId } from '../agpeya/schema';
+import { daysBetween } from '../dates/iso';
 
 /**
  * خطة المزامير في ٣٠ يوم.
@@ -85,13 +86,6 @@ function isoDate(date: Date): string {
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-function daysBetween(a: string, b: string): number {
-  const first = new Date(`${a}T00:00:00`);
-  const second = new Date(`${b}T00:00:00`);
-  if (Number.isNaN(first.getTime()) || Number.isNaN(second.getTime())) return 0;
-  return Math.round((second.getTime() - first.getTime()) / 86400000);
 }
 
 /**

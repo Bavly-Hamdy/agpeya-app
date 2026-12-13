@@ -8,19 +8,9 @@
  */
 import { FASTS } from '../liturgy/labels';
 import type { LiturgyDay, Localized } from '../liturgy';
+import { SEASONAL_FASTS, seasonKey } from '../liturgy/fasts';
+import { daysBetween, shiftISO } from '../dates/iso';
 import { paramounLength } from '../today/upcoming';
-
-/** الأصوام الموسمية اللي ليها بداية ونهاية. */
-export const SEASONAL_FASTS: readonly string[] = [
-  'Advent Fast',
-  'Nativity Paramoun',
-  'Theophany Paramoun',
-  'Fast of Nineveh',
-  'Great Lent',
-  'Good Friday',
-  "Apostles' Fast",
-  'St. Mary Fast',
-];
 
 export type FastState = 'active' | 'upcoming' | 'past';
 
@@ -39,27 +29,6 @@ export interface FastRun {
   /** لو لسه جاي: باقي كام يوم على بدايته. */
   daysUntil: number | null;
   state: FastState;
-}
-
-function daysBetween(fromISO: string, toISO: string): number {
-  const from = Date.parse(`${fromISO}T00:00:00Z`);
-  const to = Date.parse(`${toISO}T00:00:00Z`);
-  if (!Number.isFinite(from) || !Number.isFinite(to)) return 0;
-  return Math.round((to - from) / 86_400_000);
-}
-
-/**
- * «الجمعة العظيمة» جوّه الصوم الكبير مش صوم لوحده: بنحسبها من أيام الصوم
- * الكبير عشان الصوم يطلع سلسلة واحدة (٥٥ يوم) مش قطعتين.
- */
-function seasonKey(name: string): string {
-  return name === 'Good Friday' ? 'Great Lent' : name;
-}
-
-function shiftISO(iso: string, deltaDays: number): string {
-  const time = Date.parse(`${iso}T00:00:00Z`);
-  if (!Number.isFinite(time)) return iso;
-  return new Date(time + deltaDays * 86_400_000).toISOString().slice(0, 10);
 }
 
 /** بيجمّع أيام الصوم المتتالية اللي بنفس الاسم في «صوم» واحد. */

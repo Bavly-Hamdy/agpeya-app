@@ -2,6 +2,10 @@
  * الحفظ: كل سطر علّمته في القارئ تقدر تحفظه، والتطبيق بيراجعك عليه على
  * فترات متباعدة (١، ٣، ٧، ١٦، ٣٥ يوم). كل حاجة محفوظة على الجهاز.
  */
+import { daysBetween } from '../dates/iso';
+
+export { daysBetween };
+
 export const MEMORIZE_KEY = 'agpeya.memorize.v1';
 
 /** فترات المراجعة بالأيام. آخر فترة بتفضل تتكرر. */
@@ -40,13 +44,6 @@ export function addDays(day: string, days: number): string {
 }
 
 /** المسافة بالأيام بين تاريخين ISO. */
-export function daysBetween(from: string, to: string): number {
-  const [y1, m1, d1] = from.split('-').map(Number);
-  const [y2, m2, d2] = to.split('-').map(Number);
-  const a = new Date(y1, (m1 ?? 1) - 1, d1 ?? 1).getTime();
-  const b = new Date(y2, (m2 ?? 1) - 1, d2 ?? 1).getTime();
-  return Math.round((b - a) / 86400000);
-}
 
 /** قراءة آمنة من التخزين: أي حاجة غلط بتترمي. */
 export function parseMemorize(raw: string | null): MemorizeState {

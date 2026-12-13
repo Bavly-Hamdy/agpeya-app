@@ -15,25 +15,11 @@
  */
 import { CELEBRATIONS, FASTS } from '../liturgy';
 import type { LiturgyDay, Localized } from '../liturgy';
+import { SEASONAL_FASTS } from '../liturgy/fasts';
+import { daysBetween, shiftISO, weekdayOf } from '../dates/iso';
 
 /** أنواع المناسبات اللي بتتحسب «عيد» في السؤال ده. */
 const FEAST_TYPES = new Set(['feast', 'majorFeast', 'lordlyFeast', 'minorFeast']);
-
-/**
- * الأصوام الموسمية اللي ليها بداية ونهاية في التقويم. صوم الأربع وصوم الجمعة
- * أسبوعية ومتكررة، فمش بتدخل في العدّاد: الشاشة بتعرض صوم النهاردة في مكان
- * تاني أصلًا، والعدّاد للسؤال «باقي كام على الصوم الجاي».
- */
-const SEASONAL_FASTS = new Set([
-  'Advent Fast',
-  'Nativity Paramoun',
-  'Theophany Paramoun',
-  'Fast of Nineveh',
-  'Great Lent',
-  'Good Friday',
-  "Apostles' Fast",
-  'St. Mary Fast',
-]);
 
 export interface Observance {
   kind: 'fast' | 'feast';
@@ -53,25 +39,6 @@ export interface UpcomingResult {
 
 function labelFor(map: Record<string, Localized>, key: string): Localized {
   return map[key] ?? { ar: key, en: key };
-}
-
-function daysBetween(fromISO: string, toISO: string): number {
-  const from = Date.parse(`${fromISO}T00:00:00Z`);
-  const to = Date.parse(`${toISO}T00:00:00Z`);
-  if (!Number.isFinite(from) || !Number.isFinite(to)) return 0;
-  return Math.round((to - from) / 86_400_000);
-}
-
-function shiftISO(iso: string, deltaDays: number): string {
-  const time = Date.parse(`${iso}T00:00:00Z`);
-  if (!Number.isFinite(time)) return iso;
-  return new Date(time + deltaDays * 86_400_000).toISOString().slice(0, 10);
-}
-
-/** ٠ = الأحد، ١ = الاتنين… */
-function weekdayOf(iso: string): number {
-  const time = Date.parse(`${iso}T00:00:00Z`);
-  return Number.isFinite(time) ? new Date(time).getUTCDay() : -1;
 }
 
 /**
@@ -147,7 +114,7 @@ export function nextObservances(todayISO: string, days: LiturgyDay[]): UpcomingR
 
   // الصوم الموسمي الجاري النهاردة: بنعدّ للصوم اللي بعده، مش للصوم اللي إحنا فيه.
   const ongoing = byDate.get(todayISO)?.f ?? null;
-  const ongoingFast = ongoing && SEASONAL_FASTS.has(ongoing) ? ongoing : null;
+  const ongoingFast = ongoing && SEASONAL_FASTS.includes(ongoing) ? ongoing : null;
 
   let fast: Observance | null = null;
   let feast: Observance | null = null;
@@ -166,7 +133,7 @@ export function nextObservances(todayISO: string, days: LiturgyDay[]): UpcomingR
           names: [labelFor(FASTS, window.name)],
           coptic: day.c,
         };
-      } else if (day.f && SEASONAL_FASTS.has(day.f) && !isParamoun(day.f) && day.f !== ongoingFast) {
+      } else if (day.f && SEASONAL_FASTS.includes(day.f) && !isParamoun(day.f) && day.f !== ongoingFast) {
         fast = {
           kind: 'fast',
           dateISO: day.d,
