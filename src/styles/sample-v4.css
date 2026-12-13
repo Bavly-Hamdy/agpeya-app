@@ -114,7 +114,13 @@
   box-shadow: var(--shadow-1);
 }
 
-.screen--favorites .fav__filters {
+.screen--favorites /* عنوان فرعي في الهيدر: ١١px بتخلّي ٥ تقرا ٠ (نفس مشكلة ٤ و٣ في عدّاد
+   الصوم)، والرقم ده رقم حقيقي على الشاشة فلازم يتقرا. ١٣px بيفرّقهم. */
+.app-header__subtitle {
+  font-size: 13px;
+}
+
+.fav__filters {
   display: flex;
   gap: var(--s-2);
   margin-top: var(--s-3);

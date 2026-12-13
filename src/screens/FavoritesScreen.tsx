@@ -69,14 +69,33 @@ export function FavoritesScreen() {
     return starredOnly ? found.filter((mark) => mark.starred) : found;
   }, [ordered, query, language, starredOnly]);
 
+  // الأرقام العربي-هندي الصغيرة (خصوصًا ٥) بتتشابه مع ٠ في الخط الصغير،
+  // وده رقم حقيقي على الشاشة، فبنكتبه بالحروف لحد عشرة.
+  const AR_COUNT_WORDS: Record<number, string> = {
+    1: 'تحديد واحد',
+    2: 'تحديدان',
+    3: 'ثلاثة تحديدات',
+    4: 'أربعة تحديدات',
+    5: 'خمسة تحديدات',
+    6: 'ستة تحديدات',
+    7: 'سبعة تحديدات',
+    8: 'ثمانية تحديدات',
+    9: 'تسعة تحديدات',
+    10: 'عشرة تحديدات',
+  };
+  // الرقم اللي في العنوان بيتبع الفلتر: «الكل» بيعدّ كل التحديدات،
+  // و«المفضلة» بيعدّ اللي في المفضلة بس، عشان الرقم ما يبقاش مضلّل.
+  const shownCount = starredOnly ? marks.filter((mark) => mark.starred).length : marks.length;
   const countLabel =
-    marks.length === 1
-      ? t('marksCountOne')
-      : marks.length === 2
-        ? t('marksCountTwo')
-        : marks.length <= 10
-          ? t('marksCountFew', { n: marks.length })
-          : t('marksCount', { n: marks.length });
+    language === 'ar' && shownCount <= 10
+      ? (AR_COUNT_WORDS[shownCount] ?? t('marksCountOne'))
+      : shownCount === 1
+        ? t('marksCountOne')
+        : shownCount === 2
+          ? t('marksCountTwo')
+          : shownCount <= 10
+            ? t('marksCountFew', { n: shownCount })
+            : t('marksCount', { n: shownCount });
 
   return (
     <div className="screen screen--favorites">
@@ -84,7 +103,7 @@ export function FavoritesScreen() {
         onBack={goBack}
         backLabel={t('a11yBack')}
         title={t('marksTitle')}
-        subtitle={marks.length ? countLabel : undefined}
+        subtitle={shownCount ? countLabel : undefined}
       />
 
       <p className="favorites__lead">{t('marksLead')}</p>
