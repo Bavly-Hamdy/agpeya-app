@@ -636,6 +636,25 @@ test('خريطة السنة: السنة مش مغطاة في التقويم', ()
   assert.equal(fastYear.yearCovered([], 2026), false);
 });
 
+test('خريطة السنة: ١٩٩ يوم صوم في ٢٠٢٦ و١٦٠ موسمي', () => {
+  const runs = fasts.fastRuns(REAL_DAYS, '2026-12-13');
+  const marks = fastMonth.fastMarks(REAL_DAYS, runs);
+  const map = fastYear.fastYearMap(REAL_DAYS, 2026, '2026-12-13', marks);
+  assert.equal(map.summary.seasonal, 160); // مجموع أطوال الصوامع الموسمية
+  assert.equal(map.summary.fast, 199); // ١٦٠ موسمي + ٣٩ أربع/جمعة
+  assert.equal(map.seasonalMonths, 9);
+  // ١١ سبتمبر ٢٠٢٦ عيد النيروز (جمعة) — مش صوم. والباقي اللي البيانات
+  // علّمت عليه نفس الاسم غلط بيرجع صوم.
+  const september = fastMonth.fastMonth(REAL_DAYS, 2026, 9, '2026-12-13', marks);
+  const fastDates = september.filter((cell) => cell.fast).map((cell) => cell.date);
+  assert.ok(!fastDates.includes('2026-09-11'));
+  assert.ok(fastDates.includes('2026-09-16'));
+  assert.ok(fastDates.includes('2026-09-25'));
+  // جوّه الخمسين مفيش صوم.
+  const may = fastMonth.fastMonth(REAL_DAYS, 2026, 5, '2026-12-13', marks);
+  assert.equal(fastMonth.fastMonthSummary(may).fast, 0);
+});
+
 test('التنقل بين الشهور بيلف على السنة', () => {
   assert.deepEqual(fastMonth.nextMonth(2026, 12), { year: 2027, month: 1 });
   assert.deepEqual(fastMonth.previousMonth(2027, 1), { year: 2026, month: 12 });

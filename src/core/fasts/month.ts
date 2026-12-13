@@ -7,7 +7,8 @@
  */
 import type { LiturgyDay } from '../liturgy';
 import { SEASONAL_FASTS } from '../liturgy/fasts';
-import { daysBetween } from '../dates/iso';
+import { daysBetween, shiftISO, weekdayOf } from '../dates/iso';
+import type { FastRun } from './progress';
 
 export interface FastMonthDay {
   /** تاريخ اليوم بصيغة YYYY-MM-DD، أو null لو خانة فاضية في أول الشهر. */
@@ -22,7 +23,83 @@ export interface FastMonthDay {
   today: boolean;
 }
 
-/** عدد الأيام في شهر معيّن. */
+export interface FastMark {
+  /** اسم الصوم الموسمي لو اليوم منه — من `fastRuns` نفسها اللي بتغذّي الجدول. */
+  seasonal: string | null;
+  /** صوم أسبوعي (أربع/جمعة) برّه المواسم. */
+  weekly: boolean;
+}
+
+/**
+ * علامة كل يوم في السنة: الصوم الموسمي من `fastRuns` (نفس مصدر الجدول والكاردات،
+ * فمستحيل يختلفوا)، والأربع والجمعة من التقويم مع استرجاع الأيام اللي ضاعت
+ * بسبب اسم عيد متكرر في البيانات.
+ *
+ * قاعدة الاسترجاع: العيد بيسقط صوم الأربع/الجمعة لو اسمه جه على يوم واحد في
+ * السنة. اسم متكرر (زي «النيروز» اللي البيانات بتحطه على ٥ أيام) اسم موسم مش
+ * عيد، فاليوم بيرجع صوم.
+ */
+export function fastMarks(
+  days: readonly LiturgyDay[],
+  runs: readonly FastRun[],
+): Map<string, FastMark> {
+  const marks = new Map<string, FastMark>();
+
+  // ١) المواسم: كل يوم جوّه صوم من `fastRuns`.
+  for (const run of runs) {
+    let date = run.start;
+    for (let guard = 0; guard < 400 && date <= run.end; guard += 1) {
+      marks.set(date, { seasonal: run.key, weekly: false });
+      date = shiftISO(date, 1);
+    }
+  }
+
+  // ٢) الأعياد السيدية اللي بتوقف الصوم. العيد بيسقط الصوم في يومه؛ الاسم
+  // المتكرر على كام يوم (زي «النيروز» اللي البيانات بتحطه على ٥ أيام) بيسقط
+  // أول يوم بس — لأنه هو العيد، والباقي اسم موسم مش عيد.
+  const feastDates = new Map<string, string[]>();
+  for (const day of days) {
+    for (const celebration of day.ce ?? []) {
+      const [name, kind] = celebration as [string, string];
+      if (kind !== 'feast' && kind !== 'majorFeast') continue;
+      const list = feastDates.get(name) ?? [];
+      list.push(day.d);
+      feastDates.set(name, list);
+    }
+  }
+  const feastDay = new Set<string>();
+  for (const dates of feastDates.values()) {
+    dates.sort();
+    feastDay.add(dates[0]);
+  }
+  const isFeastDay = (day: LiturgyDay): boolean => feastDay.has(day.d);
+
+  // ٣) الأربع والجمعة: من التقويم، ونرجّع اللي ضاع بسبب اسم عيد متكرر.
+  for (const day of days) {
+    if (marks.has(day.d)) continue;
+    // جوّه الخمسين مفيش صوم خالص.
+    if (typeof day.s === 'string' && day.s.includes('Paschal')) continue;
+    const name = day.f ?? null;
+    const weekday = weekdayOf(day.d);
+    if (name === 'Wednesday Fast' || name === 'Friday Fast') {
+      marks.set(day.d, { seasonal: null, weekly: true });
+      continue;
+    }
+    if (name) {
+      // اسم صوم موسمي مش داخل في أي صوم من `fastRuns` = يوم العيد نفسه أو
+      // شواذ البيانات (زي ١٢ يوليو). مش يوم صوم.
+      if (SEASONAL_FASTS.includes(name)) continue;
+      marks.set(day.d, { seasonal: null, weekly: true });
+      continue;
+    }
+    if (weekday !== 3 && weekday !== 5) continue;
+    if (isFeastDay(day)) continue; // عيد سيدي في يوم أربع/جمعة
+    marks.set(day.d, { seasonal: null, weekly: true });
+  }
+  return marks;
+}
+
+/** عدد أيام الصوم في شهر معيّن. */
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
@@ -41,6 +118,7 @@ export function fastMonth(
   year: number,
   month: number,
   todayISO: string,
+  marks?: Map<string, FastMark>,
 ): FastMonthDay[] {
   const byDate = new Map(days.map((day) => [day.d, day]));
   const cells: FastMonthDay[] = [];
@@ -51,12 +129,19 @@ export function fastMonth(
   for (let day = 1; day <= total; day += 1) {
     const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const entry = byDate.get(iso);
-    const name = entry?.f ?? null;
+    const raw = entry?.f ?? null;
+    const mark = marks?.get(iso);
+    const fast = marks ? Boolean(mark && (mark.seasonal || mark.weekly)) : Boolean(raw);
+    const seasonal = marks
+      ? (mark?.seasonal ?? null)
+      : raw && SEASONAL_FASTS.includes(raw)
+        ? raw
+        : null;
     cells.push({
       date: iso,
       day,
-      fast: Boolean(name),
-      seasonal: name && SEASONAL_FASTS.includes(name) ? name : null,
+      fast,
+      seasonal: seasonal && SEASONAL_FASTS.includes(seasonal) ? seasonal : null,
       today: iso === todayISO,
     });
   }

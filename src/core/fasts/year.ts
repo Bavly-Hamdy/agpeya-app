@@ -7,6 +7,7 @@
  */
 import type { LiturgyDay } from '../liturgy';
 import { fastMonth, fastMonthSummary } from './month';
+import type { FastMark } from './month';
 import type { FastMonthDay } from './month';
 
 export interface FastYearMonth {
@@ -40,13 +41,14 @@ export function fastYearMap(
   days: readonly LiturgyDay[],
   year: number,
   todayISO: string,
+  marks?: Map<string, FastMark>,
 ): FastYearMap {
   const months: FastYearMonth[] = [];
   let fast = 0;
   let seasonalDays = 0;
   let seasonalMonths = 0;
   for (let month = 1; month <= 12; month += 1) {
-    const cells = fastMonth(days, year, month, todayISO);
+    const cells = fastMonth(days, year, month, todayISO, marks);
     const summary = fastMonthSummary(cells);
     const hasSeasonal = summary.seasonal > 0;
     fast += summary.fast;

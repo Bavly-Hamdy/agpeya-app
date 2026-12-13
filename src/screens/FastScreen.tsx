@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
-import { fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
+import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
@@ -74,9 +74,13 @@ export function FastScreen() {
       ),
     [calendar, today],
   );
+  // الخريطة وشبكة الشهر بياخدوا **كل** الصوامع (حتى اللي خلصت)، مش أصوام
+  // السنة الجاية بس — وإلا أول السنة يطلع ناقص.
+  const everyRun = useMemo(() => fastRuns(calendar, isoDate(today)), [calendar, today]);
+  const marks = useMemo(() => fastMarks(calendar, everyRun), [calendar, everyRun]);
   const monthCells = useMemo(
-    () => fastMonth(calendar, monthView.year, monthView.month, isoDate(today)),
-    [calendar, monthView, today],
+    () => fastMonth(calendar, monthView.year, monthView.month, isoDate(today), marks),
+    [calendar, monthView, today, marks],
   );
   const monthSummary = fastMonthSummary(monthCells);
   const monthName = useMemo(
@@ -90,8 +94,8 @@ export function FastScreen() {
   const yearMap = useMemo(() => {
     const year = today.getFullYear();
     if (!yearCovered(calendar, year)) return null;
-    return fastYearMap(calendar, year, isoDate(today));
-  }, [calendar, today]);
+    return fastYearMap(calendar, year, isoDate(today), marks);
+  }, [calendar, today, marks]);
   const monthShort = useMemo(() => {
     const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { month: 'short' });
     return Array.from({ length: 12 }, (_, index) => format.format(new Date(2024, index, 1)));
