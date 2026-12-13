@@ -22,7 +22,7 @@ export function useDocumentChrome(): void {
     root.style.setProperty('--font-scale', String(fontMultiplier(fontStep)));
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', isDark ? '#111110' : '#FBFAF6');
+    if (themeColor) themeColor.setAttribute('content', isDark ? '#12100c' : '#f7f1e4');
   }, [language, isDark, fontStep, readingFont, sectionNumerals]);
 
   // تبديل المظهر: بنفتح باب الانتقال ٤٠٠ مللي وبعدها بنقفله، عشان مفيش

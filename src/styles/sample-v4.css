@@ -27,12 +27,11 @@
   padding: 0 var(--s-5);
   border-radius: var(--r-pill);
   font-size: var(--fs-body);
-  line-height: 1;
+  line-height: var(--lh-body);
 }
 
 .screen--tasbeha .tasbeha__dial {
-  box-shadow:
-    0 0 0 1px var(--gold-soft),
+  box-shadow: 0 0 0 1px var(--gold-soft),
     var(--shadow-2);
 }
 
@@ -97,7 +96,7 @@
 }
 
 .screen--reader .reader-section__body > .paragraph-wrap + .paragraph-wrap {
-  margin-top: var(--s-4);
+  margin-top: var(--s-6);
 }
 
 /* ---------------------------------------------------------- ٣) المحفوظات */
@@ -156,21 +155,20 @@
   .screen--tasbeha .tasbeha__chip,
   .screen--favorites .fav__actions .link-btn,
   .screen--reader .paragraph {
-    transition:
-      background-color var(--dur-1) var(--ease-out),
+  transition: background-color var(--dur-1) var(--ease-out),
       color var(--dur-1) var(--ease-out),
       box-shadow var(--dur-2) var(--ease-out);
   }
 
   .screen--tasbeha .tasbeha__chip:active,
   .screen--favorites .fav__actions .link-btn:active {
-    transform: scale(0.98);
+  transform: scale(0.98);
   }
 
   .screen--tasbeha .tasbeha__chip,
   .screen--favorites .fav__actions .link-btn {
-    transition-property: background-color, color, box-shadow, transform;
-    transition-duration: var(--dur-1), var(--dur-1), var(--dur-2), var(--dur-1);
-    transition-timing-function: var(--ease-out);
+  transition-property: background-color, color, box-shadow, transform;
+  transition-duration: var(--dur-1), var(--dur-1), var(--dur-2), var(--dur-1);
+  transition-timing-function: var(--ease-out);
   }
 }

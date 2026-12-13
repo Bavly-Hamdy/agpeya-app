@@ -1,14 +1,10 @@
 /* ==========================================================================
-   identity-v3 — ترقية الشكل الليتورجي.
-   مقصورة على ٣ شاشات (الرئيسية، القارئ، الإعدادات) لحد ما صاحب المنتج يوافق،
-   ومش بتلمس أي شاشة تانية: كل قاعدة هنا محصورة في .screen--home /
-   .screen--reader / .screen--settings.
+   identity-v3 — الشكل الليتورجي (الورق، الزخرفة، الأتربة).
+   القواعد هنا محصورة في .screen--home / .screen--reader / .screen--settings،
+   والألوان كلها من tokens.css.
    ========================================================================== */
 
 :root {
-  /* حبر الرُّبريك: اللون اللي بيتكتب بيه القبطي والسطور الإرشادية في كتب الصلاة. */
-  --rubric: #8c2331;
-  --rubric-soft: rgba(140, 35, 49, 0.62);
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.20 1.1 0 0 0 -0.72'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.78 0 0 0 0 0.62 1.1 0 0 0 -0.74'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
   /* زخرفة أركان: خطّان ذهبيان رفيعان بزاوية قائمة، مرسومان بـlinear-gradient. */
@@ -16,38 +12,8 @@
 }
 
 /* ========================================================================== *
- * ١. الوضع الليلي — كحلي غامق بذهبي خافت، مش أسود.
+ * ١. الوضع الليلي — من tokens.css، نفس العائلة الدافية.
  * ========================================================================== */
-html[data-theme='dark'] {
-  --paper: #0c1421;
-  --paper-2: #111b2b;
-  --paper-sunk: #16202f;
-  --ink: #f1e8d6;
-  --ink-2: #c9bfa9;
-  --ink-3: #9a9284;
-  --rule: #22304a;
-  --rule-2: #2f405e;
-  --rule-strong: #6d7f9e;
-  --surface: #111b2b;
-  --surface-line: #25334a;
-  --nav-bg: #0f1826;
-  --oxblood: #2a1524;
-  --oxblood-deep: #1c0e19;
-  --oxblood-soft: #432238;
-  --gold: #c9a86a;
-  --gold-soft: #6f5f3c;
-  --gold-bright: #e3c489;
-  --gold-ink: #d8b46a;
-  --accent: #d9b475;
-  --accent-wash: rgba(217, 180, 117, 0.12);
-  --accent-on: #0c1421;
-  --on-oxblood: #f4e9d4;
-  --on-oxblood-dim: rgba(244, 233, 212, 0.64);
-  --rubric: #d79a6a;
-  --rubric-soft: rgba(215, 154, 106, 0.6);
-  --mark-wash: rgba(214, 166, 84, 0.2);
-  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.5), 0 18px 34px -26px rgba(0, 0, 0, 0.9);
-}
 
 /* ========================================================================== *
  * ٢. ورق: ملمس خفيف + هالة دافية عند الحواف.
@@ -76,8 +42,7 @@ html[data-theme='dark'] .screen--settings {
   inset-inline: 0;
   top: 0;
   height: 4px;
-  background-image:
-    linear-gradient(var(--gold-soft), var(--gold-soft)),
+  background-image: linear-gradient(var(--gold-soft), var(--gold-soft)),
     linear-gradient(rgba(232, 207, 152, 0.4), rgba(232, 207, 152, 0.4));
   background-size: 100% 1px, 100% 1px;
   background-position: 0 0, 0 3px;
@@ -97,7 +62,7 @@ html[data-theme='dark'] .screen--settings {
 .screen--home .masthead::before {
   content: '';
   position: absolute;
-  inset-inline: 18px;
+  inset-inline: var(--s-4);
   bottom: 8px;
   height: 4px;
   border-top: 1px solid rgba(232, 207, 152, 0.5);
@@ -108,8 +73,8 @@ html[data-theme='dark'] .screen--settings {
 /* اسم الأجبية: أكبر، بخط العرض، وتحته خطّان ذهبيان رفيعان. */
 .screen--home .masthead__word {
   font-family: var(--font-display);
-  font-size: clamp(38px, 11.5vw, 52px);
-  line-height: 1.16;
+  font-size: clamp(var(--fs-display), 11.5vw, var(--fs-display-l));
+  line-height: var(--lh-display);
   letter-spacing: 0;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
@@ -119,7 +84,7 @@ html[data-theme='dark'] .screen--settings {
   display: block;
   width: 132px;
   height: 7px;
-  margin: 10px auto 12px;
+  margin: var(--s-2) auto var(--s-3);
   border-top: 1px solid var(--gold-soft);
   border-bottom: 1px solid var(--gold-soft);
   opacity: 0.85;
@@ -128,9 +93,9 @@ html[data-theme='dark'] .screen--settings {
 /* التاريخ القبطي: كارتوش بأطراف مدبّبة، زي لوحة المخطوط. */
 .screen--home .masthead__coptic {
   display: inline-block;
-  padding: 5px 26px;
+  padding: var(--s-1) var(--s-6);
   border: 1px solid var(--gold-soft);
-  border-radius: 2px;
+  border-radius: 0;
   clip-path: polygon(0 50%, 10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%);
   background: rgba(0, 0, 0, 0.14);
   font-family: var(--font-ui);
@@ -140,15 +105,14 @@ html[data-theme='dark'] .screen--settings {
 /* بطاقة الساعة الحالية: إطار ذهبي مزدوج + وهج داخلي خفيف. */
 .screen--home .nowcard {
   border: 1px solid var(--gold-soft);
-  box-shadow:
-    inset 0 0 0 1px rgba(232, 207, 152, 0.18),
+  box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.18),
     inset 0 26px 40px -34px rgba(0, 0, 0, 0.8);
 }
 
 .screen--home .nowcard__name {
   font-family: var(--font-display);
-  font-size: 27px;
-  line-height: 1.3;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
 }
 
 .screen--home .nowcard__bar {
@@ -178,7 +142,7 @@ html[data-theme='dark'] .screen--settings {
 .screen--home .verse::before {
   content: '';
   position: absolute;
-  inset-inline-start: 10px;
+  inset-inline-start: var(--s-2);
   top: 10px;
   width: 14px;
   height: 14px;
@@ -192,7 +156,7 @@ html[data-theme='dark'] .screen--settings {
 .screen--home .verse::after {
   content: '';
   position: absolute;
-  inset-inline-end: 10px;
+  inset-inline-end: var(--s-2);
   bottom: 10px;
   width: 14px;
   height: 14px;
@@ -206,7 +170,7 @@ html[data-theme='dark'] .screen--settings {
 .screen--home .verse__title,
 .screen--home .today-teaser__title {
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   color: var(--gold-ink);
 }
@@ -230,11 +194,10 @@ html[data-theme='dark'] .screen--settings {
 .screen--reader .app-header::after {
   content: '';
   position: absolute;
-  inset-inline: 14px;
+  inset-inline: var(--s-3);
   bottom: -3px;
   height: 5px;
-  background-image:
-    linear-gradient(var(--gold), var(--gold)),
+  background-image: linear-gradient(var(--gold), var(--gold)),
     linear-gradient(rgba(232, 207, 152, 0.35), rgba(232, 207, 152, 0.35));
   background-size: 100% 1px, 100% 1px;
   background-position: 0 0, 0 4px;
@@ -243,8 +206,8 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--reader .app-header__title {
   font-family: var(--font-display);
-  font-size: 25px;
-  line-height: 1.25;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
   letter-spacing: 0;
 }
 
@@ -261,8 +224,8 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--reader .reader-section__header {
   position: relative;
-  padding-top: 20px;
-  margin-bottom: 24px;
+  padding-top: var(--s-5);
+  margin-bottom: var(--s-6);
   border-bottom: 0;
 }
 
@@ -296,40 +259,40 @@ html[data-theme='dark'] .screen--settings {
   justify-content: center;
   width: 34px;
   height: 34px;
-  margin: 0 auto 10px;
+  margin: 0 auto var(--s-2);
   border: 1px solid var(--gold);
   border-radius: 50%;
   background: var(--paper-2);
   box-shadow: inset 0 0 0 3px var(--paper), 0 0 0 1px rgba(168, 130, 58, 0.22);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--fs-body);
   letter-spacing: 0;
   color: var(--accent);
 }
 
 .screen--reader .reader-section__title {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: var(--fs-title);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--lh-title);
   color: var(--accent);
 }
 
 .screen--reader .reader-section__reference {
-  margin-top: 6px;
+  margin-top: var(--s-1);
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: var(--fs-caption);
   letter-spacing: 0.16em;
   color: var(--gold-ink);
 }
 
 /* النص نفسه: سطر أوسع للنفس، ومسافة محترمة بين الفقرات. */
 .screen--reader .paragraph {
-  line-height: 2.05;
+  line-height: var(--lh-reading);
 }
 
 .screen--reader .reader-section__body > .paragraph-wrap + .paragraph-wrap {
-  margin-top: 14px;
+  margin-top: var(--s-6);
 }
 
 /* ٤أ. الرُّبريك — السطور الإرشادية: أحمر، صغيرة، بحرف استهلالي ذهبي. */
@@ -337,7 +300,7 @@ html[data-theme='dark'] .screen--settings {
   border-inline-start: 0;
   padding-inline-start: 0;
   font-family: var(--font-ui);
-  font-size: calc(12.5px * var(--font-scale));
+  font-size: calc(var(--fs-label) * var(--font-scale));
   letter-spacing: 0.02em;
   color: var(--rubric);
   text-align: center;
@@ -345,9 +308,9 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--reader .paragraph--rubric::before {
   content: '❖';
-  margin-inline-end: 7px;
+  margin-inline-end: var(--s-2);
   color: var(--gold);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   vertical-align: 1px;
 }
 
@@ -358,9 +321,9 @@ html[data-theme='dark'] .screen--settings {
 
 /* ٤ج. النص القبطي: أحمر رُبريك، أصغر، في سطر لوحده، والأقواس ذهبية. */
 .screen--reader .paragraph-coptic {
-  margin-top: 6px;
-  font-size: calc(16.5px * var(--font-scale));
-  line-height: 1.85;
+  margin-top: var(--s-1);
+  font-size: calc(var(--fs-body) * var(--font-scale));
+  line-height: var(--lh-reading);
   color: var(--rubric);
   text-align: center;
   opacity: 0.95;
@@ -402,15 +365,15 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--settings .app-header__title {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: var(--fs-title);
 }
 
 .screen--settings .group {
   position: relative;
-  margin-top: 22px;
-  padding: 16px 16px 6px;
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-4) var(--s-1);
   border: 1px solid var(--rule-2);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background-color: var(--paper-2);
   background-image: var(--grain-light);
   box-shadow: var(--shadow-card);
@@ -418,11 +381,11 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--settings .group__label {
   display: block;
-  margin: 0 0 10px;
+  margin: 0 0 var(--s-2);
   padding: 0;
   border-bottom: 0;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: var(--fs-caption);
   letter-spacing: 0.16em;
   color: var(--rubric);
 }
@@ -432,7 +395,7 @@ html[data-theme='dark'] .screen--settings {
   display: block;
   width: 44px;
   height: 3px;
-  margin-top: 7px;
+  margin-top: var(--s-2);
   border-top: 1px solid var(--gold);
   border-bottom: 1px solid var(--gold-soft);
 }
@@ -447,12 +410,12 @@ html[data-theme='dark'] .screen--settings {
 
 .screen--settings .row__label {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--fs-body-s);
 }
 
 .screen--settings .settings__preview {
   border: 1px solid var(--gold-soft);
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background-color: var(--paper);
   box-shadow: inset 0 0 0 1px rgba(232, 207, 152, 0.18);
 }
@@ -465,8 +428,8 @@ html[data-theme='dark'] .screen--settings {
 
 /* في الليل: البطاقات ترفع سطوعها درجة عن الورق عشان تبان أسطح. */
 html[data-theme='dark'] .screen--settings .group {
-  background-color: #121d2f;
-  border-color: #2b3b57;
+  background-color: var(--paper-2);
+  border-color: var(--rule-2);
 }
 
 /* ========================================================================== *
@@ -474,12 +437,12 @@ html[data-theme='dark'] .screen--settings .group {
  * ========================================================================== */
 @keyframes pageIn {
   from {
-    opacity: 0;
-    transform: translateY(7px);
+  opacity: 0;
+  transform: translateY(7px);
   }
   to {
-    opacity: 1;
-    transform: none;
+  opacity: 1;
+  transform: none;
   }
 }
 
@@ -493,7 +456,7 @@ html[data-theme='dark'] .screen--settings .group {
   .screen--home,
   .screen--reader,
   .screen--settings {
-    animation: none;
+  animation: none;
   }
 }
 
@@ -503,12 +466,12 @@ html[data-theme='dark'] .screen--settings .group {
 :root {
   --gold-leaf: linear-gradient(
     100deg,
-    #8a6a22 0%,
-    #c9a86a 20%,
-    #efd9a4 42%,
-    #b8913f 60%,
-    #e8cf98 76%,
-    #9a7830 100%
+    var(--gold-700) 0%,
+    var(--gold-400) 20%,
+    var(--gold-200) 42%,
+    var(--gold-500) 60%,
+    var(--gold-300) 76%,
+    var(--gold-700) 100%
   );
   --braid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.15' stroke-linecap='round'%3E%3Cpath d='M0 7.2c5 0 9-4.4 14-4.4s9 4.4 14 4.4' opacity='0.42'/%3E%3Cpath d='M0 2.8c5 0 9 4.4 14 4.4s9-4.4 14-4.4'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -524,15 +487,13 @@ html[data-theme='dark'] .screen--settings .group {
   content: '';
   position: absolute;
   inset: 0;
-  padding: 1px;
+  padding: 0;
   border-radius: inherit;
   background-image: var(--gold-leaf);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
+  mask: linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: 0.75;
@@ -570,17 +531,14 @@ html[data-theme='dark'] .screen--settings .group::after {
  * ٩. غلاف الكتاب: نبيتي غامق بتدرّج، عنوان بارز بالنقش، وختم صليب في الركن.
  * ========================================================================== */
 .screen--home .masthead {
-  background-image:
-    radial-gradient(125% 95% at 50% -25%, #74202f 0%, #57151f 52%, #3d0e18 100%),
+  background-image: radial-gradient(125% 95% at 50% -25%, var(--oxblood-soft) 0%, var(--oxblood) 52%, var(--oxblood-deep) 100%),
     var(--grain-light);
-  box-shadow:
-    0 24px 44px -34px rgba(0, 0, 0, 0.9),
+  box-shadow: 0 24px 44px -34px rgba(0, 0, 0, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .screen--home .masthead__word {
-  text-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.5),
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5),
     0 -1px 0 rgba(255, 255, 255, 0.09),
     0 3px 10px rgba(0, 0, 0, 0.32);
 }
@@ -588,7 +546,7 @@ html[data-theme='dark'] .screen--settings .group::after {
 .screen--home .masthead__device {
   display: grid;
   place-items: center;
-  margin: 0 auto 4px;
+  margin: 0 auto var(--s-1);
   color: var(--gold-bright);
   opacity: 0.9;
 }
@@ -640,12 +598,11 @@ html[data-theme='dark'] .screen--settings .group::after {
   place-items: center;
   width: 36px;
   height: 36px;
-  margin: 4px 0 0;
-  margin-inline-end: 12px;
+  margin: var(--s-1) 0 0;
+  margin-inline-end: var(--s-3);
   border: 1px solid transparent;
   border-radius: 50%;
-  background:
-    linear-gradient(var(--paper), var(--paper)) padding-box,
+  background: linear-gradient(var(--paper), var(--paper)) padding-box,
     var(--gold-leaf) border-box;
   color: var(--gold-ink);
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(168, 130, 58, 0.22);
@@ -662,7 +619,7 @@ html[data-theme='dark'] .reader-illum {
   display: inline-block;
   width: 10px;
   height: 10px;
-  margin-inline-end: 6px;
+  margin-inline-end: var(--s-1);
   vertical-align: -1px;
   background-color: currentColor;
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M12 7h-4v4h4M12 11h4V7' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -681,13 +638,11 @@ html[data-theme='dark'] .reader-illum {
   width: 42px;
   height: 42px;
   border: 1px solid transparent;
-  background:
-    linear-gradient(var(--paper-2), var(--paper-2)) padding-box,
+  background: linear-gradient(var(--paper-2), var(--paper-2)) padding-box,
     var(--gold-leaf) border-box;
-  box-shadow:
-    0 0 0 3px var(--paper),
+  box-shadow: 0 0 0 3px var(--paper),
     0 0 0 4px rgba(168, 130, 58, 0.2);
-  font-size: 17px;
+  font-size: var(--fs-body);
 }
 
 .numeral--coptic {
@@ -695,27 +650,27 @@ html[data-theme='dark'] .reader-illum {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1;
-  gap: 1px;
+  line-height: var(--lh-dial);
+  gap: 0;
 }
 
 .numeral__coptic {
   font-family: 'Amiri', serif;
-  font-size: 19px;
-  line-height: 1;
+  font-size: var(--fs-reading);
+  line-height: var(--lh-reading);
   color: var(--accent);
 }
 
 .numeral__arabic {
   font-family: var(--font-ui);
-  font-size: 8px;
-  line-height: 1;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-2xs);
   letter-spacing: 0;
   color: var(--ink-3);
 }
 
 .numeral--arabic {
-  font-size: 16px;
+  font-size: var(--fs-body);
   color: var(--accent);
 }
 
@@ -723,16 +678,14 @@ html[data-theme='dark'] .reader-illum {
  * ١٣. إحساس بلوك الورق: هالة دافية وظل داخلي على حدود الصفحة.
  * ========================================================================== */
 .screen--reader {
-  background-image:
-    radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%),
+  background-image: radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%),
     radial-gradient(120% 110% at 50% 45%, rgba(0, 0, 0, 0) 58%, rgba(94, 64, 22, 0.1) 100%),
     var(--grain-light);
   background-attachment: fixed, fixed, scroll;
 }
 
 html[data-theme='dark'] .screen--reader {
-  background-image:
-    radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
+  background-image: radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
     radial-gradient(120% 110% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%),
     var(--grain-dark);
   background-attachment: fixed, fixed, scroll;
@@ -742,7 +695,7 @@ html[data-theme='dark'] .screen--reader {
  * ١٤. الشريط السفلي: ذهب على نبيتي، وعنصر نشط عليه زخرفة.
  * ========================================================================== */
 .nav {
-  background: linear-gradient(180deg, #55151f 0%, #3a0e18 100%);
+  background: linear-gradient(180deg, var(--oxblood) 0%, var(--oxblood-deep) 100%);
   border-top: 1px solid rgba(232, 207, 152, 0.38);
   backdrop-filter: none;
 }
@@ -768,7 +721,7 @@ html[data-theme='dark'] .nav__item[aria-current='page'] {
   top: -1px;
   width: 30px;
   height: 2px;
-  border-radius: 0 0 2px 2px;
+  border-radius: 0 0 0 0;
   background-image: var(--gold-leaf);
 }
 
@@ -853,17 +806,17 @@ html[data-reading-font='alexandria'] {
 }
 
 .paragraph {
-  font-size: calc(var(--reading-size, 19px) * var(--font-scale));
+  font-size: calc(var(--reading-size, var(--fs-reading)) * var(--font-scale));
   line-height: var(--reading-lh, 1.95);
 }
 
 .paragraph-coptic {
-  font-size: calc(var(--reading-size, 19px) * var(--font-scale) * 0.86);
+  font-size: calc(var(--reading-size, var(--fs-reading)) * var(--font-scale) * 0.86);
 }
 
 .settings__preview {
   font-family: var(--font-text);
-  font-size: calc(var(--reading-size, 19px) * 1.05);
+  font-size: calc(var(--reading-size, var(--fs-reading)) * 1.05);
   line-height: var(--reading-lh, 1.95);
 }
 
@@ -906,49 +859,49 @@ html[data-reading-font='alexandria'] {
 .font-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--s-1);
 }
 
 .font-group + .font-group {
-  margin-top: 14px;
+  margin-top: var(--s-3);
 }
 
 .font-group__label {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: var(--fs-2xs);
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ink-3);
-  padding-inline-start: 2px;
+  padding-inline-start: 0;
 }
 
 .font-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 10px 0 14px;
+  gap: var(--s-1);
+  margin: var(--s-2) 0 var(--s-3);
 }
 
 .font-opt {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
   border: 1px solid var(--rule-2);
-  border-radius: 4px;
+  border-radius: var(--r-1);
   background: var(--paper-2);
   text-align: start;
   color: var(--ink);
 }
 
 .font-opt__name {
-  font-size: 15px;
+  font-size: var(--fs-body-s);
   color: var(--ink-2);
 }
 
 .font-opt__sample {
-  font-size: 20px;
+  font-size: var(--fs-title-s);
   color: var(--ink);
   opacity: 0.85;
 }
@@ -963,8 +916,8 @@ html[data-reading-font='alexandria'] {
 }
 
 html[data-theme='dark'] .font-opt {
-  background: #121d2f;
-  border-color: #2b3b57;
+  background: var(--paper-2);
+  border-color: var(--rule-2);
 }
 
 html[data-theme='dark'] .font-opt.is-active {
@@ -1001,7 +954,7 @@ html[data-theme='dark'] .screen {
 .app-header::after {
   content: '';
   position: absolute;
-  inset-inline: 14px;
+  inset-inline: var(--s-3);
   bottom: -3px;
   height: 5px;
   background-image: var(--gold-leaf), var(--gold-leaf);
@@ -1030,7 +983,7 @@ html[data-theme='dark'] .screen {
 .prayers__intro,
 .continue {
   border: 1px solid var(--rule-2);
-  border-radius: 6px;
+  border-radius: var(--r-1);
   background-color: var(--paper-2);
   background-image: var(--grain-light);
   box-shadow: var(--shadow-card);
@@ -1046,8 +999,8 @@ html[data-theme='dark'] .search__hit,
 html[data-theme='dark'] .ledger,
 html[data-theme='dark'] .prayers__intro,
 html[data-theme='dark'] .continue {
-  background-color: #121d2f;
-  border-color: #2b3b57;
+  background-color: var(--paper-2);
+  border-color: var(--rule-2);
   background-image: var(--grain-dark);
 }
 
@@ -1076,7 +1029,7 @@ html[data-theme='dark'] .continue {
 /* الكارت بيبلع الرأس: لازم نفس تنفّس جوه الحدود عشان العنوان
    والملاحظة ما يلمسوش الخط الذهبي. */
 .screen .today__section > .today__section-head {
-  padding: 11px 14px 9px;
+  padding: var(--s-3) var(--s-3) var(--s-2);
 }
 
 /* اسم اللحن: أميري بيرسم اللامين في «اللحن» عمود واحد، فالكلمة تتقري
@@ -1105,15 +1058,15 @@ html[data-theme='dark'] .tasbeha__num {
   justify-content: center;
   width: 1.55em;
   height: 1.55em;
-  font-size: 64px;
+  font-size: var(--fs-dial);
   border: 1px solid var(--gold-soft);
   border-radius: 50%;
   background-color: rgba(176, 138, 60, 0.07);
 }
 
 html[data-theme='dark'] .tasbeha__num--zero {
-  border-color: #6b5a34;
-  background-color: rgba(201, 162, 76, 0.1);
+  border-color: var(--gold-700);
+  background-color: rgba(201, 162, 76, 0.05);
 }
 
 /* البحث: خانة بإطار، والنتيجة على ورق أفتح. */
@@ -1125,7 +1078,7 @@ html[data-theme='dark'] .tasbeha__num--zero {
 
 html[data-theme='dark'] .search__field {
   background-color: transparent;
-  border-bottom-color: #3d4d6b;
+  border-bottom-color: var(--rule-2);
 }
 
 /* ========================================================================== *
@@ -1138,34 +1091,32 @@ html[data-theme='dark'] .search__field {
   height: 32px;
   border: 1px solid transparent;
   border-radius: 50%;
-  background:
-    linear-gradient(var(--paper-2), var(--paper-2)) padding-box,
+  background: linear-gradient(var(--paper-2), var(--paper-2)) padding-box,
     var(--gold-leaf) border-box;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--fs-body-s);
   font-weight: 700;
   color: var(--accent);
   box-shadow: 0 0 0 2px var(--paper-2);
 }
 
 html[data-theme='dark'] .hour-row__num {
-  background:
-    linear-gradient(#121d2f, #121d2f) padding-box,
+  background: linear-gradient(var(--paper-2), var(--paper-2)) padding-box,
     var(--gold-leaf) border-box;
   color: var(--gold-bright);
-  box-shadow: 0 0 0 2px #121d2f;
+  box-shadow: 0 0 0 2px var(--paper-2);
 }
 
 /* صفحة الصلوات: الكارت بيبلع الرأس والصفوف، فمحتاجة تنفّس جوه الحدود —
    الميدالية والشرائح ما يلمسوش الإطار ولا يتقصّوا منه. */
 .screen--prayers .ledger {
-  padding: 14px 14px 8px;
+  padding: var(--s-3) var(--s-3) var(--s-2);
 }
 
 .screen--prayers .ledger__head {
-  padding: 0 2px 10px;
+  padding: 0 0 var(--s-2);
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--s-1) var(--s-3);
 }
 
 .screen--prayers .ledger__title {
@@ -1188,12 +1139,12 @@ html[data-theme='dark'] .hour-row__num {
 
 .screen--prayers .hour-row {
   grid-template-columns: 32px minmax(0, 1fr) 14px;
-  column-gap: 12px;
-  padding: 18px 14px 17px;
+  column-gap: var(--s-3);
+  padding: var(--s-4) var(--s-3) var(--s-4);
 }
 
 .screen--prayers .hour-row + .hour-row {
-  margin-top: 10px;
+  margin-top: var(--s-2);
 }
 
 /* سطر البيانات بيتقسم نصّين متساويين بدل ما كلمة واحدة تفضل لوحدها. */
@@ -1203,7 +1154,7 @@ html[data-theme='dark'] .hour-row__num {
 
 /* خطة الصلاة: الصفوف جوه كارت القسم، فمحتاجة هامش داخلي والميدالية ما تلمسش الحد. */
 .plan__row {
-  padding: 13px 14px;
+  padding: var(--s-3) var(--s-3);
 }
 
 .plan__row:last-child {
@@ -1214,7 +1165,7 @@ html[data-theme='dark'] .hour-row__num {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-  gap: 2px 10px;
+  gap: 0 var(--s-2);
   min-width: 0;
 }
 
@@ -1235,7 +1186,7 @@ html[data-theme='dark'] .hour-row__num {
 /* شرائح الدقايق في سطر واحد على أي عرض بدل ما واحدة تنزل لوحدها. */
 .plan__control {
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--s-2);
 }
 
 .plan__chip {
@@ -1252,8 +1203,7 @@ html[data-theme='dark'] .hour-row__num {
 .tasbeha__dial {
   background-color: var(--paper-2);
   background-image: var(--grain-light);
-  box-shadow:
-    0 0 0 1px var(--gold-soft),
+  box-shadow: 0 0 0 1px var(--gold-soft),
     inset 0 0 0 1px rgba(168, 130, 58, 0.25),
     var(--shadow-card);
 }
@@ -1273,8 +1223,8 @@ html[data-theme='dark'] .hour-row__num {
 .tasbeha__num {
   /* الرقم هو أهم حاجة في الشاشة: الصفر العربي نقطة، فبيكبر عشان يتقري
      رقم مش زخرفة. */
-  font-size: 84px;
-  line-height: 1;
+  font-size: var(--fs-dial);
+  line-height: var(--lh-dial);
 }
 
 .favorites__empty,
@@ -1285,9 +1235,9 @@ html[data-theme='dark'] .hour-row__num {
 .favorites__empty {
   display: grid;
   place-items: center;
-  gap: 10px;
-  padding: 28px 18px;
+  gap: var(--s-2);
+  padding: var(--s-6) var(--s-4);
   border: 1px dashed var(--rule-2);
-  border-radius: 8px;
+  border-radius: var(--r-2);
   text-align: center;
 }
