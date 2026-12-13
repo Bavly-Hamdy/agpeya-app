@@ -5,7 +5,7 @@
  * (`FIREBASE_CONFIG` فاضي). ده مقصود: مفيش ميزة بتتعرض للناس قبل ما تكون
  * شغالة، ومفيش نص بيوعد بحاجة مش موجودة.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Toggle } from './Toggle';
 import { useT } from '../hooks/useT';
 import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
@@ -51,9 +51,11 @@ export function SyncSection() {
     refresh();
   };
 
-  const run = async () => {
-    setBusy(true);
-    setStatus(t('syncWorking'));
+  const run = async (quiet = false) => {
+    if (!quiet) {
+      setBusy(true);
+      setStatus(t('syncWorking'));
+    }
     const outcome = await runSync({
       config: FIREBASE_CONFIG,
       uid: session.uid,
@@ -64,19 +66,43 @@ export function SyncSection() {
     });
     setBusy(false);
     if (outcome.status === 'done') {
-      setStatus(
-        outcome.result.errors.length > 0
-          ? t('syncFailed', { n: String(outcome.result.errors.length) })
-          : `${t('syncDone')} · ${t('syncDoneDetail', {
-              keys: String(outcome.result.keys),
-              pushed: String(outcome.result.pushed),
-              applied: String(outcome.result.applied),
-            })}`,
-      );
+      const { errors, keys, pushed, applied } = outcome.result;
+      if (errors.length > 0) {
+        // الرفض بيظهر بكوده بدل ما يتبلع، وبالنص الأصلي لو مفيش كود HTTP.
+        const code = /HTTP (\d{3})/.exec(errors[0]);
+        setStatus(
+          code
+            ? t('syncFailedCode', { n: String(errors.length), code: code[1] })
+            : `${t('syncFailed', { n: String(errors.length) })} — ${errors[0]}`,
+        );
+      } else if (pushed === 0 && applied === 0) {
+        setStatus(t('syncNothing'));
+      } else {
+        setStatus(
+          `${t('syncDone')} · ${t('syncDoneDetail', {
+            keys: String(keys),
+            pushed: String(pushed),
+            applied: String(applied),
+          })}`,
+        );
+      }
       return;
     }
     setStatus(outcome.status === 'signed-out' ? t('syncNeedsSignIn') : t('syncDone'));
   };
+
+  /**
+   * مزامنة تلقائية: أول ما القسم يفتح وهو شغّال ومسجّل دخول، وأول ما الدخول
+   * ينجح. من غير كده اللي بيسجّل الدخول ويمشي مفيش حاجة بتترفع، وده اللي حصل
+   * فعلًا: الحساب اتعمل ومفيش ولا مستند على السيرفر.
+   */
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current) return;
+    if (!state.enabled || !state.signedIn || busy) return;
+    autoRan.current = true;
+    void run(true);
+  }, [state.enabled, state.signedIn]);
 
   const removeServerCopy = async () => {
     setConfirmingDelete(false);
@@ -127,12 +153,15 @@ export function SyncSection() {
                     setBusy(true);
                     const result = await session.signIn();
                     setBusy(false);
-                    setStatus(
-                      result.ok
-                        ? null
-                        : `${t('syncSignInFailed')}${result.reason ? ` (${result.reason})` : ''}`,
-                    );
+                    if (!result.ok) {
+                      setStatus(`${t('syncSignInFailed')}${result.reason ? ` (${result.reason})` : ''}`);
+                      refresh();
+                      return;
+                    }
                     refresh();
+                    // أول مزامنة بتحصل لوحدها بعد الدخول مباشرة.
+                    autoRan.current = true;
+                    await run();
                   })();
                 }}
                 disabled={busy}
