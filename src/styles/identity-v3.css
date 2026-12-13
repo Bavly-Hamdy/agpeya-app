@@ -2893,3 +2893,111 @@ html[data-theme='dark'] .tasbeha__num--zero {
   order: 2;
   text-align: center;
 }
+
+/* ========================================================================== *
+ * ١٨. أرشيف آية اليوم: قايمة أيام، كل يوم كارت ورقه ومعه مرجع مزموره
+ * ========================================================================== */
+
+.screen--verses {
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + var(--s-6));
+}
+
+.verses__lead {
+  margin: var(--s-4) 0 var(--s-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-3);
+}
+
+.verses__pending {
+  margin: var(--s-4) 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.verses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.verses__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+}
+
+.verses__item:hover {
+  border-color: var(--gold-soft);
+}
+
+.verses__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.verses__day {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--gold-ink);
+}
+
+.verses__ref {
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+  unicode-bidi: isolate;
+}
+
+.verses__text {
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.verses__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  margin-top: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+html[data-theme='dark'] .verses__item {
+  background: var(--paper-2);
+  border-color: var(--rule-2);
+}
+
+/* سطر «أرشيف آية اليوم» في شاشة الطقس. */
+.today__archive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}

@@ -268,6 +268,13 @@ const ar = {
   verseReadFull: 'اقرأ المزمور كامل',
   verseNotifyPrompt: 'مفيش تنبيه متظبط لآية اليوم.',
   verseNotifySetup: 'ظبّط التنبيه',
+  versesTitle: 'أرشيف آية اليوم',
+  versesLead: 'آخر ٣٠ يوم من آيات اليوم، وكل واحدة من مزمور ورد يومها نفسه.',
+  versesEmpty: 'مفيش آيات متاحة للأيام اللي فاتت في النسخة دي.',
+  versesToday: 'النهاردة',
+  versesYesterday: 'إمبارح',
+  versesCount: '{n} يوم',
+  todayVersesLink: 'أرشيف آية اليوم',
 
   // مشاركة الصورة
   shareTitle: 'مشاركة الآية كصورة',
@@ -744,6 +751,13 @@ const en: Record<StringKey, string> = {
   verseReadFull: 'Read the full psalm',
   verseNotifyPrompt: 'No notification is set for the verse of the day.',
   verseNotifySetup: 'Set a time',
+  versesTitle: 'Verse archive',
+  versesLead: 'The last 30 daily verses, each one from that day\'s own psalm.',
+  versesEmpty: 'No past verses are available in this copy.',
+  versesToday: 'Today',
+  versesYesterday: 'Yesterday',
+  versesCount: '{n} days',
+  todayVersesLink: 'Verse archive',
 
   shareTitle: 'Share the verse as an image',
   shareFormat: 'Image size',

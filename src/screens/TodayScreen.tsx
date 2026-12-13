@@ -25,7 +25,8 @@ import type { Observance } from '../core/today/upcoming';
 import { displayDigits, formatDate, formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
-import { goBack } from '../router';
+import { ChevronIcon } from '../components/icons';
+import { goBack, navigate } from '../router';
 import { useSettings } from '../state/AppState';
 
 type State =
@@ -220,6 +221,11 @@ export function TodayScreen() {
           </p>
         </section>
       ) : null}
+
+      <button type="button" className="today__archive" onClick={() => navigate({ name: 'verses' })}>
+        <span>{t('todayVersesLink')}</span>
+        <ChevronIcon size={13} />
+      </button>
 
       <footer className="today__notes">
         <p>

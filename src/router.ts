@@ -6,6 +6,7 @@ export type Route =
   | { name: 'day' }
   | { name: 'favorites' }
   | { name: 'today' }
+  | { name: 'verses' }
   | { name: 'search' }
   | { name: 'plan' }
   | { name: 'settings' }
@@ -22,6 +23,7 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
   if (path === '') return { name: 'home' };
   if (path === 'today') return { name: 'today' };
+  if (path === 'verses') return { name: 'verses' };
   if (path === 'search') return { name: 'search' };
   if (path === 'plan') return { name: 'plan' };
   if (path === 'settings') return { name: 'settings' };
@@ -63,6 +65,8 @@ export function routeToHash(route: Route): string {
       return '#/favorites';
     case 'today':
       return '#/today';
+    case 'verses':
+      return '#/verses';
     case 'search':
       return '#/search';
     case 'plan':
