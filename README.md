@@ -5,7 +5,7 @@ The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens
 
 **آخر نسخة: 1.12.12** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.12.12/agpeya-1.12.12.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.12.12) · [ملاحظات الإصدار](releases/v1.12.12.md) · [تقرير النسخة](previews/v1.12.12/report.md)
 
-![الرئيسية](docs/screenshots/home-ar.png)
+<p align="center"><img src="docs/screenshots/home-ar.png" width="300" alt="الرئيسية"></p>
 
 ## التسطيب · Install
 
