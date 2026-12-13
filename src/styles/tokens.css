@@ -50,8 +50,10 @@
   --lh-body: 1.75;
 
   /** نص الصلاة في القارئ — أكبر من المتن العادي، وبسطر أوسع. */
-  --fs-reading: 19px;
-  --lh-reading: 2.05;
+  --fs-reading: 20px;
+  --lh-reading: 2;
+  /** عرض عمود القراءة: مش أوسع من كده مهما كانت الشاشة. */
+  --reading-measure: 44ch;
 
   --fs-title-s: 20px;
   --lh-title-s: 1.4;

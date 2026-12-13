@@ -2171,3 +2171,120 @@ html[data-theme='dark'] .screen--prayers .hour-row {
   background: var(--surface-raised);
   border-color: var(--surface-line);
 }
+
+/* ========================================================================== *
+ * ١١. المرحلة ٢ — شاشة القراءة: عمود نص مضبوط، عناوين أقسام، تنفّس، وحركة.
+ * ========================================================================== */
+
+/* عمود واحد للقراية: الهيدر والنص والنهاية على نفس العرض، ومتوسّطين على
+   الشاشات الكبيرة بدل ما السطر يطول لآخر الشاشة. */
+.screen--reader .reader-section__header,
+.screen--reader .reader-section__body,
+.screen--reader .reader-note,
+.screen--reader .reader-end {
+  max-width: var(--reading-measure);
+  margin-inline: auto;
+}
+
+/* كل قسم بيبدأ بمساحة تنفّس، والفاصل بقى خط ذهبي باهت بيتلاشى من الطرفين
+   بدل خط رمادي كامل بعرض الشاشة. */
+.screen--reader .reader-section {
+  position: relative;
+  border-top: 0;
+  padding-top: var(--s-10);
+}
+
+.screen--reader .reader-section:first-child {
+  padding-top: var(--s-4);
+}
+
+.screen--reader .reader-section + .reader-section::before {
+  content: '';
+  position: absolute;
+  top: var(--s-3);
+  inset-inline: 28%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule-2), transparent);
+}
+
+/* عنوان القسم: الرقم في طارة ذهبية مرفوعة، والعنوان أكبر، وتحته مسافة أوسع. */
+.screen--reader .reader-section__header {
+  margin-bottom: var(--s-6);
+}
+
+.screen--reader .reader-section__kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--s-3);
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--gold-ink);
+  font-size: var(--fs-label);
+  letter-spacing: 0;
+  box-shadow: var(--elev-1);
+}
+
+.screen--reader .reader-section__title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+
+/* الفقرات: مسافة أوسع بين فقرة والتانية، والسطر يفضل مريح للعين. */
+.screen--reader .reader-section__body {
+  gap: 1.1em;
+}
+
+.screen--reader .paragraph {
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------- سكرول مريح */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.screen--reader {
+  overscroll-behavior-y: contain;
+}
+
+/* القسم بيتثبّت تحت الهيدر اللاصق، فبنسيبه مساحة تساوي ارتفاعه. */
+.screen--reader .reader__section-slot {
+  scroll-margin-top: calc(84px + var(--safe-top));
+}
+
+/* ------------------------------------------- دخول الأقسام مع السكرول
+   بيتحرك مع السكرول نفسه (animation-timeline: view) بدل مستمع JS. لو
+   المتصفح مش داعمها، الأقسام بتظهر عادي زي ما هي. */
+@keyframes section-header-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .screen--reader .reader-section__header {
+      animation: section-header-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+  }
+}
+
+/* على أضيق عرض، عنوان الساعة تحت الاسم بيتقصّ (…). بنخفيه بدل ما يبان مقطوع،
+   واسم الصلاة لوحده بيكفي. */
+@media (max-width: 390px) {
+  .screen--reader .app-header__subtitle {
+    display: none;
+  }
+}
