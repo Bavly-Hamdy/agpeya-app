@@ -1209,6 +1209,7 @@ html[data-theme='dark'] .hour-row__num {
 }
 
 .tasbeha__dial::before {
+  inset: var(--s-5);
   border-color: var(--rule-2);
 }
 
@@ -1225,6 +1226,27 @@ html[data-theme='dark'] .hour-row__num {
      رقم مش زخرفة. */
   font-size: var(--fs-dial);
   line-height: var(--lh-dial);
+}
+
+/* الصفر العربي نقطة صغيرة؛ بنكبّره ونحطّه في قرص صغير عشان يبان رقم
+   مش شاشة فاضية. */
+.tasbeha__num--zero {
+  /* الصفر العربي نقطة، فبنرسمها نقطة كبيرة واضحة في قرص ذهبي بدل ما الشاشة
+     تبان فاضية. */
+  position: relative;
+  color: transparent;
+  font-size: calc(var(--fs-dial) * 0.95);
+}
+
+.tasbeha__num--zero::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0.44em;
+  height: 0.44em;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background-color: var(--accent);
 }
 
 .favorites__empty,

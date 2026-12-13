@@ -106,9 +106,9 @@ export function DailyVerseCard() {
 
       {state.status === 'ready' && state.result.status === 'not-in-corpus' ? (
         <p className="verse__pending">
-          {t('verseNotInCorpus', {
-            ref: referencesLine(state.result.refs, language),
-          })}
+          {t('verseNotInCorpusLead')}{' '}
+          <bdi className="verse__ref">{referencesLine(state.result.refs, language)}</bdi>{' '}
+          {t('verseNotInCorpusTail')}
         </p>
       ) : null}
 

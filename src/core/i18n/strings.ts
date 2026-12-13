@@ -260,8 +260,9 @@ const ar = {
   verseLoading: 'بنجهّز آية النهاردة…',
   verseNoDay: 'بيانات طقس السنة دي مش في النسخة، فمفيش آية النهاردة.',
   verseNoPsalm: 'ورد النهاردة مفيش فيه مزمور مسجّل في البيانات.',
-  verseNotInCorpus:
-    'ورد النهاردة ({ref}) مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
+  verseNotInCorpusLead: 'ورد النهاردة',
+  verseNotInCorpusTail:
+    'مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
   verseNotifyPrompt: 'مفيش تنبيه متظبط لآية اليوم.',
   verseNotifySetup: 'ظبّط التنبيه',
 
@@ -687,8 +688,9 @@ const en: Record<StringKey, string> = {
   verseLoading: 'Preparing today’s verse…',
   verseNoDay: 'This build has no liturgical data for this year, so there is no verse today.',
   verseNoPsalm: 'Today’s psalmody has no psalm recorded in the data.',
-  verseNotInCorpus:
-    'Today’s psalmody ({ref}) is not in this edition of the Agpeya, so there is no verse from it rather than substituting a different one.',
+  verseNotInCorpusLead: 'Today’s psalmody',
+  verseNotInCorpusTail:
+    'is not in this edition of the Agpeya, so there is no verse from it rather than substituting a different one.',
   verseNotifyPrompt: 'No notification is set for the verse of the day.',
   verseNotifySetup: 'Set a time',
 

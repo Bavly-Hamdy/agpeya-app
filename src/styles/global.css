@@ -362,9 +362,9 @@ html[lang='en'] .masthead__word {
 
 .continue__name {
   font-family: var(--font-text);
-  font-size: var(--fs-title);
-  font-weight: 700;
-  line-height: var(--lh-title);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: var(--lh-body);
   color: var(--ink);
 }
 
@@ -2569,6 +2569,9 @@ html[lang='en'] .today__coptic {
 .verse__ref {
   margin-top: var(--s-2);
   font-size: var(--fs-caption);
+  /* المرجع بيتعزل باتجاهه: أرقام ونقط وشرطات ما تقلبش الجملة العربية حواليه. */
+  unicode-bidi: isolate;
+  direction: rtl;
 }
 
 .verse__note,
