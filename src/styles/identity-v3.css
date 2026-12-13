@@ -1487,18 +1487,20 @@ html[data-theme='dark'] .dayrule {
  * ========================================================================== */
 
 /* ---- انتقال الشاشات: fade-through هادي بدل القطع ---- */
+/* المسرح بيفادّ بس، من غير transform: أي transform على أب بيخلّي
+   position: fixed بيتثبّت على الأب مش على الشاشة، وشريط أدوات القارئ
+   (حجم الخط، حفظ السطر، العدّاد) كان بينزل آخر الصفحة ومش بيبان خالص.
+   الحركة نفسها موجودة على .screen اللي جوه. */
 .stage {
-  animation: stage-in var(--dur-3, 260ms) var(--ease-out) both;
+  animation: stage-fade var(--dur-3, 260ms) var(--ease-out) both;
 }
 
-@keyframes stage-in {
+@keyframes stage-fade {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.994);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
@@ -2731,4 +2733,33 @@ html {
   .tasbeha__dial:active {
     transform: none;
   }
+}
+
+
+/* ========================================================================== *
+ * ١٤. عدّاد التسبيح عند الصفر
+ *     الصفر العربي نقطة، فكان بيبان كأن الشاشة فاضية. بقى نقطة كبيرة جوه
+ *     طارة ذهبية، والوحدة تحته بقت بحجم يتقري.
+ * ========================================================================== */
+
+.tasbeha__num--zero {
+  width: 1.75em;
+  height: 1.75em;
+  font-size: calc(var(--fs-dial) * 1.06);
+  border-width: 1.5px;
+  background-color: rgba(176, 138, 60, 0.11);
+}
+
+.tasbeha__num--zero::after {
+  width: 0.62em;
+  height: 0.62em;
+}
+
+html[data-theme='dark'] .tasbeha__num--zero {
+  background-color: rgba(201, 162, 76, 0.09);
+}
+
+.tasbeha__unit {
+  font-size: 13px;
+  color: var(--ink-2);
 }
