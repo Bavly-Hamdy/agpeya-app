@@ -464,6 +464,10 @@ const ar = {
   tasbehaReset: 'ابدأ الدورة من الأول',
   tasbehaResetAll: 'تصفير الكل',
   tasbehaHint: 'العدّاد بيتحفظ لوحده، فلو قفلت التطبيق وفتحته تاني هتلاقيه زي ما هو.',
+  tasbehaStatToday: 'النهاردة',
+  tasbehaStatWeek: 'آخر ٧ أيام',
+  tasbehaStatMonth: 'آخر ٣٠ يوم',
+  tasbehaStatStreak: 'أيام متتابعة',
 
   // وضع الصلاة
   keepAwakeTitle: 'الشاشة ما تنامش',
@@ -927,6 +931,10 @@ const en: Record<StringKey, string> = {
   tasbehaReset: 'Restart the round',
   tasbehaResetAll: 'Reset all',
   tasbehaHint: 'The counter is saved as you go, so it is still here after you close the app.',
+  tasbehaStatToday: 'Today',
+  tasbehaStatWeek: 'Last 7 days',
+  tasbehaStatMonth: 'Last 30 days',
+  tasbehaStatStreak: 'Day streak',
 
   keepAwakeTitle: 'Keep the screen awake',
   keepAwakeToggle: 'Keep the screen on while reading',

@@ -1058,6 +1058,45 @@ html[data-theme='dark'] .tasbeha__ring .fill {
   font-variant-numeric: tabular-nums;
 }
 
+.tasbeha__stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin: var(--s-5) 0 0;
+  padding: var(--s-3) var(--s-2);
+  border-top: 1px solid var(--rule-2);
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.tasbeha__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+}
+
+.tasbeha__stat dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.tasbeha__stat dd {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--fs-title-s);
+  font-weight: 700;
+  color: var(--oxblood);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme='dark'] .tasbeha__stat dd {
+  color: var(--gold-bright);
+}
+
 .tasbeha__hint {
   margin-top: var(--s-4);
   font-family: var(--font-ui);
