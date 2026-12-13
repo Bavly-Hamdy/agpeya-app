@@ -1,0 +1,171 @@
+{
+ "source": "st-takla.org Arabic Agpeya pages",
+ "checkedAt": "2026-12-13",
+ "hours": {
+  "prime": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_01_Prime_.html",
+   "sections": 20,
+   "exact": 10,
+   "variants": [
+    2,
+    3,
+    5,
+    6,
+    11,
+    12,
+    14,
+    24,
+    66,
+    69
+   ],
+   "citations": [
+    [
+     "prime-05",
+     "البولس (أفسس 4: 1 – 5 )"
+    ],
+    [
+     "prime-27",
+     "الإنجيل (يوحنا 1 : 1 – 17)"
+    ]
+   ]
+  },
+  "terce": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_03_Terce_.html",
+   "sections": 13,
+   "exact": 12,
+   "variants": [
+    22
+   ],
+   "citations": [
+    [
+     "terce-17",
+     "الإنجيل (يوحنا 14 : 15 – 26 )"
+    ]
+   ]
+  },
+  "sext": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_06_Sext_.html",
+   "sections": 13,
+   "exact": 9,
+   "variants": [
+    66,
+    69,
+    84,
+    92
+   ],
+   "citations": [
+    [
+     "sext-17",
+     "الإنجيل ( متى 5 : 1 – 16 )"
+    ]
+   ]
+  },
+  "none": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_09_None_.html",
+   "sections": 13,
+   "exact": 12,
+   "variants": [
+    100
+   ],
+   "citations": [
+    [
+     "none-17",
+     "الإنجيل (لوقا 9 : 10 - 17)"
+    ]
+   ]
+  },
+  "vespers": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_11_Vespers_.html",
+   "sections": 13,
+   "exact": 13,
+   "variants": [],
+   "citations": [
+    [
+     "vespers-17",
+     "الإنجيل ( لوقا 4 : 38 – 41 )."
+    ]
+   ]
+  },
+  "compline": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_12_Compline_.html",
+   "sections": 13,
+   "exact": 13,
+   "variants": [],
+   "citations": [
+    [
+     "compline-17",
+     "الإنجيل ( لوقا 2 : 25 – 32 )"
+    ]
+   ]
+  },
+  "veil": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Viel_.html",
+   "sections": 30,
+   "exact": 24,
+   "variants": [
+    6,
+    12,
+    24,
+    66,
+    69,
+    22
+   ],
+   "citations": [
+    [
+     "veil-34",
+     "الإنجيل ( يوحنا 6 : 15 – 23 )"
+    ]
+   ]
+  },
+  "midnight1": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Midnight_.html",
+   "sections": 10,
+   "exact": 7,
+   "variants": [
+    3,
+    12,
+    69
+   ],
+   "citations": [
+    [
+     "midnight1-15",
+     "الإنجيل ( متى 25 : 1 – 13 )"
+    ]
+   ]
+  },
+  "midnight2": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Midnight_.html",
+   "sections": 11,
+   "exact": 11,
+   "variants": [],
+   "citations": [
+    [
+     "midnight2-15",
+     "الإنجيل ( لوقا 7 : 36 – 50 )"
+    ]
+   ]
+  },
+  "midnight3": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Midnight_.html",
+   "sections": 13,
+   "exact": 13,
+   "variants": [],
+   "citations": [
+    [
+     "midnight3-17",
+     "الإنجيل ( لوقا 12 : 32 – 46 )"
+    ],
+    [
+     "midnight3-27",
+     "الإنجيل ( لوقا 2 : 29 – 32 )"
+    ]
+   ]
+  }
+ },
+ "totals": {
+  "sections": 149,
+  "exact": 124,
+  "variants": 25,
+  "notFound": 0
+ }
+}
