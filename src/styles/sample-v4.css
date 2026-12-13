@@ -714,6 +714,18 @@ html[data-theme='dark'] .today__fastday {
   color: var(--gold-bright);
 }
 
+.today-teaser__day {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+html[data-theme='dark'] .today-teaser__day {
+  color: var(--gold-bright);
+}
+
 .fasts-link {
   display: flex;
   align-items: baseline;
