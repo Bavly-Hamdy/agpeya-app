@@ -356,10 +356,10 @@ export function FastScreen() {
                     <div className="fasts__goal">
                       <p className="fasts__goal-line">
                         {progress.done
-                          ? t('fastsGoalDone', { n: formatNumber(progress.target, language) })
+                          ? t('fastsGoalDone', { days: daysLabel(progress.target, language, t) })
                           : t('fastsGoalLine', {
                               done: formatNumber(progress.logged, language),
-                              target: formatNumber(progress.target, language),
+                              days: daysLabel(progress.target, language, t),
                             })}
                       </p>
                       <ProgressBar
