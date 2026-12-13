@@ -1101,6 +1101,80 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   background-color: var(--gold-bright);
 }
 
+.fasts__week {
+  margin-top: var(--s-6);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 28%, transparent);
+  border-radius: var(--r-2);
+  background-color: color-mix(in srgb, var(--gold-ink) 6%, transparent);
+}
+
+.fasts__week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.fasts__week-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-ui);
+  color: var(--oxblood);
+}
+
+.fasts__week-count {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.fasts__week-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s-2);
+}
+
+.fasts__week-dot {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ink-3) 14%, transparent);
+}
+
+.fasts__week-dot--fast {
+  background-color: color-mix(in srgb, var(--gold-ink) 34%, transparent);
+}
+
+.fasts__week-dot--logged {
+  background-color: var(--oxblood);
+}
+
+.fasts__week-dot--today {
+  outline: 1.5px solid var(--gold-ink);
+  outline-offset: 2px;
+}
+
+html[data-theme='dark'] .fasts__week {
+  border-color: rgba(230, 200, 143, 0.28);
+  background-color: rgba(230, 200, 143, 0.06);
+}
+
+html[data-theme='dark'] .fasts__week-title {
+  color: var(--gold-bright);
+}
+
+html[data-theme='dark'] .fasts__week-dot {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme='dark'] .fasts__week-dot--fast {
+  background-color: rgba(230, 200, 143, 0.38);
+}
+
+html[data-theme='dark'] .fasts__week-dot--logged {
+  background-color: var(--gold-bright);
+}
+
 .fasts__month-compare {
   margin-top: var(--s-1);
   font-family: var(--font-ui);

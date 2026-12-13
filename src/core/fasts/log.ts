@@ -4,7 +4,7 @@
  * ده سجل خاص بصاحبه: بيتخزن على الجهاز بس، ومش بيتزامن ومش بيتبعت لأي حد.
  * الأيام بتتسجل بالتاريخ الميلادي (YYYY-MM-DD) — نفس صيغة التقويم في التطبيق.
  */
-import { daysBetween } from '../dates/iso';
+import { daysBetween, shiftISO } from '../dates/iso';
 
 export const FAST_LOG_STORAGE_KEY = 'agpeya.fastlog.v1';
 
@@ -100,4 +100,11 @@ export function compareLogged(
 ): { delta: number; dir: 'up' | 'down' | 'same' } {
   const delta = current - previous;
   return { delta, dir: delta > 0 ? 'up' : delta < 0 ? 'down' : 'same' };
+}
+
+/** آخر `count` يوم لحد النهاردة (الأقدم الأول، والنهاردة آخر واحد). */
+export function lastDays(todayISO: string, count: number): string[] {
+  const out: string[] = [];
+  for (let i = count - 1; i >= 0; i -= 1) out.push(shiftISO(todayISO, -i));
+  return out;
 }

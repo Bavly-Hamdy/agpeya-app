@@ -742,6 +742,15 @@ test('سجل الصوم: مقارنة الشهر باللي قبله', () => {
   assert.deepEqual(fastLog.compareLogged(0, 0), { delta: 0, dir: 'same' });
 });
 
+
+test('سجل الصوم: آخر ٧ أيام', () => {
+  const week = fastLog.lastDays('2026-12-13', 7);
+  assert.equal(week.length, 7);
+  assert.equal(week[0], '2026-12-07');
+  assert.equal(week[6], '2026-12-13');
+  assert.equal(fastLog.lastDays('2026-01-02', 3)[0], '2025-12-31'); // بيعبر رأس السنة
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

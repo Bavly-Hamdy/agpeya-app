@@ -3,7 +3,7 @@ import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
-import { compareLogged, countLogged, fastLogStreaks, isLogged } from '../core/fasts/log';
+import { compareLogged, countLogged, fastLogStreaks, isLogged, lastDays } from '../core/fasts/log';
 import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
@@ -134,6 +134,18 @@ export function FastScreen() {
   );
   const selectedLogged = selectedDay ? isLogged(fastLog, selectedDay) : false;
   const streaks = fastLogStreaks(fastLog, todayISO);
+  // شريط آخر ٧ أيام: كل يوم بيتعلّم لو كان صوم، وبيتلوّن لو إنت سجلته.
+  const week = lastDays(todayISO, 7).map((iso) => {
+    const mark = marks.get(iso);
+    return {
+      iso,
+      fast: Boolean(mark && (mark.seasonal || mark.weekly)),
+      logged: isLogged(fastLog, iso),
+      today: iso === todayISO,
+      label: formatDate(iso, language),
+    };
+  });
+  const weekLogged = week.filter((day) => day.logged).length;
   const activeRun = allRuns.find((run) => run.state === 'active') ?? null;
   const activeLogged = activeRun ? countLogged(fastLog, activeRun.start, todayISO) : 0;
   const monthName = useMemo(
@@ -279,6 +291,40 @@ export function FastScreen() {
           </section>
         );
       })}
+
+      {complete ? (
+        <section className="fasts__week">
+          <div className="fasts__week-head">
+            <h2 className="fasts__week-title">{t('fastsWeekTitle')}</h2>
+            <span className="fasts__week-count">
+              {weekLogged > 0
+                ? t('fastsWeekCount', {
+                    n: formatNumber(weekLogged, language),
+                    total: formatNumber(week.length, language),
+                  })
+                : t('fastsWeekNone')}
+            </span>
+          </div>
+          <div className="fasts__week-dots" role="list">
+            {week.map((day) => (
+              <span
+                role="listitem"
+                key={`wd-${day.iso}`}
+                title={day.label}
+                aria-label={`${day.label}${day.logged ? ' ✓' : ''}`}
+                className={[
+                  'fasts__week-dot',
+                  day.fast ? 'fasts__week-dot--fast' : '',
+                  day.logged ? 'fasts__week-dot--logged' : '',
+                  day.today ? 'fasts__week-dot--today' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {complete ? (
         <section className="fasts__month">
