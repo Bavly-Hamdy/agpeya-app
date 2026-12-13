@@ -385,3 +385,125 @@
   color: var(--ink);
   font-weight: 500;
 }
+
+/* ------------------------------------------------------- المفضلة عندي (١.١١.١٩) */
+
+.favhours__toggle {
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}
+
+.favhours__hint,
+.favhours__empty {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-3);
+}
+
+.favhours__list {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+
+.favhours__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.favhours__row:last-child {
+  border-bottom: 0;
+}
+
+.favhours__open {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-2) 0;
+  background: none;
+  border: 0;
+  text-align: start;
+}
+
+.favhours__name {
+  font-family: var(--font-text);
+  font-size: var(--fs-body-s);
+  color: var(--ink);
+}
+
+.favhours__go {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+.favhours__tools {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.favhours__tool {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}
+
+.favhours__tool:disabled {
+  opacity: 0.4;
+}
+
+.favhours__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.favhours__chip {
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}
+
+.favhours__chip.is-on {
+  border-color: var(--gold-500, var(--gold));
+  border-width: 2px;
+  background-color: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.favhours__reset {
+  margin-top: var(--s-3);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--oxblood);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  text-decoration: underline;
+}

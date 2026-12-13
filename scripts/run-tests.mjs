@@ -23,6 +23,7 @@ const entries = {
   markfilter: 'src/core/marks/filter.ts',
   backup: 'src/core/backup/backup.ts',
   psalms: 'src/core/psalms/plan.ts',
+  favhours: 'src/core/prayers/order.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -41,6 +42,7 @@ const yearly = await import(path.join(out, 'yearly.mjs'));
 const markfilter = await import(path.join(out, 'markfilter.mjs'));
 const backup = await import(path.join(out, 'backup.mjs'));
 const psalms = await import(path.join(out, 'psalms.mjs'));
+const favhours = await import(path.join(out, 'favhours.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -346,6 +348,28 @@ test('قراءة خطة تالفة بترجع الافتراضي', () => {
   assert.deepEqual(psalms.parsePsalmPlan('{"done":[1,1,999,"x"]}').done, [1]);
 });
 
+
+// ---- المفضلة عندي: قراءة، تبديل، وترتيب
+const VALID = ['prime', 'terce', 'sext', 'none', 'vespers'];
+test('مفضلة فاضية = ليستة فاضية', () => {
+  assert.deepEqual(favhours.parseFavorites(null, VALID), []);
+  assert.deepEqual(favhours.parseFavorites('مش JSON', VALID), []);
+  assert.deepEqual(favhours.parseFavorites('{"a":1}', VALID), []);
+});
+test('المفضلة بتتنضف: تكرار وأسماء غريبة وأرقام بتتشال', () =>
+  assert.deepEqual(favhours.parseFavorites('["prime","غريب","prime",7,"sext"]', VALID), ['prime', 'sext']));
+test('التبديل بيضيف ويشيل وبيحترم الحد', () => {
+  assert.deepEqual(favhours.toggleFavorite([], 'prime', VALID), ['prime']);
+  assert.deepEqual(favhours.toggleFavorite(['prime'], 'prime', VALID), []);
+  assert.deepEqual(favhours.toggleFavorite(['prime'], 'غريب', VALID), ['prime']);
+  assert.equal(favhours.toggleFavorite(['a', 'b', 'c', 'd', 'e', 'f'], 'prime', VALID).length, 6);
+});
+test('الترتيب بيتحرك لفوق ولتحت وبيقف عند الطرف', () => {
+  assert.deepEqual(favhours.moveFavorite(['prime', 'sext', 'none'], 'sext', -1), ['sext', 'prime', 'none']);
+  assert.deepEqual(favhours.moveFavorite(['prime', 'sext', 'none'], 'sext', 1), ['prime', 'none', 'sext']);
+  assert.deepEqual(favhours.moveFavorite(['prime', 'sext'], 'prime', -1), ['prime', 'sext']);
+  assert.deepEqual(favhours.moveFavorite(['prime', 'sext'], 'none', 1), ['prime', 'sext']);
+});
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);
