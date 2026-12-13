@@ -104,8 +104,10 @@ export type HourId =
   | 'none'
   | 'vespers'
   | 'compline'
-  | 'midnight'
   | 'veil'
+  | 'midnight1'
+  | 'midnight2'
+  | 'midnight3'
   /** صلوات أخرى: قسم مستقل مش ساعة، لكن بيمرّ على نفس المخطط والتحقق. */
   | 'other';
 
@@ -116,8 +118,10 @@ export const HOUR_IDS: readonly HourId[] = [
   'none',
   'vespers',
   'compline',
-  'midnight',
   'veil',
+  'midnight1',
+  'midnight2',
+  'midnight3',
   'other',
 ] as const;
 

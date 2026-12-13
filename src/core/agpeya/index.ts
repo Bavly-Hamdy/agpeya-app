@@ -73,7 +73,9 @@ const HOUR_LOADERS: Record<HourId, () => Promise<unknown>> = {
   none: () => import('./hours/none.json'),
   vespers: () => import('./hours/vespers.json'),
   compline: () => import('./hours/compline.json'),
-  midnight: () => import('./hours/midnight.json'),
+  midnight1: () => import('./hours/midnight1.json'),
+  midnight2: () => import('./hours/midnight2.json'),
+  midnight3: () => import('./hours/midnight3.json'),
   veil: () => import('./hours/veil.json'),
   other: () => import('./hours/other.json'),
 };
