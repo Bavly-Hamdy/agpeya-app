@@ -36,6 +36,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- اختصار «الساعة الحالية» من الضغطة الطويلة على الأيقونة. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
+            <!-- الرابط الداخلي اللي الاختصار بيفتحه؛ مقفول على التطبيق نفسه. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="agpeya" android:host="hour" />
+            </intent-filter>
+
         </activity>
 
 

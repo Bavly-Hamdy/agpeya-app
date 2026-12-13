@@ -37,6 +37,8 @@ const entries = {
   imagePdf: 'src/core/pdf/imagePdf.ts',
   logPage: 'src/core/fasts/logPage.ts',
   prayerTimer: 'src/core/reading/prayerTimer.ts',
+  currentHour: 'src/core/agpeya/currentHour.ts',
+  agpeyaIndex: 'src/core/agpeya/index.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -69,6 +71,8 @@ const fastGoal = await import(path.join(out, 'fastGoal.mjs'));
 const imagePdf = await import(path.join(out, 'imagePdf.mjs'));
 const logPage = await import(path.join(out, 'logPage.mjs'));
 const prayerTimer = await import(path.join(out, 'prayerTimer.mjs'));
+const currentHour = await import(path.join(out, 'currentHour.mjs'));
+const agpeyaIndex = await import(path.join(out, 'agpeyaIndex.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -1017,6 +1021,25 @@ test('المؤقت: المدة بتتقص على المدى المسموح', () 
   assert.equal(prayerTimer.clampMinutes(500), 180);
   assert.equal(prayerTimer.clampMinutes(Number.NaN), 1);
   assert.equal(prayerTimer.clampMinutes(12.4), 12);
+});
+
+test('الساعة الحالية: آخر ساعة بدأت قبل دلوقتي', () => {
+  const hours = agpeyaIndex.HOUR_IDS.map((id) => {
+    const summary = agpeyaIndex.getHourSummary(id);
+    return { id, minutes: summary ? clock.clockMinutes(summary.time) : null };
+  }).filter((item) => item.minutes !== null);
+  const at = (h, m) => currentHour.currentHourId(new Date(2026, 11, 13, h, m));
+  for (const [h, m] of [[6, 30], [9, 5], [12, 0], [15, 45], [18, 10], [21, 30], [23, 50]]) {
+    const id = at(h, m);
+    const picked = hours.find((item) => item.id === id);
+    assert.ok(picked, 'الساعة ' + id + ' لازم تكون من الفهرس');
+    const now = h * 60 + m;
+    const started = hours.filter((item) => item.minutes <= now);
+    if (started.length > 0) {
+      const latest = started.reduce((a, b) => (b.minutes > a.minutes ? b : a));
+      assert.equal(picked.minutes, latest.minutes, 'الساعة عند ' + h + ':' + m);
+    }
+  }
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

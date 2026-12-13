@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  اختصارات الضغطة الطويلة على أيقونة التطبيق.
+  الاختصار بيفتح التطبيق على رابط داخلي agpeya://hour/now، والتطبيق نفسه
+  بيحوّله للساعة اللي وقتها الآن (src/platform/currentHourShortcut.ts).
+  مفيش أي صلاحية زيادة: ده intent جوه التطبيق نفسه.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="current_hour"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_current_hour_short"
+        android:shortcutLongLabel="@string/shortcut_current_hour_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="${applicationId}"
+            android:targetClass="com.agpeya.hours.MainActivity"
+            android:data="agpeya://hour/now" />
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>

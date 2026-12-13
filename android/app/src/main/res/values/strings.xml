@@ -11,4 +11,6 @@
     <string name="widget_remaining_minutes">باقي %1$s د</string>
     <string name="widget_remaining_hours">باقي %1$s س %2$s د</string>
     <string name="widget_next_format">بعدها: %s</string>
+    <string name="shortcut_current_hour_short">الساعة الحالية</string>
+    <string name="shortcut_current_hour_long">افتح الساعة الحالية</string>
 </resources>

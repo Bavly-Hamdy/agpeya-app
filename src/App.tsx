@@ -26,6 +26,7 @@ import { useNotificationRoutes } from './hooks/useNotificationRoutes';
 import { useDailyVerseNotifications } from './hooks/useDailyVerseNotifications';
 import { useHourReminders } from './hooks/useHourReminders';
 import { useAndroidBackButton } from './hooks/useAndroidBackButton';
+import { installCurrentHourShortcut } from './platform/currentHourShortcut';
 import { useT } from './hooks/useT';
 
 function AppShell() {
@@ -33,6 +34,8 @@ function AppShell() {
   useDocumentChrome();
   useNotificationRoutes();
   useAndroidBackButton();
+  // اختصار «الساعة الحالية» على شاشة الموبايل بيفتح التطبيق على `agpeya://hour/now`.
+  useEffect(() => installCurrentHourShortcut(), []);
   const verseReminderStatus = useDailyVerseNotifications();
   const hourReminderStatus = useHourReminders();
   const hydrated = useHydrated();
