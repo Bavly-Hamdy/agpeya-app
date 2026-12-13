@@ -120,6 +120,96 @@
   font-size: 13px;
 }
 
+/* بحث جوه نص الساعة: شريط رفيع تحت شريط القراءة، والنص نفسه ما بيتغيّرش —
+   الفقرة اللي فيها الكلمة بتضيء لحظة بس. */
+/* بحث جوه نص الساعة: بياخد مكان الهيدر وهو مفتوح (شريط واحد)، والنص نفسه
+   ما بيتغيّرش — الفقرة اللي فيها الكلمة بتضيء لحظة بس. */
+.reader-search {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: calc(var(--safe-top) + var(--s-2)) var(--pad) var(--s-2);
+  background: var(--oxblood);
+  border-bottom: 1px solid var(--gold-ink);
+}
+
+.reader-search__input {
+  flex: 1 1 100px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px var(--s-3);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 45%, transparent);
+  border-radius: var(--r-1);
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-s);
+  color: var(--paper);
+}
+
+.reader-search__input::placeholder {
+  color: var(--on-oxblood-dim, rgba(248, 238, 216, 0.65));
+}
+
+.reader-search__count {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--on-oxblood-dim, rgba(248, 238, 216, 0.8));
+  white-space: nowrap;
+}
+
+.reader-search__btn {
+  min-height: 42px;
+  padding: 6px var(--s-2);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 40%, transparent);
+  border-radius: var(--r-1);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-bright);
+  cursor: pointer;
+}
+
+.reader-search__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reader-search__btn--step {
+  min-width: 42px;
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 0;
+}
+
+.reader-search__btn--close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+}
+
+/* على ٣٢٠ الشريط بيلف سطرين: خانة البحث فوق، والعدّاد والأزرار تحتها —
+   عشان الكلمة اللي بتدوّر عليها تفضل باينة. */
+@media (max-width: 380px) {
+  .reader-search {
+    flex-wrap: wrap;
+  }
+
+  .reader-search__input {
+    flex: 1 1 100%;
+  }
+}
+
+/* إضاءة الفقرة اللي البحث نطّ ليها — لون الورق الذهبي نفسه، مش لون جديد. */
+.paragraph-wrap--hit {
+  background: color-mix(in srgb, var(--gold-ink) 18%, transparent);
+  border-radius: var(--r-1);
+  transition: background 240ms ease;
+}
+
 .fav__filters {
   display: flex;
   gap: var(--s-2);

@@ -2,7 +2,7 @@ import { formatNumber } from '../core';
 import { FontStepper } from './FontStepper';
 import { IconButton } from './IconButton';
 import { Segmented } from './Segmented';
-import { ArrowUpIcon, BookmarkFilledIcon, BookmarkIcon, MoonIcon, ShareIcon, SunIcon } from './icons';
+import { ArrowUpIcon, BookmarkFilledIcon, BookmarkIcon, MoonIcon, SearchIcon, ShareIcon, SunIcon } from './icons';
 import { useIsDark } from '../hooks/useIsDark';
 import { useT } from '../hooks/useT';
 import { useSettings, useSettingsActions } from '../state/AppState';
@@ -18,6 +18,10 @@ interface ReaderToolbarProps {
   onShare?: () => void;
   /** رجوع لأول الصلاة؛ بيظهر في الشريط من أول ما تدخل. */
   onBackToTop?: () => void;
+  /** بحث جوه نص الساعة الحالية؛ غيابه يعني الشاشة مابتدوّرش. */
+  onSearch?: () => void;
+  /** البحث مفتوح؟ */
+  searchOpen?: boolean;
 }
 
 /** شريط القراءة: لغة، حجم خط، مظهر، حفظ السطر، وعدّاد الموضع. */
@@ -28,6 +32,8 @@ export function ReaderToolbar({
   lineSaved = false,
   onShare,
   onBackToTop,
+  onSearch,
+  searchOpen = false,
 }: ReaderToolbarProps) {
   const t = useT();
   const { language, fontStep } = useSettings();
@@ -65,6 +71,11 @@ export function ReaderToolbar({
       {onShare ? (
         <IconButton label={t('a11yShareSection')} onClick={onShare}>
           <ShareIcon size={16} />
+        </IconButton>
+      ) : null}
+      {onSearch ? (
+        <IconButton label={t('readerSearch')} onClick={onSearch} pressed={searchOpen}>
+          <SearchIcon size={16} />
         </IconButton>
       ) : null}
       <IconButton label={t('a11yToggleTheme')} onClick={() => setThemeMode(isDark ? 'light' : 'dark')}>

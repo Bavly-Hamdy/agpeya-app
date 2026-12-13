@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -28,6 +28,8 @@ import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
 import { CloseIcon, ListIcon, ListenIcon, MarkIcon, MoonIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
+import { findInHour } from '../core/search/inHour';
+import type { InHourParagraph } from '../core/search/inHour';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
@@ -42,6 +44,8 @@ type LoadState =
   | { status: 'error'; message: string };
 
 const SAVE_DEBOUNCE_MS = 600;
+/** لمدة إضاءة الفقرة اللي البحث نطّ ليها. */
+const HIT_FLASH_MS = 1800;
 /** نسبة من ارتفاع الشاشة تُعتبر "السطر الحالي" */
 const ACTIVE_LINE_RATIO = 0.3;
 
@@ -71,6 +75,10 @@ export function HourScreen({
   const [audioOpen, setAudioOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
+  // بحث جوه نص الساعة: بنطّ للفقرة اللي فيها الكلمة بدل ما نفلتر النص.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchAt, setSearchAt] = useState(0);
   const [pending, setPending] = useState<PendingSelection | null>(null);
   // التحديد بيتخزّن في ref كمان: ضغطة الزرار بتلغي التحديد قبل ما الـ click يوصل.
   const pendingRef = useRef<PendingSelection | null>(null);
@@ -635,6 +643,51 @@ export function HourScreen({
     );
   };
 
+  // فقرات الساعة الحالية كنص واحد لكل فقرة، بنفس ترتيب الصلاة.
+  const searchParagraphs = useMemo<InHourParagraph[]>(() => {
+    if (state.status !== 'ready') return [];
+    const out: InHourParagraph[] = [];
+    state.hour.sections.forEach((section, sectionIndex) => {
+      section.paragraphs.forEach((paragraph, paragraphIndex) => {
+        const resolved = resolveParagraphText(paragraph, language);
+        if (!resolved || resolved.fellBack) return;
+        const text = logicalText(resolved.text);
+        if (text.trim().length === 0) return;
+        out.push({ sectionIndex, paragraphIndex, text });
+      });
+    });
+    return out;
+  }, [state, language]);
+
+  const searchMatches = useMemo(
+    () => (searchQuery.trim().length === 0 ? [] : findInHour(searchParagraphs, searchQuery)),
+    [searchParagraphs, searchQuery],
+  );
+
+  /** بينطّ للفقرة اللي فيها الكلمة ويضيئها لحظة — النص نفسه ما بيتغيّرش. */
+  const jumpToMatch = useCallback((match: { sectionIndex: number; paragraphIndex: number } | undefined) => {
+    if (!match) return;
+    const node = document.querySelector<HTMLElement>(
+      `.paragraph-wrap[data-section="${match.sectionIndex}"][data-p="${match.paragraphIndex}"]`,
+    );
+    if (!node) return;
+    node.scrollIntoView({ block: 'center', behavior: 'auto' });
+    node.classList.add('paragraph-wrap--hit');
+    window.setTimeout(() => node.classList.remove('paragraph-wrap--hit'), HIT_FLASH_MS);
+  }, []);
+
+  // أول ما الكلمة تتكتب، بنروح لأول نتيجة على طول.
+  useEffect(() => {
+    if (searchQuery.trim().length === 0) {
+      setSearchAt(0);
+      return;
+    }
+    setSearchAt(0);
+    jumpToMatch(searchMatches[0]);
+    // عمدًا بنعتمد على النص بس: أي إعادة رسم تانية ما لازم تنقّل المستخدم.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
+
   // شريط «علّم» بيتحط فوق أول سطر من التحديد؛ لو مفيش مساحة فوقه ينزل تحته
   // بمسافة كفاية، وعمره ما يغطي النص المحدد.
   useEffect(() => {
@@ -763,6 +816,7 @@ export function HourScreen({
           ))}
         </div>
       ) : null}
+      {searchOpen ? null : (
       <AppHeader
         sticky
         onBack={goBack}
@@ -794,6 +848,70 @@ export function HourScreen({
           ) : null
         }
       />
+      )}
+
+      {searchOpen ? (
+        <div className="reader-search" role="search">
+          <input
+            className="reader-search__input"
+            type="search"
+            dir="auto"
+            value={searchQuery}
+            placeholder={t('readerSearchPlaceholder')}
+            aria-label={t('readerSearchPlaceholder')}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          <span className="reader-search__count" role="status">
+            {searchQuery.trim().length === 0
+              ? ''
+              : searchMatches.length === 0
+                ? t('readerSearchNone')
+                : t('readerSearchCount', {
+                    n: formatNumber(searchAt + 1, language),
+                    total: formatNumber(searchMatches.length, language),
+                  })}
+          </span>
+          <button
+            type="button"
+            className="reader-search__btn reader-search__btn--step"
+            aria-label={t('readerSearchPrev')}
+            disabled={searchMatches.length === 0}
+            onClick={() => {
+              if (searchMatches.length === 0) return;
+              const prev = (searchAt - 1 + searchMatches.length) % searchMatches.length;
+              setSearchAt(prev);
+              jumpToMatch(searchMatches[prev]);
+            }}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+          <button
+            type="button"
+            className="reader-search__btn reader-search__btn--step"
+            aria-label={t('readerSearchNext')}
+            disabled={searchMatches.length === 0}
+            onClick={() => {
+              if (searchMatches.length === 0) return;
+              const next = (searchAt + 1) % searchMatches.length;
+              setSearchAt(next);
+              jumpToMatch(searchMatches[next]);
+            }}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button
+            type="button"
+            className="reader-search__btn reader-search__btn--close"
+            aria-label={t('readerSearchClose')}
+            onClick={() => {
+              setSearchOpen(false);
+              setSearchQuery('');
+            }}
+          >
+            <CloseIcon size={15} />
+          </button>
+        </div>
+      ) : null}
 
       {state.status === 'ready' && remaining > 0 ? (
         <p className="reader-remaining">
@@ -970,7 +1088,16 @@ export function HourScreen({
         lineSaved={Boolean(activeMark)}
         onShare={state.status === 'ready' ? shareActiveSection : undefined}
         onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onSearch={() => {
+          setSearchOpen((open) => {
+            // أول ما البحث يتفتح بنروح لأول الصفحة عشان الشريط يبان تحت العنوان.
+            if (!open) window.scrollTo({ top: 0, behavior: 'auto' });
+            return !open;
+          });
+        }}
+        searchOpen={searchOpen}
       />
+
 
       {saveStatus ? (
         <div className="toast toast--status">
