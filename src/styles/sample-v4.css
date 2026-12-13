@@ -109,7 +109,7 @@
 .screen--favorites .fav {
   padding: var(--s-4);
   border: var(--border-rule);
-  border-radius: var(--r-3);
+  border-radius: var(--r-card);
   background-color: var(--paper-2);
   box-shadow: var(--shadow-1);
 }
@@ -171,4 +171,16 @@
   transition-duration: var(--dur-1), var(--dur-1), var(--dur-2), var(--dur-1);
   transition-timing-function: var(--ease-out);
   }
+}
+
+/* --------------------------------------------------------------------------
+ * توحيد أسطح الكروت (آخر ملف، فمفيش حاجة بتغلبه):
+ * كل كارت حدّه --rule-2 وخلفيته --paper-2، والفواصل الداخلية --rule،
+ * والإطار الذهبي المتدرّج للأسطح المهمة بس (nowcard، مجموعات الإعدادات).
+ * -------------------------------------------------------------------------- */
+.hour-row,
+.screen--prayers .hour-row,
+.screen--favorites .fav {
+  border-color: var(--rule-2);
+  background-color: var(--paper-2);
 }

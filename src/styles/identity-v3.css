@@ -363,9 +363,9 @@ html[data-theme='dark'] .screen--settings {
   position: relative;
 }
 
+/* عنوان صفحة الإعدادات بنفس مقاس عناوين باقي الشاشات (كان ٢٤px لوحده). */
 .screen--settings .app-header__title {
   font-family: var(--font-display);
-  font-size: var(--fs-title);
 }
 
 .screen--settings .group {
@@ -1362,7 +1362,7 @@ html[data-theme='dark'] .dayrule {
 .continue,
 .nowcard,
 .card {
-  border-radius: var(--r-3);
+  border-radius: var(--r-card);
 }
 
 /* حالات اللمس: كل عنصر تفاعلي بيدّي رد فعل واضح تحت الصباع. */
@@ -1577,7 +1577,7 @@ html[data-theme='dark'] .group {
 }
 
 .group {
-  border-radius: var(--r-3);
+  border-radius: var(--r-card);
 }
 
 /* شريط التحديد العائم بيقف فوق الشريط السفلي الجديد. */
@@ -3039,3 +3039,6 @@ html[data-theme='dark'] .verses__item {
   font-family: var(--font-ui);
   font-size: var(--fs-label);
 }
+
+/* عنوان قسم في شاشة = 20px عريض. ليبل صغير جوه كارت = 11px ذهبي.
+   الاتنين مش نفس الحاجة، فمتحاولش توحّدهم على بعض. */

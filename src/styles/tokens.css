@@ -159,7 +159,8 @@
   --surface: var(--paper-2);
   /** سطح الكارت المرفوع: أفتح من الورق عشان الظل يبان تحته. */
   --surface-raised: #fffdf7;
-  --surface-line: #e2d3b6;
+  /* نفس --rule: كان فيه لونين متطابقين تقريبًا لنفس الحد. */
+  --surface-line: var(--rule);
   --nav-bg: var(--paper-2);
   --oxblood: var(--wine-700);
   --oxblood-deep: var(--wine-800);
@@ -198,7 +199,7 @@ html[data-theme='dark'] {
 
   --surface: var(--paper-2);
   --surface-raised: #251d16;
-  --surface-line: #4a3e30;
+  --surface-line: var(--rule);
   --nav-bg: #221b14;
 
   --oxblood: #3a0f18;
