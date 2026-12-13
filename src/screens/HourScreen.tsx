@@ -33,7 +33,7 @@ import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
-import { useMarks, useMarksActions, useReadingActions, useSettings } from '../state/AppState';
+import { useMarks, useMarksActions, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 
 type LoadState =
   | { status: 'loading' }
@@ -54,7 +54,8 @@ export function HourScreen({
   mark?: string;
 }) {
   const t = useT();
-  const { language, fontStep, keepAwake } = useSettings();
+  const { language, fontStep, keepAwake, prayerScroll } = useSettings();
+  const { setPrayerScroll } = useSettingsActions();
   const { savePosition, progressFor } = useReadingActions();
   const marks = useMarks();
   const { add: addMark, setNote } = useMarksActions();
@@ -84,6 +85,54 @@ export function HourScreen({
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   /** الشاشة بتفضل صاحية في القارئ طول ما الإعداد مفتوح، أو في وضع الصلاة. */
   const stayAwake = prayerMode || keepAwake;
+
+  /**
+   * تمرير تلقائي في وضع الصلاة: الصفحة بتمشي لوحدها بسرعة يختارها المستخدم.
+   * أي لمسة من المستخدم بتوقّفه مؤقتًا (٣ ثواني) وبعدها بيكمّل من مكانه،
+   * عشان لو حب يقرأ سطر بالراحة ما يلاقيش الصفحة سبقته.
+   */
+  const scrollPausedUntil = useRef(0);
+  useEffect(() => {
+    if (!prayerMode || prayerScroll === 'off') return;
+    const speed = prayerScroll === 'slow' ? 10 : prayerScroll === 'medium' ? 20 : 34;
+    let frame = 0;
+    let last = performance.now();
+    let carry = 0;
+    const step = (now: number) => {
+      const dt = Math.min(now - last, 100);
+      last = now;
+      if (now >= scrollPausedUntil.current) {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        if (window.scrollY < max - 1) {
+          carry += (speed * dt) / 1000;
+          const whole = Math.floor(carry);
+          if (whole > 0) {
+            window.scrollBy(0, whole);
+            carry -= whole;
+          }
+        }
+      }
+      frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [prayerMode, prayerScroll]);
+
+  useEffect(() => {
+    if (!prayerMode) return;
+    const hold = () => {
+      scrollPausedUntil.current = performance.now() + 3000;
+    };
+    window.addEventListener('touchstart', hold, { passive: true });
+    window.addEventListener('pointerdown', hold, { passive: true });
+    window.addEventListener('wheel', hold, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', hold);
+      window.removeEventListener('pointerdown', hold);
+      window.removeEventListener('wheel', hold);
+    };
+  }, [prayerMode]);
 
   /**
    * وضع الصلاة: نص بس والشاشة مابتقفلش. قفل الشاشة بيتبعت من المتصفح/الويب-فيو
@@ -667,6 +716,28 @@ export function HourScreen({
         >
           <CloseIcon size={14} />
         </button>
+      ) : null}
+      {prayerMode ? (
+        <div className="prayer-scroll" role="group" aria-label={t('a11yPrayerScroll')}>
+          {(
+            [
+              ['off', t('prayerScrollOff')],
+              ['slow', t('prayerScrollSlow')],
+              ['medium', t('prayerScrollMedium')],
+              ['fast', t('prayerScrollFast')],
+            ] as const
+          ).map(([speed, label]) => (
+            <button
+              key={speed}
+              type="button"
+              className={prayerScroll === speed ? 'prayer-scroll__btn is-on' : 'prayer-scroll__btn'}
+              aria-pressed={prayerScroll === speed}
+              onClick={() => setPrayerScroll(speed)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       ) : null}
       <AppHeader
         sticky

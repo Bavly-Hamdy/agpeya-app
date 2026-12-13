@@ -14,6 +14,7 @@ import {
   type CardStyle,
   type ReadingFont,
   type SectionNumerals,
+  type PrayerScroll,
 } from '../core';
 import { browserStorage } from '../platform/storage';
 import { MarksStore } from '../core/marks/store';
@@ -97,6 +98,7 @@ export interface SettingsActions {
   setCardStyle: (style: CardStyle) => void;
   setReadingFont: (font: ReadingFont) => void;
   setSectionNumerals: (numerals: SectionNumerals) => void;
+  setPrayerScroll: (speed: PrayerScroll) => void;
   toggleHourReminder: (hourId: HourId) => void;
   increaseFontStep: () => void;
   decreaseFontStep: () => void;
@@ -117,6 +119,7 @@ export function useSettingsActions(): SettingsActions {
       setCardStyle: settings.setCardStyle,
       setReadingFont: settings.setReadingFont,
       setSectionNumerals: settings.setSectionNumerals,
+      setPrayerScroll: settings.setPrayerScroll,
       toggleHourReminder: settings.toggleHourReminder,
       increaseFontStep: settings.increaseFontStep,
       decreaseFontStep: settings.decreaseFontStep,

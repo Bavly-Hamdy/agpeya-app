@@ -490,6 +490,12 @@ const ar = {
   keepAwakeHint: 'بتقفل القفل التلقائي طول ما إنت بتقرأ. تقدر تقفلها لو بتفضّل الشاشة تنام لوحدها.',
 
   prayerMode: 'وضع الصلاة',
+  prayerScrollLabel: 'التمرير التلقائي',
+  prayerScrollOff: 'إيقاف',
+  prayerScrollSlow: 'بطيء',
+  prayerScrollMedium: 'متوسط',
+  prayerScrollFast: 'سريع',
+  a11yPrayerScroll: 'سرعة التمرير التلقائي',
   a11yPrayerMode: 'وضع الصلاة: نص بس والشاشة مابتقفلش',
   prayerExit: 'إنهاء وضع الصلاة',
 } as const;
@@ -971,6 +977,12 @@ const en: Record<StringKey, string> = {
   keepAwakeHint: 'Stops the screen from sleeping while you read. Turn it off if you prefer the screen to sleep on its own.',
 
   prayerMode: 'Prayer mode',
+  prayerScrollLabel: 'Auto-scroll',
+  prayerScrollOff: 'Off',
+  prayerScrollSlow: 'Slow',
+  prayerScrollMedium: 'Medium',
+  prayerScrollFast: 'Fast',
+  a11yPrayerScroll: 'Auto-scroll speed',
   a11yPrayerMode: 'Prayer mode: text only, screen stays awake',
   prayerExit: 'Exit prayer mode',
 };

@@ -54,7 +54,14 @@ export interface Settings {
   readingFont: ReadingFont;
   /** شكل أرقام الأقسام في الميداليات. */
   sectionNumerals: SectionNumerals;
+  /** تمرير تلقائي في وضع الصلاة: مقفول أو بسرعة من تلاتة. */
+  prayerScroll: PrayerScroll;
 }
+
+/** سرعات تمرير وضع الصلاة. */
+export type PrayerScroll = 'off' | 'slow' | 'medium' | 'fast';
+
+export const PRAYER_SCROLLS: readonly PrayerScroll[] = ['off', 'slow', 'medium', 'fast'];
 
 export const DEFAULT_SETTINGS: Settings = {
   language: 'ar',
@@ -68,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cardStyle: 'b',
   readingFont: 'amiri',
   sectionNumerals: 'arabic',
+  prayerScroll: 'off',
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -125,6 +133,10 @@ export function parseSettings(raw: string | null): Settings {
     ? (parsed.sectionNumerals as SectionNumerals)
     : 'arabic';
 
+  const prayerScroll: PrayerScroll = (PRAYER_SCROLLS as readonly unknown[]).includes(parsed.prayerScroll)
+    ? (parsed.prayerScroll as PrayerScroll)
+    : 'off';
+
   return {
     language,
     themeMode,
@@ -137,6 +149,7 @@ export function parseSettings(raw: string | null): Settings {
     cardStyle,
     readingFont,
     sectionNumerals,
+    prayerScroll,
   };
 }
 
@@ -151,7 +164,8 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.hourReminderMuted.join(',') === b.hourReminderMuted.join(',') &&
     a.cardStyle === b.cardStyle &&
     a.readingFont === b.readingFont &&
-    a.sectionNumerals === b.sectionNumerals
+    a.sectionNumerals === b.sectionNumerals &&
+    a.prayerScroll === b.prayerScroll
   );
 }
 
@@ -222,6 +236,10 @@ export class SettingsStore {
 
   setSectionNumerals = (sectionNumerals: SectionNumerals): void => {
     this.update({ ...this.state, sectionNumerals });
+  };
+
+  setPrayerScroll = (prayerScroll: PrayerScroll): void => {
+    this.update({ ...this.state, prayerScroll });
   };
 
   setKeepAwake = (keepAwake: boolean): void => {
