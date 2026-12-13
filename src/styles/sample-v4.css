@@ -1031,6 +1031,15 @@ html[data-theme='dark'] .fasts__year-title {
 }
 
 .fasts__year-month {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+
   display: flex;
   flex-direction: column;
   gap: 4px;

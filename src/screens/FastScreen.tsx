@@ -342,7 +342,8 @@ export function FastScreen() {
           </div>
           <div className="fasts__year-grid">
             {yearMap.months.map((month) => (
-              <div
+              <button
+                type="button"
                 className={[
                   'fasts__year-month',
                   month.seasonal ? 'fasts__year-month--seasonal' : '',
@@ -351,6 +352,8 @@ export function FastScreen() {
                   .filter(Boolean)
                   .join(' ')}
                 key={`ym-${month.month}`}
+                onClick={() => setMonthView({ year: month.year, month: month.month })}
+                aria-label={monthShort[month.month - 1]}
               >
                 <span className="fasts__year-label">{monthShort[month.month - 1]}</span>
                 <div className="fasts__year-cells">
@@ -372,7 +375,7 @@ export function FastScreen() {
                     ),
                   )}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
           <p className="fasts__month-note">
