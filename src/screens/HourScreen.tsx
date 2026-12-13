@@ -34,6 +34,12 @@ import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
 import { personalPace, remainingMinutes, WORDS_PER_MINUTE } from '../core/reading/timeEstimate';
+import {
+  TIMER_CHOICES,
+  clockLabel,
+  remainingMs,
+  suggestMinutes,
+} from '../core/reading/prayerTimer';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useReading, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
@@ -79,6 +85,11 @@ export function HourScreen({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchAt, setSearchAt] = useState(0);
+  // مؤقت «صلّي معايا»: عدّاد هادي جوّه القارئ، من غير صوت ولا إشعار.
+  const [timerPick, setTimerPick] = useState(false);
+  const [timerEnd, setTimerEnd] = useState<number | null>(null);
+  const [timerMinutes, setTimerMinutes] = useState(0);
+  const [timerNow, setTimerNow] = useState(() => Date.now());
   const [pending, setPending] = useState<PendingSelection | null>(null);
   // التحديد بيتخزّن في ref كمان: ضغطة الزرار بتلغي التحديد قبل ما الـ click يوصل.
   const pendingRef = useRef<PendingSelection | null>(null);
@@ -643,6 +654,28 @@ export function HourScreen({
     );
   };
 
+  const startTimer = useCallback((minutes: number) => {
+    setTimerMinutes(minutes);
+    setTimerEnd(Date.now() + minutes * 60_000);
+    setTimerNow(Date.now());
+    setTimerPick(false);
+  }, []);
+
+  // العدّاد بيدق كل ثانية وهو شغال بس، ولما يخلص بيقول «خلص الوقت» بهدوء.
+  useEffect(() => {
+    if (timerEnd === null) return;
+    const tick = () => {
+      const now = Date.now();
+      setTimerNow(now);
+      if (now >= timerEnd) {
+        setTimerEnd(null);
+        setSaveStatus(t('timerDone'));
+      }
+    };
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [timerEnd, t]);
+
   // فقرات الساعة الحالية كنص واحد لكل فقرة، بنفس ترتيب الصلاة.
   const searchParagraphs = useMemo<InHourParagraph[]>(() => {
     if (state.status !== 'ready') return [];
@@ -913,6 +946,62 @@ export function HourScreen({
         </div>
       ) : null}
 
+      {timerPick || timerEnd !== null ? (
+        <div className="prayer-timer" role="group" aria-label={t('timerTitle')}>
+          {timerEnd === null ? (
+            <>
+              <span className="prayer-timer__label">{t('timerPickLabel')}</span>
+              {TIMER_CHOICES.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className="prayer-timer__chip"
+                  onClick={() => startTimer(minutes)}
+                >
+                  {formatNumber(minutes, language)}
+                </button>
+              ))}
+              {remaining > 0 ? (
+                <button
+                  type="button"
+                  className="prayer-timer__chip prayer-timer__chip--suggest"
+                  onClick={() => startTimer(suggestMinutes(remaining))}
+                >
+                  {t('timerSuggest', { n: formatNumber(suggestMinutes(remaining), language) })}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="prayer-timer__close"
+                aria-label={t('cancel')}
+                onClick={() => setTimerPick(false)}
+              >
+                <CloseIcon size={15} />
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="prayer-timer__clock" aria-live="off">
+                {displayDigits(clockLabel(remainingMs(timerEnd, timerNow)), language)}
+              </span>
+              <span className="prayer-timer__label">
+                {t('timerRunning', { n: formatNumber(timerMinutes, language) })}
+              </span>
+              <button
+                type="button"
+                className="prayer-timer__stop"
+                onClick={() => {
+                  setTimerEnd(null);
+                  setSaveStatus(null);
+                }}
+              >
+                {t('timerStop')}
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+
       {state.status === 'ready' && remaining > 0 ? (
         <p className="reader-remaining">
           {remaining === 1
@@ -1096,6 +1185,8 @@ export function HourScreen({
           });
         }}
         searchOpen={searchOpen}
+        onTimer={() => setTimerPick((pick) => !pick)}
+        timerOn={timerEnd !== null}
       />
 
 

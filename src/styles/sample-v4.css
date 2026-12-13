@@ -114,14 +114,94 @@
   box-shadow: var(--shadow-1);
 }
 
-.screen--favorites /* عنوان فرعي في الهيدر: ١١px بتخلّي ٥ تقرا ٠ (نفس مشكلة ٤ و٣ في عدّاد
+/* عنوان فرعي في الهيدر: ١١px بتخلّي ٥ تقرا ٠ (نفس مشكلة ٤ و٣ في عدّاد
    الصوم)، والرقم ده رقم حقيقي على الشاشة فلازم يتقرا. ١٣px بيفرّقهم. */
 .app-header__subtitle {
   font-size: 13px;
 }
 
-/* بحث جوه نص الساعة: شريط رفيع تحت شريط القراءة، والنص نفسه ما بيتغيّرش —
-   الفقرة اللي فيها الكلمة بتضيء لحظة بس. */
+/* مؤقت «صلّي معايا»: شريط رفيع فوق النص، والعدّاد هو أوسع حاجة فيه. */
+.prayer-timer {
+  position: sticky;
+  top: 0;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  padding: var(--s-2) var(--pad);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.prayer-timer__label {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.prayer-timer__chip {
+  min-height: 42px;
+  min-width: 44px;
+  padding: 6px var(--s-3);
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-s);
+  color: var(--oxblood);
+  cursor: pointer;
+}
+
+.prayer-timer__chip--suggest {
+  border-style: dashed;
+  font-size: var(--fs-caption);
+}
+
+.prayer-timer__clock {
+  font-family: var(--font-ui);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--oxblood);
+  letter-spacing: 0.02em;
+}
+
+.prayer-timer__stop,
+.prayer-timer__close {
+  min-height: 42px;
+  padding: 6px var(--s-3);
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  border-radius: var(--r-1);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+  cursor: pointer;
+}
+
+.prayer-timer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+html[data-theme='dark'] .prayer-timer {
+  border-bottom-color: rgba(230, 200, 143, 0.3);
+}
+
+html[data-theme='dark'] .prayer-timer__chip,
+html[data-theme='dark'] .prayer-timer__stop,
+html[data-theme='dark'] .prayer-timer__close {
+  border-color: rgba(230, 200, 143, 0.45);
+  color: var(--gold-bright);
+}
+
+html[data-theme='dark'] .prayer-timer__clock {
+  color: var(--gold-bright);
+}
+
 /* بحث جوه نص الساعة: بياخد مكان الهيدر وهو مفتوح (شريط واحد)، والنص نفسه
    ما بيتغيّرش — الفقرة اللي فيها الكلمة بتضيء لحظة بس. */
 .reader-search {

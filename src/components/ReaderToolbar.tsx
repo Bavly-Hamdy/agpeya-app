@@ -2,7 +2,7 @@ import { formatNumber } from '../core';
 import { FontStepper } from './FontStepper';
 import { IconButton } from './IconButton';
 import { Segmented } from './Segmented';
-import { ArrowUpIcon, BookmarkFilledIcon, BookmarkIcon, MoonIcon, SearchIcon, ShareIcon, SunIcon } from './icons';
+import { ArrowUpIcon, BookmarkFilledIcon, BookmarkIcon, MoonIcon, SearchIcon, ShareIcon, SunIcon, TimerIcon } from './icons';
 import { useIsDark } from '../hooks/useIsDark';
 import { useT } from '../hooks/useT';
 import { useSettings, useSettingsActions } from '../state/AppState';
@@ -22,6 +22,10 @@ interface ReaderToolbarProps {
   onSearch?: () => void;
   /** البحث مفتوح؟ */
   searchOpen?: boolean;
+  /** مؤقت «صلّي معايا»؛ غيابه يعني الشاشة ماعندهاش مؤقت. */
+  onTimer?: () => void;
+  /** المؤقت شغال؟ */
+  timerOn?: boolean;
 }
 
 /** شريط القراءة: لغة، حجم خط، مظهر، حفظ السطر، وعدّاد الموضع. */
@@ -34,6 +38,8 @@ export function ReaderToolbar({
   onBackToTop,
   onSearch,
   searchOpen = false,
+  onTimer,
+  timerOn = false,
 }: ReaderToolbarProps) {
   const t = useT();
   const { language, fontStep } = useSettings();
@@ -76,6 +82,11 @@ export function ReaderToolbar({
       {onSearch ? (
         <IconButton label={t('readerSearch')} onClick={onSearch} pressed={searchOpen}>
           <SearchIcon size={16} />
+        </IconButton>
+      ) : null}
+      {onTimer ? (
+        <IconButton label={t('timerTitle')} onClick={onTimer} pressed={timerOn}>
+          <TimerIcon size={16} />
         </IconButton>
       ) : null}
       <IconButton label={t('a11yToggleTheme')} onClick={() => setThemeMode(isDark ? 'light' : 'dark')}>

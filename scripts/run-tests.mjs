@@ -36,6 +36,7 @@ const entries = {
   fastGoal: 'src/core/fasts/goal.ts',
   imagePdf: 'src/core/pdf/imagePdf.ts',
   logPage: 'src/core/fasts/logPage.ts',
+  prayerTimer: 'src/core/reading/prayerTimer.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -67,6 +68,7 @@ const fastBackup = await import(path.join(out, 'fastBackup.mjs'));
 const fastGoal = await import(path.join(out, 'fastGoal.mjs'));
 const imagePdf = await import(path.join(out, 'imagePdf.mjs'));
 const logPage = await import(path.join(out, 'logPage.mjs'));
+const prayerTimer = await import(path.join(out, 'prayerTimer.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -992,6 +994,29 @@ test('صفحات تصدير السجل', () => {
   );
   assert.equal(plain.blocks[0].days.length, 1);
   assert.equal(plain.blocks[0].days[0].mark, 'مش يوم صوم');
+});
+
+test('المؤقت: الباقي ما بيرجعش سالب', () => {
+  assert.equal(prayerTimer.remainingMs(1000, 1500), 0);
+  assert.equal(prayerTimer.remainingMs(60000, 15000), 45000);
+});
+test('المؤقت: العرض د:ث من غير صفر زيادة', () => {
+  assert.equal(prayerTimer.clockLabel(0), '0:00');
+  assert.equal(prayerTimer.clockLabel(59000), '0:59');
+  assert.equal(prayerTimer.clockLabel(60000), '1:00');
+  assert.equal(prayerTimer.clockLabel(15 * 60000 + 7000), '15:07');
+});
+test('المؤقت: التقدير مقرّب لأقرب ٥ دقايق و٥ على الأقل', () => {
+  assert.equal(prayerTimer.suggestMinutes(0), 5);
+  assert.equal(prayerTimer.suggestMinutes(3), 5);
+  assert.equal(prayerTimer.suggestMinutes(7.2), 10);
+  assert.equal(prayerTimer.suggestMinutes(19), 20);
+});
+test('المؤقت: المدة بتتقص على المدى المسموح', () => {
+  assert.equal(prayerTimer.clampMinutes(0), 1);
+  assert.equal(prayerTimer.clampMinutes(500), 180);
+  assert.equal(prayerTimer.clampMinutes(Number.NaN), 1);
+  assert.equal(prayerTimer.clampMinutes(12.4), 12);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

@@ -242,6 +242,17 @@ export function BookmarkFilledIcon(props: IconProps) {
   );
 }
 
+/** ساعة رملية/عدّاد: دائرة بسهمين — بيتستخدم لمؤقت الصلاة. */
+export function TimerIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="13" r="7.4" />
+      <path d="M12 9.4V13l2.4 1.6" />
+      <path d="M9.6 3.4h4.8" />
+    </Svg>
+  );
+}
+
 export function ShareIcon(props: IconProps) {
   return (
     <Svg {...props}>
