@@ -106,6 +106,10 @@ export function FastScreen() {
                 <p className="fasts__left">
                   {t('fastsLeft', { n: formatNumber(run.remaining ?? 0, language) })}
                 </p>
+                <p className="fasts__break">
+                  <span className="fasts__break-label">{t('fastsStartedLabel')}</span>
+                  {formatDate(run.start, language)}
+                </p>
                 {breakDay ? (
                   <p className="fasts__break">
                     <span className="fasts__break-label">{t('fastsBreakLabel')}</span>
@@ -116,14 +120,22 @@ export function FastScreen() {
             ) : active ? (
               <p className="fasts__left">{t('fastsLoading')}</p>
             ) : (
-              <p className="fasts__left">
-                {run.start === run.end
-                  ? formatDate(run.start, language)
-                  : t('fastsDates', {
-                      from: formatDate(run.start, language),
-                      to: formatDate(run.end, language),
-                    })}
-              </p>
+              <>
+                <p className="fasts__left">
+                  {run.start === run.end
+                    ? formatDate(run.start, language)
+                    : t('fastsDates', {
+                        from: formatDate(run.start, language),
+                        to: formatDate(run.end, language),
+                      })}
+                </p>
+                {breakDay ? (
+                  <p className="fasts__break">
+                    <span className="fasts__break-label">{t('fastsBreakLabel')}</span>
+                    {localizedText(breakDay.label, language)} · {formatDate(breakDay.date, language)}
+                  </p>
+                ) : null}
+              </>
             )}
           </section>
         );
