@@ -12,6 +12,36 @@ import { downloadBlob } from './share';
 
 export type BackupSaveResult = 'shared' | 'downloaded' | 'cancelled' | 'failed';
 
+/** نفس مسار الحفظ، بس لملف ثنائي جاهز كـbase64 (زي PDF). */
+export async function saveBinaryFile(
+  base64: string,
+  filename: string,
+  title: string,
+  mimeType = 'application/pdf',
+): Promise<BackupSaveResult> {
+  if (!Capacitor.isNativePlatform()) {
+    try {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      downloadBlob(new Blob([bytes], { type: mimeType }), filename);
+      return 'downloaded';
+    } catch {
+      return 'failed';
+    }
+  }
+  try {
+    const path = `backup/${filename}`;
+    await Filesystem.writeFile({ path, data: base64, directory: Directory.Cache, recursive: true });
+    const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
+    await Share.share({ title, dialogTitle: title, files: [uri] });
+    return 'shared';
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return /cancel/i.test(message) ? 'cancelled' : 'failed';
+  }
+}
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

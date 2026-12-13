@@ -1344,6 +1344,11 @@ html[data-theme='dark'] .fasts__share {
   color: var(--ink-3);
 }
 
+/* آخر زرار في الصف بياخد العرض كله لو الصف فيه مكان فاضي. */
+.fasts__month-actions > :last-child {
+  grid-column: 1 / -1;
+}
+
 /* منتقي ملف الاستعادة مخفي — الزرار هو اللي بيفتحه. */
 .fasts__file {
   position: absolute;

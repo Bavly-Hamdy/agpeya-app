@@ -33,6 +33,8 @@ export interface LogPageOptions {
   language: 'ar' | 'en';
   marks: Map<string, FastMark>;
   today: string;
+  /** تاريخ التصدير بلغة الواجهة وأرقامها (مش ISO — الـISO بيتقلب في العرض). */
+  todayLabel: string;
   monthName: (year: number, month: number) => string;
   /** اسم اليوم بالكامل، زي «الخميس ٣ ديسمبر». */
   dayLabel: (iso: string) => string;
@@ -52,13 +54,13 @@ export function markLabel(mark: FastMark | undefined, ar: boolean): string {
  * أيام من غير نوع صوم معروف بتظهر من غير العلامة بدل ما تختفي.
  */
 export function buildLogPage(state: FastLogState, options: LogPageOptions): LogPage {
-  const { language, marks, today, monthName, dayLabel, number } = options;
+  const { language, marks, today, todayLabel, monthName, dayLabel, number } = options;
   const ar = language === 'ar';
   const days = [...state.days].sort();
   const streaks = fastLogStreaks(state, today);
 
   const meta = [
-    ar ? `تاريخ التصدير: ${today}` : `Exported: ${today}`,
+    ar ? `تاريخ التصدير: ${todayLabel}` : `Exported: ${todayLabel}`,
     ar ? `عدد الأيام: ${number(days.length)}` : `Days: ${number(days.length)}`,
   ];
   if (streaks.longest > 0) {

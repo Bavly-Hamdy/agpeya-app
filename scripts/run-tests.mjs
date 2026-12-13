@@ -34,6 +34,8 @@ const entries = {
   readTime: 'src/core/reading/timeEstimate.ts',
   fastBackup: 'src/core/fasts/backupLog.ts',
   fastGoal: 'src/core/fasts/goal.ts',
+  imagePdf: 'src/core/pdf/imagePdf.ts',
+  logPage: 'src/core/fasts/logPage.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -63,6 +65,8 @@ const fastExport = await import(path.join(out, 'fastExport.mjs'));
 const readTime = await import(path.join(out, 'readTime.mjs'));
 const fastBackup = await import(path.join(out, 'fastBackup.mjs'));
 const fastGoal = await import(path.join(out, 'fastGoal.mjs'));
+const imagePdf = await import(path.join(out, 'imagePdf.mjs'));
+const logPage = await import(path.join(out, 'logPage.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -918,6 +922,76 @@ test('طول كل صوم = التواريخ المعروضة', () => {
       }
     }
   }
+});
+
+test('ملف PDF من صور', () => {
+  const fake = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const pdf = imagePdf.imagesToPdf([
+    { jpeg: fake, pixelWidth: 1240, pixelHeight: 1754 },
+    { jpeg: fake, pixelWidth: 1240, pixelHeight: 1754 },
+  ]);
+  const text = new TextDecoder('latin1').decode(pdf);
+  assert.ok(text.startsWith('%PDF-1.4'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  assert.ok(text.includes('/Count 2'));
+  assert.ok(text.includes('/MediaBox [0 0 595.28 841.89]'));
+  assert.ok(text.includes('/Filter /DCTDecode'));
+  // جدول xref: كل موضع لازم يبدأ بكائن «N 0 obj»
+  const startxref = Number(text.slice(text.lastIndexOf('startxref') + 9).trim().split('\n')[0]);
+  assert.ok(startxref > 0);
+  const xref = text.slice(startxref).split('\n').slice(3); // xref + «0 N» + المدخل الحر
+  let number = 1;
+  for (const line of xref) {
+    if (!/^\d{10} 00000 n $/.test(line)) break;
+    const offset = Number(line.slice(0, 10));
+    assert.ok(text.slice(offset, offset + `${number} 0 obj`.length) === `${number} 0 obj`, `كائن ${number}`);
+    number += 1;
+  }
+  assert.equal(number - 1, 8); // كتالوج + صفحات + ٣ كائنات لكل صفحة
+  // صفحة واحدة لو مفيش صفحات خالص
+  assert.ok(new TextDecoder('latin1').decode(imagePdf.imagesToPdf([])).includes('/Count 1'));
+});
+
+test('صفحات تصدير السجل', () => {
+  const marks = new Map([
+    ['2026-11-25', { seasonal: 'Advent Fast', weekly: false, feast: null }],
+    ['2026-12-04', { seasonal: null, weekly: true, feast: null }],
+  ]);
+  const page = logPage.buildLogPage(
+    { days: ['2026-12-04', '2026-11-25', '2026-11-26'] },
+    {
+      language: 'ar',
+      marks,
+      today: '2026-12-13',
+      todayLabel: '١٣ ديسمبر ٢٠٢٦',
+      monthName: (y, m) => `${m}/${y}`,
+      dayLabel: (iso) => iso,
+      number: (n) => String(n),
+    },
+  );
+  assert.equal(page.title, 'سجل الصوم — أجبية السواعي');
+  assert.equal(page.blocks.length, 2); // نوفمبر وديسمبر
+  assert.equal(page.blocks[0].month, '11/2026');
+  assert.deepEqual(page.blocks[0].days.map((d) => d.date), ['2026-11-25', '2026-11-26']);
+  assert.equal(page.blocks[0].days[0].mark, 'صوم موسمي');
+  assert.equal(page.blocks[1].days[0].mark, 'صوم أسبوعي');
+  assert.ok(page.meta.includes('عدد الأيام: 3'));
+  assert.ok(page.meta[0].includes('١٣ ديسمبر ٢٠٢٦'));
+  // يوم من غير علامة مايختفيش
+  const plain = logPage.buildLogPage(
+    { days: ['2026-12-09'] },
+    {
+      language: 'ar',
+      marks: new Map(),
+      today: '2026-12-13',
+      todayLabel: '١٣ ديسمبر ٢٠٢٦',
+      monthName: () => 'ديسمبر',
+      dayLabel: (i) => i,
+      number: String,
+    },
+  );
+  assert.equal(plain.blocks[0].days.length, 1);
+  assert.equal(plain.blocks[0].days[0].mark, 'مش يوم صوم');
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

@@ -7,6 +7,7 @@ import { compareLogged, countLogged, fastLogStreaks, isLogged, lastDays } from '
 import { fastLogToText } from '../core/fasts/exportLog';
 import { getFastLog, mergeFastLogDays, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastLogToJson, parseLogBackup } from '../core/fasts/backupLog';
+import { buildLogPage } from '../core/fasts/logPage';
 import { getFastGoals, setFastGoal, subscribeFastGoals } from '../core/fasts/goalStore';
 import { goalFor, goalProgress } from '../core/fasts/goal';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
@@ -18,8 +19,9 @@ import { AppHeader } from '../components/AppHeader';
 import { ProgressBar } from '../components/ProgressBar';
 import { ShareIcon } from '../components/icons';
 import { copyText, shareText } from '../platform/textShare';
-import { readTextFile, saveBackupFile } from '../platform/backupFile';
+import { readTextFile, saveBackupFile, saveBinaryFile } from '../platform/backupFile';
 import { APP_VERSION_NAME } from '../core/version';
+import { renderLogPdf } from '../platform/logPdf';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -280,6 +282,55 @@ export function FastScreen() {
       );
     } catch {
       setExportStatus(t('fastsRestoreFailed'));
+    }
+  };
+
+  // تصدير السجل PDF: الرسم على canvas (بيشكّل العربي صح) وملف PDF على الجهاز.
+  const exportLogPdf = async () => {
+    setExportStatus(null);
+    if (fastLog.days.length === 0) {
+      setExportStatus(t('fastsExportLogEmpty'));
+      return;
+    }
+    setExportStatus(t('fastsPdfWorking'));
+    try {
+      const page = buildLogPage(fastLog, {
+        language,
+        marks,
+        today: todayISO,
+        todayLabel: formatDate(todayISO, language),
+        monthName: (year, month) =>
+          new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+            month: 'long',
+            year: 'numeric',
+          }).format(new Date(year, month - 1, 1)),
+        dayLabel: (iso) =>
+          new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }).format(new Date(`${iso}T00:00:00`)),
+        number: (value: number) => formatNumber(value, language),
+      });
+      const { base64, pages } = await renderLogPdf(page, {
+        language,
+        footer: t('fastsPdfFooter'),
+        number: (value: number) => formatNumber(value, language),
+      });
+      const result = await saveBinaryFile(base64, `agpeya-fasting-${todayISO}.pdf`, t('fastsPdfTitle'));
+      if (result === 'failed') setExportStatus(t('fastsPdfFailed'));
+      else if (result !== 'cancelled') {
+        setExportStatus(
+          t('fastsPdfDone', {
+            n: formatNumber(fastLog.days.length, language),
+            pages: formatNumber(pages, language),
+          }),
+        );
+      } else {
+        setExportStatus(null);
+      }
+    } catch {
+      setExportStatus(t('fastsPdfFailed'));
     }
   };
 
@@ -579,9 +630,13 @@ export function FastScreen() {
           <button type="button" className="fasts__export" onClick={() => void backupLogJson()}>
             {t('fastsBackupJson')}
           </button>
+          <button type="button" className="fasts__export" onClick={() => void exportLogPdf()}>
+            {t('fastsPdf')}
+          </button>
           <button type="button" className="fasts__export" onClick={() => logFileRef.current?.click()}>
             {t('fastsRestore')}
           </button>
+          </div>
           <input
             ref={logFileRef}
             className="fasts__file"
@@ -594,7 +649,6 @@ export function FastScreen() {
               void restoreLogJson(file);
             }}
           />
-          </div>
           {exportStatus ? <p className="fasts__export-status">{exportStatus}</p> : null}
         </section>
       ) : null}
