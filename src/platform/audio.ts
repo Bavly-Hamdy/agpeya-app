@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Directory, Filesystem, type ProgressStatus } from '@capacitor/filesystem';
 
 /**
  * مشغّل صوت الصلوات: بينزّل الملف مرة واحدة على الجهاز، وبعد كده بيشتغل
@@ -38,6 +38,8 @@ let state: PlayerState = { ...initial };
 const listeners = new Set<(next: PlayerState) => void>();
 let audio: HTMLAudioElement | null = null;
 let downloadAbort: AbortController | null = null;
+/** المستخدم لغى التنزيل الأصلي؛ بنمسح الملف أول ما ينزل. */
+let nativeCancel = false;
 const memoryBlobs = new Map<string, string>();
 
 function emit(patch: Partial<PlayerState>) {
@@ -77,15 +79,6 @@ export async function isSaved(file: string): Promise<boolean> {
   }
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const step = 0x8000;
-  for (let index = 0; index < bytes.length; index += step) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + step));
-  }
-  return btoa(binary);
-}
-
 /** بينزّل الملف ويحفظه على الجهاز، وبيبلّغ بنسبة التقدّم. */
 export async function download(file: string, url: string): Promise<boolean> {
   downloadAbort?.abort();
@@ -94,37 +87,41 @@ export async function download(file: string, url: string): Promise<boolean> {
   emit({ file, status: 'downloading', progress: 0, saved: false, playing: false, currentTime: 0 });
 
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
-    const total = Number(response.headers.get('content-length') || 0);
-    const reader = response.body.getReader();
-
     if (isNative()) {
-      let written = false;
-      let received = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-        received += value.length;
-        const data = bytesToBase64(value);
-        if (!written) {
-          await Filesystem.writeFile({
-            path: pathFor(file),
-            data,
-            directory: Directory.Data,
-            recursive: true,
-          });
-          written = true;
-        } else {
-          await Filesystem.appendFile({ path: pathFor(file), data, directory: Directory.Data });
-        }
-        if (total > 0) emit({ progress: Math.min(0.99, received / total) });
+      // التنزيل بيتعمل من الطبقة الأصلية مش بـfetch: ملفات GitHub Releases
+      // بترجّع ٣٠٢ على release-assets.githubusercontent.com ومحدش فيهم بيبعت
+      // Access-Control-Allow-Origin، فطلب fetch من أصل الـWebView (https://localhost)
+      // بيتمنع بـCORS قبل ما ينزل بايت واحد. التنزيل الأصلي مش خاضع لـCORS.
+      nativeCancel = false;
+      const listener = await Filesystem.addListener('progress', (status: ProgressStatus) => {
+        const total = Number(status.contentLength) || 0;
+        if (total > 0) emit({ progress: Math.min(0.99, Number(status.bytes) / total) });
+      });
+      try {
+        await Filesystem.downloadFile({
+          url,
+          path: pathFor(file),
+          directory: Directory.Data,
+          recursive: true,
+          progress: true,
+        });
+      } finally {
+        await listener.remove();
       }
-      if (!written) throw new Error('empty');
+
+      if (nativeCancel) {
+        await Filesystem.deleteFile({ path: pathFor(file), directory: Directory.Data }).catch(() => undefined);
+        emit({ status: 'idle', progress: 0 });
+        return false;
+      }
+
       const info = await Filesystem.stat({ path: pathFor(file), directory: Directory.Data });
       if ((info.size ?? 0) === 0) throw new Error('empty file');
     } else {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+      const total = Number(response.headers.get('content-length') || 0);
+      const reader = response.body.getReader();
       // المعاينة على المتصفح: بنجمع الملف في الذاكرة ونشغّله من blob.
       const chunks: Uint8Array[] = [];
       let received = 0;
@@ -156,6 +153,7 @@ export async function download(file: string, url: string): Promise<boolean> {
 }
 
 export function cancelDownload() {
+  nativeCancel = true;
   downloadAbort?.abort();
 }
 
