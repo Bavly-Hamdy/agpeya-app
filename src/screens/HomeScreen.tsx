@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  formatNumber,
-  getHourSummary,
-  hours,
-  loadHour,
-  localizedText,
-  meta,
-  progressRatio,
-  sectionTitleAt,
-} from '../core';
+import { displayDigits, formatNumber, getHourSummary, hours, loadHour, localizedText, meta, progressRatio, sectionTitleAt } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
 import { useMarks, useReading, useSettings } from '../state/AppState';
@@ -160,7 +151,7 @@ export function HomeScreen() {
           </button>
         </p>
         <p className="home-footer__version">
-          {t('versionLabel')}: {meta.contentVersion}
+          {t('versionLabel')}: {displayDigits(meta.contentVersion, language)}
         </p>
       </footer>
     </div>

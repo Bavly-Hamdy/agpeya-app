@@ -6,6 +6,7 @@
  * واحدة) فيمرّ على نفس `parseAgpeyaData` الموجود في الـ schema بدون تعديل عليه.
  */
 import catalogJson from './catalog.json';
+import { displayDigits } from '../i18n/strings';
 export { clockMinutes, nowMinutes } from './clock';
 import { HOUR_IDS, parseAgpeyaData } from './schema';
 import type { AgpeyaData, Hour, HourCoverage, HourId, LanguageCode } from './schema';
@@ -103,13 +104,13 @@ export async function loadHour(id: HourId): Promise<Hour> {
   return hour;
 }
 
-/** نص بلغة معيّنة مع الرجوع للغة الأخرى إن كانت فارغة. */
+/** نص بلغة معيّنة مع الرجوع للغة الأخرى إن كانت فارغة، وأرقامه بلغة الواجهة. */
 export function localizedText(value: LocalizedText | null | undefined, lang: LanguageCode): string {
   if (!value) return '';
   const primary = value[lang];
-  if (primary !== null && primary.trim().length > 0) return primary;
+  if (primary !== null && primary.trim().length > 0) return displayDigits(primary, lang);
   const fallback = lang === 'ar' ? value.en : value.ar;
-  return fallback ?? '';
+  return displayDigits(fallback ?? '', lang);
 }
 
 export function hourCoverage(id: HourId): HourCoverage | undefined {

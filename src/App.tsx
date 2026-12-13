@@ -43,6 +43,18 @@ function AppShell() {
     return () => window.removeEventListener('scroll', sync);
   }, [routeKey(route)]);
 
+  // الضغط المطول في التطبيق مابيفتحش قائمة الويب الافتراضية؛ القارئ بس
+  // (المزامير) وخانات الكتابة بيسيبوها، عشان التحديد والنسخ يفضلوا شغالين.
+  useEffect(() => {
+    const onContextMenu = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('.reader, input, textarea, [contenteditable="true"]')) return;
+      event.preventDefault();
+    };
+    document.addEventListener('contextmenu', onContextMenu);
+    return () => document.removeEventListener('contextmenu', onContextMenu);
+  }, []);
+
   // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشات القراءة تستعيد موضعها بنفسها.
   useEffect(() => {
     if (route.name === 'hour' || route.name === 'day') return;

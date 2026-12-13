@@ -1,4 +1,4 @@
-import { formatNumber } from '../core';
+import { displayDigits, formatNumber } from '../core';
 import { toCopticNumeral } from '../core/liturgy/numerals';
 import { CopticCross } from './Ornament';
 import {
@@ -66,9 +66,10 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
   const t = useT();
   const { sectionNumerals } = useSettings();
   const marks = useMarks();
-  const { addParagraph } = useMarksActions();
-  const title = isolateReferences(resolveSectionTitle(section, language));
-  const reference = resolveReference(section, language);
+  const { addParagraph, remove } = useMarksActions();
+  const title = displayDigits(isolateReferences(resolveSectionTitle(section, language)), language);
+  const rawReference = resolveReference(section, language);
+  const reference = rawReference ? displayDigits(rawReference, language) : null;
 
   if (isDividerSection(section)) {
     return (
@@ -101,7 +102,7 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
         {reference ? <p className="reader-section__reference">{reference}</p> : null}
       </header>
 
-      {section.note ? <EditorialNote text={section.note} /> : null}
+      {section.note ? <EditorialNote text={displayDigits(section.note, language)} /> : null}
 
       <div className="reader-section__body">
         {section.paragraphs.map((paragraph, paragraphIndex) => {
@@ -170,6 +171,34 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
               </span>
             ) : null;
 
+          const existing = marks.find(
+            (mark) =>
+              mark.hourId === hourId &&
+              mark.sectionIndex === index &&
+              mark.paragraphIndex === paragraphIndex &&
+              mark.lang === resolved.language,
+          );
+          // الدوسة على الآية بتعلّمها (وتتحفظ في المحفوظات) أو تشيل التعلم.
+          // الآية اللي عليها ملاحظة بتفتح الملاحظة بدل ما تتمسح بالغلط.
+          const toggleParagraph = (target: { language: 'ar' | 'en'; text: string }) => {
+            if (existing) {
+              if (existing.note && existing.note.trim().length > 0) {
+                onOpenNote?.(existing.id);
+                return;
+              }
+              remove(existing.id);
+              return;
+            }
+            addParagraph({
+              hourId,
+              sectionIndex: index,
+              paragraphIndex,
+              lang: target.language,
+              text: target.text,
+              sectionTitle: { ar: section.title.ar, en: section.title.en },
+            });
+          };
+
           return (
             <div
               key={`${section.id}-p-${paragraphIndex}`}
@@ -202,6 +231,16 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                 lang={resolved.language}
                 dir={isLatin ? 'ltr' : 'rtl'}
                 data-mark-text=""
+                role="button"
+                tabIndex={0}
+                aria-pressed={marked}
+                aria-label={marked ? t('a11yLineMarked') : t('a11yMarkLine')}
+                onClick={() => toggleParagraph(resolved)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
+                  toggleParagraph(resolved);
+                }}
               >
                 {/* إضاءة أول القسم: صليب في ميدالية مذهّبة، وأول سطر بيلتفّ
                     حواليها. الحرف الأول نفسه ما بيتغيّرش — فصله بيكسر وصل
@@ -230,21 +269,21 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                           }
                         }}
                       >
-                        {segment.text}
+                        {displayDigits(segment.text, language)}
                         <span className="hl__note-dot" aria-hidden="true" />
                       </mark>
                     ) : (
                       <mark className="hl" key={`${segment.markId}-${segmentIndex}`} data-mark-id={segment.markId}>
-                        {segment.text}
+                        {displayDigits(segment.text, language)}
                       </mark>
                     )
                   ) : (
-                    <span key={`plain-${segmentIndex}`}>{segment.text}</span>
+                    <span key={`plain-${segmentIndex}`}>{displayDigits(segment.text, language)}</span>
                   ),
                 )}
               </p>
               {coptic && !paragraph.copticBefore ? copticNode : null}
-              {paragraph.note ? <EditorialNote text={paragraph.note} /> : null}
+              {paragraph.note ? <EditorialNote text={displayDigits(paragraph.note, language)} /> : null}
             </div>
           );
         })}
