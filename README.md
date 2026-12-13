@@ -36,9 +36,13 @@ The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens
 
 ## الخصوصية · Privacy
 
-التطبيق مابيجمعش أي بيانات ومابيعملش أي طلب شبكة وقت التشغيل. كل حاجة بتتحفظ على الجهاز: المحفوظات والملاحظات، عدّاد التسبيح، الإعدادات، مواضع القراءة. الحاجتين الوحيدتين اللي بيخرجوا من الجهاز هما صورة الآية وملف النسخة الاحتياطية، وإنت اللي بتبعتهما بنفسك.
+التطبيق مابيجمعش أي بيانات، ومفيش فيه تحليلات ولا تتبّع ولا إعلانات ولا حساب. كل حاجة بتتحفظ على الجهاز: المحفوظات والملاحظات، عدّاد التسبيح، الإعدادات، مواضع القراءة.
 
-The app collects nothing and makes no network request at runtime. Everything stays on the device. The only two things that leave it are the verse image and the backup file, both sent by you.
+الطلب الشبكي الوحيد هو تنزيل التسجيلات الصوتية من صفحة إصدارات الريبو ده على GitHub، وبيحصل بس لما تضغط «استمع» أو تنزّل ساعة. مفيش أي بيانات عنك بتتبعت مع الطلب. الحاجتين التانيتين اللي بيخرجوا من الجهاز هما صورة الآية وملف النسخة الاحتياطية، وإنت اللي بتبعتهما بنفسك.
+
+The app collects nothing: no analytics, no tracking, no ads, no account. Everything stays on the device.
+
+The only network request is downloading the audio recordings from this repository's release page on GitHub, and only when you tap listen or download an hour. No data about you is sent with it. The only other things that leave the device are the verse image and the backup file, both sent by you.
 
 ## الإصدارات والتوقيع · Versions and signing
 
