@@ -3,13 +3,13 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.13.5** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.13.5/agpeya-1.13.5.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.13.5) · [ملاحظات الإصدار](releases/v1.13.5.md) · [تقرير النسخة](previews/v1.13.5/report.md)
+**آخر نسخة: 1.13.6** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.13.6/agpeya-1.13.6.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.13.6) · [ملاحظات الإصدار](releases/v1.13.6.md) · [تقرير النسخة](previews/v1.13.6/report.md)
 
 <p align="center"><img src="docs/screenshots/home-ar.png" width="300" alt="الرئيسية"></p>
 
 ## التسطيب · Install
 
-1. نزّل ملف `agpeya-1.13.5.apk` من اللينك اللي فوق (حوالي ٥ ميجا).
+1. نزّل ملف `agpeya-1.13.6.apk` من اللينك اللي فوق (حوالي ٥ ميجا).
 2. افتح الملف. أول مرة أندرويد هيقول «التطبيق ده من مصدر غير معروف» — اسمح للمتصفح أو مدير الملفات إنه يثبّت، وبعد كده كمّل عادي.
 3. التطبيق بيفتح على الساعة اللي إنت فيها.
 
@@ -98,7 +98,7 @@ Notifications are local: Android posts them from the device itself, nothing goes
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.13.5", "versionCode": 104 }
+{ "versionName": "1.13.6", "versionCode": 105 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:

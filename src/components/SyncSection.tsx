@@ -170,6 +170,14 @@ export function SyncSection() {
     refresh();
   };
 
+  const diagText = diag
+    ? `config ${mark(isSyncConfigured(FIREBASE_CONFIG))} · toggle ${mark(state.enabled)} · signed ${mark(
+        state.signedIn,
+      )} · token ${mark(!!session.token)} · step ${diag.step} · req ${diag.requests} · synced ${diag.keys}${
+        diag.error !== '—' ? ` · err ${diag.error}` : ''
+      }\n${diag.local}`
+    : '';
+
   return (
     <section className="group">
       <span className="group__label">{t('syncTitle')}</span>
@@ -223,6 +231,35 @@ export function SyncSection() {
               </button>
             </div>
           </div>
+          {diagText ? (
+            <div className="row row--stacked">
+              <div className="row__main">
+                <span className="row__label">{t('syncDiag')}</span>
+                <span className="row__hint">{t('syncDiagHint')}</span>
+              </div>
+              <div className="row__control backup__actions">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    void (async () => {
+                      try {
+                        await navigator.clipboard.writeText(diagText);
+                        setStatus(t('syncDiagCopied'));
+                      } catch {
+                        setStatus(t('syncDiagHint'));
+                      }
+                    })();
+                  }}
+                >
+                  {t('syncDiagCopy')}
+                </button>
+              </div>
+              <p className="row__hint" dir="ltr" style={{ textAlign: 'left', fontFamily: 'monospace', fontSize: '12px' }}>
+                {diagText}
+              </p>
+            </div>
+          ) : null}
           {state.signedIn ? (
             <div className="row row--stacked">
               <div className="row__main">
@@ -252,20 +289,7 @@ export function SyncSection() {
               {status}
             </p>
           ) : null}
-          <div className="row row--stacked">
-            <div className="row__main">
-              <span className="row__label">{t('syncDiag')}</span>
-              <span className="row__hint" dir="ltr" style={{ textAlign: 'left', fontFamily: 'monospace', fontSize: '12px' }}>
-                {`config ${mark(isSyncConfigured(FIREBASE_CONFIG))} · toggle ${mark(state.enabled)} · signed ${mark(
-                  state.signedIn,
-                )} · token ${mark(!!session.token)} · step ${diag ? diag.step : '—'} · req ${diag ? diag.requests : '—'} · synced ${
-                  diag ? diag.keys : '—'
-                }`}
-                {diag && diag.error !== '—' ? ` · err ${diag.error}` : ''}
-                {diag ? `\n${diag.local}` : ''}
-              </span>
-            </div>
-          </div>
+
         </>
       ) : null}
     </section>
