@@ -59,12 +59,12 @@ export function ReaderToolbar({
           onClick={onSaveLine}
           pressed={lineSaved}
         >
-          {lineSaved ? <BookmarkFilledIcon size={17} /> : <BookmarkIcon size={17} />}
+          {lineSaved ? <BookmarkFilledIcon size={16} /> : <BookmarkIcon size={16} />}
         </IconButton>
       ) : null}
       {onShare ? (
         <IconButton label={t('a11yShareSection')} onClick={onShare}>
-          <ShareIcon size={17} />
+          <ShareIcon size={16} />
         </IconButton>
       ) : null}
       <IconButton label={t('a11yToggleTheme')} onClick={() => setThemeMode(isDark ? 'light' : 'dark')}>
@@ -72,7 +72,7 @@ export function ReaderToolbar({
       </IconButton>
       {onBackToTop ? (
         <IconButton label={t('a11yBackToTop')} onClick={onBackToTop}>
-          <ArrowUpIcon size={18} />
+          <ArrowUpIcon size={16} />
         </IconButton>
       ) : null}
       <span className="reader-toolbar__count" aria-label={t('dayProgress', { done: index + 1, total })}>

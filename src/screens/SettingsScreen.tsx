@@ -221,7 +221,7 @@ export function SettingsScreen({
         title={t('settings')}
         actions={
           <IconButton label={t('a11yAbout')} onClick={() => navigate({ name: 'about' })}>
-            <InfoIcon size={17} />
+            <InfoIcon size={16} />
           </IconButton>
         }
       />

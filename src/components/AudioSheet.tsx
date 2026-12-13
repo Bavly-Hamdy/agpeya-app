@@ -107,14 +107,14 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
         <div className="sheet__head">
           <h2 className="sheet__title">{t('audioTitle')}</h2>
           <IconButton label={t('close')} onClick={onClose}>
-            <CloseIcon size={18} />
+            <CloseIcon size={16} />
           </IconButton>
         </div>
 
         <div className="audio__body">
           <div className="audio__hero">
             <span className="audio__badge" aria-hidden="true">
-              <ListenIcon size={22} />
+              <ListenIcon size={20} />
             </span>
             <span className="audio__titles">
               <span className="audio__hour">{hourName}</span>
@@ -212,7 +212,7 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
                   aria-label={player.playing ? t('audioPause') : t('audioPlay')}
                   onClick={() => (player.playing ? pause() : void play())}
                 >
-                  {player.playing ? <PauseIcon size={26} /> : <PlayIcon size={26} />}
+                  {player.playing ? <PauseIcon size={24} /> : <PlayIcon size={24} />}
                 </button>
                 <span className="audio__time">
                   <span className="audio__time-now">{displayDigits(formatClock(player.currentTime), language)}</span>

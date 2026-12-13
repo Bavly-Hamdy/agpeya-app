@@ -57,7 +57,7 @@ export function HourRow({ hour, progress, onOpen, hideOrder = false, index = 0, 
         {resume ? <span className="hour-row__resume">{t('resumeAt', { title: resume })}</span> : null}
       </span>
       <span className="hour-row__go" aria-hidden="true">
-        <ChevronIcon size={18} />
+        <ChevronIcon size={16} />
       </span>
       {progress !== null ? (
         <ProgressBar

@@ -137,7 +137,7 @@ export function DailyVerseCard() {
               title={t('verseShare')}
               onClick={() => setShareOpen(true)}
             >
-              <ShareIcon size={15} />
+              <ShareIcon size={16} />
             </button>
           </div>
           {status ? (

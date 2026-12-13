@@ -29,7 +29,7 @@ export function AppHeader({
       <div className="app-header__row">
         {onBack ? (
           <IconButton label={backLabel ?? 'Back'} onClick={onBack} className="icon-btn--back">
-            <BackIcon size={19} />
+            <BackIcon size={20} />
           </IconButton>
         ) : (
           <span />

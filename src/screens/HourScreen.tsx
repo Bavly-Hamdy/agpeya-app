@@ -763,14 +763,14 @@ export function HourScreen({
           <>
             {audioFor(hourId) ? (
               <IconButton label={t('a11yAudio')} onClick={() => setAudioOpen(true)}>
-                <ListenIcon size={18} />
+                <ListenIcon size={16} />
               </IconButton>
             ) : null}
             <IconButton label={t('a11yPrayerMode')} onClick={() => setPrayerMode(true)}>
-              <MarkIcon size={17} />
+              <MarkIcon size={16} />
             </IconButton>
             <IconButton label={t('a11yContents')} onClick={() => setContentsOpen(true)}>
-              <ListIcon size={18} />
+              <ListIcon size={16} />
             </IconButton>
           </>
         }

@@ -132,7 +132,7 @@ export function HomeMasthead() {
       {current ? (
         <div className="nowcard">
           <p className="nowcard__label">
-            <CopticCross size={12} />
+            <CopticCross size={14} />
             {t('nowHourLabel')}
           </p>
           <div className="nowcard__row">
@@ -152,7 +152,7 @@ export function HomeMasthead() {
               onClick={() => navigate({ name: 'hour', hourId: current.hour.id })}
             >
               {saved ? t('nowHourContinue') : t('nowHourStart')}
-              <ChevronIcon size={12} />
+              <ChevronIcon size={14} />
             </button>
           </div>
         </div>

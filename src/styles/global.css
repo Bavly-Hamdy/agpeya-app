@@ -2207,7 +2207,7 @@ html[lang='en'] .today__coptic {
   justify-content: space-between;
   gap: var(--s-3);
   padding-bottom: var(--s-2);
-  border-bottom: var(--hairline) solid var(--rule-strong);
+  border-bottom: var(--hairline) solid var(--gold-soft);
 }
 
 .today__section-title {

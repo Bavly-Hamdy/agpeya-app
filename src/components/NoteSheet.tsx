@@ -62,7 +62,7 @@ export function NoteSheet({
         <div className="sheet__head">
           <h2 className="sheet__title">{title}</h2>
           <button type="button" className="icon-btn" aria-label={cancelLabel} onClick={onCancel}>
-            <CloseIcon size={18} />
+            <CloseIcon size={16} />
           </button>
         </div>
         <p className="sheet__quote">{displayDigits(quote, language)}</p>

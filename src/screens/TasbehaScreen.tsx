@@ -223,7 +223,7 @@ export function TasbehaScreen() {
         </dl>
 
         <p className="tasbeha__hint">
-          <CopticCross size={13} />
+          <CopticCross size={14} />
           {t('tasbehaHint')}
         </p>
       </div>

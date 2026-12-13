@@ -80,7 +80,7 @@ export function PlanTeaser() {
         <span className="today-teaser__value">{value}</span>
         <span className="today-teaser__go">
           {isToday ? t('planTeaserOpen') : t('planTeaserPlan')}
-          <ChevronIcon size={13} />
+          <ChevronIcon size={14} />
         </span>
       </span>
       <span className="today-teaser__hint">{hint}</span>

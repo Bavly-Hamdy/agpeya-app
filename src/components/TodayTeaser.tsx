@@ -39,7 +39,7 @@ export function TodayTeaser() {
         <span className="today-teaser__value">{value}</span>
         <span className="today-teaser__go">
           {t('openToday')}
-          <ChevronIcon size={13} />
+          <ChevronIcon size={14} />
         </span>
       </span>
     </button>

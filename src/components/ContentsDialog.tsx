@@ -57,7 +57,7 @@ export function ContentsDialog({
         <div className="sheet__header">
           <h2 className="sheet__title">{t('contents')}</h2>
           <IconButton label={t('close')} onClick={onClose}>
-            <CloseIcon size={18} />
+            <CloseIcon size={16} />
           </IconButton>
         </div>
         <ol className="sheet__list">

@@ -96,7 +96,7 @@ export function VerseArchiveScreen() {
                 </span>
                 <span className="verses__open">
                   {t('verseOpen')}
-                  <ChevronIcon size={12} />
+                  <ChevronIcon size={14} />
                 </span>
               </button>
             </li>

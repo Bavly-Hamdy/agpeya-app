@@ -224,7 +224,7 @@ export function TodayScreen() {
 
       <button type="button" className="today__archive" onClick={() => navigate({ name: 'verses' })}>
         <span>{t('todayVersesLink')}</span>
-        <ChevronIcon size={13} />
+        <ChevronIcon size={14} />
       </button>
 
       <footer className="today__notes">

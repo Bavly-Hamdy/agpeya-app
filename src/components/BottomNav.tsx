@@ -9,33 +9,33 @@ type Tab = { key: string; label: string; route: Route; icon: ReactNode; match: (
 export function BottomNav({ current }: { current: string }) {
   const t = useT();
   const tabs: Tab[] = [
-    { key: 'home', label: t('navHome'), route: { name: 'home' }, icon: <HomeIcon size={22} />, match: (n) => n === 'home' },
+    { key: 'home', label: t('navHome'), route: { name: 'home' }, icon: <HomeIcon size={20} />, match: (n) => n === 'home' },
     {
       key: 'hours',
       label: t('navHours'),
       route: { name: 'prayers' },
-      icon: <HoursIcon size={22} />,
+      icon: <HoursIcon size={20} />,
       match: (n) => n === 'prayers' || n === 'hour',
     },
     {
       key: 'today',
       label: t('navToday'),
       route: { name: 'today' },
-      icon: <CalendarIcon size={22} />,
+      icon: <CalendarIcon size={20} />,
       match: (n) => n === 'today' || n === 'day',
     },
     {
       key: 'tasbeha',
       label: t('navTasbeha'),
       route: { name: 'tasbeha' },
-      icon: <BeadsIcon size={22} />,
+      icon: <BeadsIcon size={20} />,
       match: (n) => n === 'tasbeha',
     },
     {
       key: 'marks',
       label: t('navMarks'),
       route: { name: 'favorites' },
-      icon: <MarksIcon size={22} />,
+      icon: <MarksIcon size={20} />,
       match: (n) => n === 'favorites',
     },
   ];

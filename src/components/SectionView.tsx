@@ -295,7 +295,7 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
                     الحروف العربية ويخلي الكلمة تبان غلط. */}
                 {paragraphIndex === 0 ? (
                   <span className="reader-illum" aria-hidden="true">
-                    <CopticCross size={17} />
+                    <CopticCross size={16} />
                   </span>
                 ) : null}
                 {copticLead}

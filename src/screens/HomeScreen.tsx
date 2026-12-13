@@ -64,38 +64,38 @@ export function HomeScreen() {
       key: 'prayers',
       label: t('prayersTitle'),
       meta: formatNumber(hours.length, language),
-      icon: <ListIcon size={15} />,
+      icon: <ListIcon size={16} />,
       go: () => navigate({ name: 'prayers' }),
     },
     {
       key: 'search',
       label: t('searchTitle'),
-      icon: <SearchIcon size={15} />,
+      icon: <SearchIcon size={16} />,
       go: () => navigate({ name: 'search' }),
     },
     {
       key: 'plan',
       label: t('planTitle'),
-      icon: <BookmarkIcon size={15} />,
+      icon: <BookmarkIcon size={16} />,
       go: () => navigate({ name: 'plan' }),
     },
     {
       key: 'day',
       label: t('dayTitle'),
-      icon: <BookIcon size={15} />,
+      icon: <BookIcon size={16} />,
       go: () => navigate({ name: 'day' }),
     },
     {
       key: 'tasbeha',
       label: t('tasbehaTitle'),
-      icon: <MarkIcon size={15} />,
+      icon: <MarkIcon size={16} />,
       go: () => navigate({ name: 'tasbeha' }),
     },
     {
       key: 'marks',
       label: t('marksTitle'),
       meta: marks.length > 0 ? formatNumber(marks.length, language) : undefined,
-      icon: <BookmarkIcon size={15} />,
+      icon: <BookmarkIcon size={16} />,
       go: () => navigate({ name: 'favorites' }),
     },
   ];
@@ -115,7 +115,7 @@ export function HomeScreen() {
             <span className="continue__name">{t('remindersOffBody')}</span>
             <span className="continue__go">
               {t('remindersOffAction')}
-              <ChevronIcon size={13} />
+              <ChevronIcon size={14} />
             </span>
           </span>
         </button>
@@ -152,7 +152,7 @@ export function HomeScreen() {
             <span className="continue__name">{localizedText(lastHour.name, language)}</span>
             <span className="continue__go">
               {t('continueAction')}
-              <ChevronIcon size={13} />
+              <ChevronIcon size={14} />
             </span>
           </span>
           <span className="continue__hint">{continueHint}</span>
