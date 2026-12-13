@@ -3,7 +3,7 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.9.1** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.9.1/agpeya-1.9.1.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.9.1) · [ملاحظات الإصدار](releases/v1.9.1.md)
+**آخر نسخة: 1.9.2** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.9.2/agpeya-1.9.2.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.9.2) · [ملاحظات الإصدار](releases/v1.9.2.md)
 
 ![الرئيسية](docs/screenshots/home-ar.png)
 
@@ -15,7 +15,7 @@ The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens
 | **يفتح على ساعتك** | التطبيق بيعرف الساعة اللي إنت فيها من التوقيت المحلي ويفتح عليها. |
 | **بحث في كل النصوص** | بحث نصي كامل في كل الأجبية، بالعربي أو بالإنجليزي. |
 | **التعليم والملاحظات** | علّم أي سطر، واكتب ملاحظة عليه، وارجع له من «تحديداتي». |
-| **آية اليوم** | آية من مزمور اليوم، مشكولة بالكامل، وتتصدّر كصورة لوحة بهوية التطبيق. |
+| **آية اليوم** | آية من مزمور اليوم، مشكولة بالكامل، وتتصدّر كصورة لوحة بهوية التطبيق، ومعاها أرشيف آخر ٣٠ يوم. |
 | **ثلاثة أشكال لكارت الآية** | «عصري»، «مذهّب»، «زخرفة قبطية» — يختارها من الإعدادات ويشوف معاينتها قبل ما يشارك. |
 | **تذكيرات** | تذكير بمواعيد السواعي قبلها بـ ٥ أو ١٠ أو ١٥ دقيقة، وتنبيه لآية اليوم. |
 | **التسبيح** | عدّاد تسبيح بأهداف ٣٣ و٤١ و١٠٠، وبيحفظ عدده على الجهاز، ومعاه إحصائية يوم وأسبوع وشهر وسلسلة أيام. |
@@ -49,7 +49,7 @@ The only network request is downloading the audio recordings from this repositor
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.9.1", "versionCode": 36 }
+{ "versionName": "1.9.2", "versionCode": 37 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:
