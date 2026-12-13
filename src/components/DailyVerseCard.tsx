@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { displayDigits, formatNumber } from '../core';
-import { referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
+import { resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
 import { buildVerseImageInput } from './verseImageInput';
 import { MAX_MARKS } from '../core/marks/store';
@@ -96,20 +96,9 @@ export function DailyVerseCard() {
 
       {state.status === 'loading' ? <p className="verse__pending">{t('verseLoading')}</p> : null}
 
-      {state.status === 'ready' && state.result.status === 'no-day' ? (
-        <p className="verse__pending">{t('verseNoDay')}</p>
-      ) : null}
-
-      {state.status === 'ready' && state.result.status === 'no-psalm' ? (
-        <p className="verse__pending">{t('verseNoPsalm')}</p>
-      ) : null}
-
-      {state.status === 'ready' && state.result.status === 'not-in-corpus' ? (
-        <p className="verse__pending">
-          {t('verseNotInCorpusLead')}{' '}
-          <bdi className="verse__ref">{referencesLine(state.result.refs, language)}</bdi>{' '}
-          {t('verseNotInCorpusTail')}
-        </p>
+      {/* مفيش رسائل تقنية في الواجهة: لو مفيش آية بنعرض سطر الانتظار بس. */}
+      {state.status === 'ready' && state.result.status !== 'verse' ? (
+        <p className="verse__pending">{t('verseLoading')}</p>
       ) : null}
 
       {verse && text ? (

@@ -164,12 +164,73 @@ async function verseForDay(day: LiturgyDay, dateISO: string): Promise<DailyVerse
   return { status: 'not-in-corpus', day, refs: tried };
 }
 
-/** آية اليوم لتاريخ معيّن. نفس التاريخ بيرجّع نفس الآية دايمًا. */
+/**
+ * آخر حل لما ورد اليوم مايكونش في النسخة: بناخد مزمور من محتوى الأجبية نفسه.
+ * الترتيب ثابت لكل تاريخ (بصمة التاريخ + رقم المزمور)، فآية اليوم بتفضل هي هي
+ * طول اليوم، والمستخدم عمره ما بيشوف رسالة إن الورد مش موجود.
+ */
+async function verseFromCorpus(dateISO: string): Promise<DailyVerseResult | null> {
+  const numbers = Object.keys(psalmIndex.psalms);
+  const ordered = numbers
+    .slice()
+    .sort((a, b) => fingerprint(`${dateISO}|${a}`) - fingerprint(`${dateISO}|${b}`));
+
+  for (const number of ordered) {
+    const entries = psalmIndex.psalms[number];
+    if (!entries) continue;
+    for (const entry of entries) {
+      let hour;
+      try {
+        hour = await loadHour(entry.hourId);
+      } catch {
+        continue;
+      }
+      const section = hour.sections[entry.sectionIndex];
+      if (!section || section.psalmNumber !== Number(number)) continue;
+      const picked = pickParagraph(section, `${dateISO}|${section.id}`);
+      if (!picked) continue;
+      return {
+        status: 'verse',
+        verse: {
+          dateISO,
+          hourId: entry.hourId,
+          sectionIndex: entry.sectionIndex,
+          sectionId: section.id,
+          sectionTitle: {
+            ar: section.title.ar ?? '',
+            en: section.title.en ?? '',
+          },
+          psalmNumber: Number(number),
+          slot: 'VPsalm',
+          slotLabel: { ar: 'مزمور', en: 'Psalm' },
+          readingReference: `Psalms ${number}`,
+          paragraphIndex: picked.index,
+          ar: picked.paragraph.ar ?? '',
+          en: picked.paragraph.en ?? null,
+        },
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * آية اليوم لتاريخ معيّن. نفس التاريخ بيرجّع نفس الآية دايمًا.
+ *
+ * لو مزامير ورد اليوم مش موجودة في النسخة (أو مفيش بيانات طقس لليوم)، بنرجع
+ * لمزمور من المحتوى نفسه بدل ما نعرض رسالة للمستخدم.
+ */
 export async function resolveDailyVerse(date: Date): Promise<DailyVerseResult> {
   const dateISO = isoDateOf(date);
   const day = await loadLiturgyDay(date);
-  if (!day) return { status: 'no-day', dateISO };
-  return verseForDay(day, dateISO);
+  if (day) {
+    const direct = await verseForDay(day, dateISO);
+    if (direct.status === 'verse') return direct;
+    const fallback = await verseFromCorpus(dateISO);
+    return fallback ?? direct;
+  }
+  const fallback = await verseFromCorpus(dateISO);
+  return fallback ?? { status: 'no-day', dateISO };
 }
 
 /**
