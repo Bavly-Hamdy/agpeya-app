@@ -1092,6 +1092,7 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   background-color: var(--gold-bright);
 }
 
+.fasts__month-logged,
 .fasts__year-logged {
   margin-top: var(--s-2);
   font-family: var(--font-ui);
@@ -1099,6 +1100,7 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   color: var(--oxblood);
 }
 
+html[data-theme='dark'] .fasts__month-logged,
 html[data-theme='dark'] .fasts__year-logged {
   color: var(--gold-bright);
 }

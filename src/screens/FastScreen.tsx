@@ -321,6 +321,14 @@ export function FastScreen() {
               seasonal: formatNumber(monthSummary.seasonal, language),
             })}
           </p>
+          {monthSummary.logged > 0 ? (
+            <p className="fasts__month-logged">
+              {t('fastsMonthLogged', {
+                n: formatNumber(monthSummary.logged, language),
+                fast: formatNumber(monthSummary.fast, language),
+              })}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
