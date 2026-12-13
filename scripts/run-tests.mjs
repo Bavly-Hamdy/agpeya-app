@@ -18,6 +18,7 @@ const entries = {
   cert: 'src/core/integrity/cert.ts',
   notes: 'src/core/marks/exportNotes.ts',
   heading: 'src/core/settings/headingScale.ts',
+  weekly: 'src/core/plan/weekly.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -31,6 +32,7 @@ const highlight = await import(path.join(out, 'highlight.mjs'));
 const cert = await import(path.join(out, 'cert.mjs'));
 const notes = await import(path.join(out, 'notes.mjs'));
 const heading = await import(path.join(out, 'heading.mjs'));
+const weekly = await import(path.join(out, 'weekly.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -131,6 +133,34 @@ test('حجم العناوين بيتحصر في المدى', () => {
   assert.equal(heading.headingMultiplier(99), 1.18);
   assert.equal(heading.headingMultiplier(-5), 0.9);
   assert.equal(heading.clampHeadingStep(NaN), 1);
+});
+
+test('ملخص الأسبوع بيعدّ الأيام اللي فيها قراءة بس', () => {
+  const state = {
+    settings: { daysPerWeek: 3, minutes: 10, reminder: null },
+    week: [],
+    log: [
+      { date: '2026-12-11', hourId: 'prime', sections: 4, done: true },
+      { date: '2026-12-11', hourId: 'vespers', sections: 2, done: true },
+      { date: '2026-12-13', hourId: 'prime', sections: 3, done: true },
+      { date: '2026-12-12', hourId: 'prime', sections: 5, done: false },
+    ],
+  };
+  const summary = weekly.summarizeWeek(state, new Date(2026, 11, 13));
+  assert.equal(summary.perDay.length, 7);
+  assert.equal(summary.days, 2);
+  assert.equal(summary.sections, 9);
+  assert.equal(summary.perDay[6].done, true);
+});
+test('ملخص الأسبوع بيسيب الأيام القديمة بره السبعة', () => {
+  const state = {
+    settings: { daysPerWeek: 3, minutes: 10, reminder: null },
+    week: [],
+    log: [{ date: '2026-12-01', hourId: 'prime', sections: 9, done: true }],
+  };
+  const summary = weekly.summarizeWeek(state, new Date(2026, 11, 13));
+  assert.equal(summary.days, 0);
+  assert.equal(summary.sections, 0);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

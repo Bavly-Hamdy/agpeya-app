@@ -10,6 +10,7 @@ import { HomeMasthead } from '../components/HomeMasthead';
 import { PlanTeaser } from '../components/PlanTeaser';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
+import { WeekSummary } from '../components/WeekSummary';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
 
@@ -103,6 +104,7 @@ export function HomeScreen() {
       <HomeMasthead />
       <DayRule />
       <TodayTeaser />
+      <WeekSummary />
 
       {!hourReminders ? (
         <button type="button" className="continue" onClick={() => navigate({ name: 'settings' })}>

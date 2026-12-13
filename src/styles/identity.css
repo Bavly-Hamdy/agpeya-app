@@ -1569,3 +1569,50 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
 .plan__time {
   min-height: 48px;
 }
+
+/* ملخص الأسبوع: سطر هادي تحت سطر الطقس، ٧ نقط صغيرة لآخر ٧ أيام. */
+.week-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--s-2);
+  padding: 0 var(--s-4);
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  text-align: start;
+}
+
+.week-summary__text {
+  flex: 1 1 auto;
+}
+
+.week-summary__dots {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+
+.week-summary__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: var(--hairline) solid var(--rule-2);
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.week-summary__dot.is-on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
