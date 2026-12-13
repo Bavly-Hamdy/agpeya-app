@@ -27,6 +27,7 @@ export function FastScreen() {
   const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
   const [shared, setShared] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [monthView, setMonthView] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
@@ -83,6 +84,21 @@ export function FastScreen() {
     [calendar, monthView, today, marks],
   );
   const monthSummary = fastMonthSummary(monthCells);
+  const selectedLine = useMemo(() => {
+    if (!selectedDay) return null;
+    const mark = marks.get(selectedDay);
+    const date = formatDate(selectedDay, language);
+    if (mark?.seasonal) {
+      const run = everyRun.find((item) => item.key === mark.seasonal);
+      return t('fastsDaySeasonal', {
+        date,
+        fast: run ? localizedText(run.label, language) : mark.seasonal,
+      });
+    }
+    if (mark?.weekly) return t('fastsDayWeekly', { date });
+    if (mark?.feast) return t('fastsDayFeast', { date });
+    return t('fastsDayFree', { date });
+  }, [selectedDay, marks, everyRun, language, t]);
   const monthName = useMemo(
     () =>
       new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
@@ -250,21 +266,25 @@ export function FastScreen() {
               cell.day === null ? (
                 <span className="fasts__month-cell fasts__month-cell--empty" key={`e-${index}`} />
               ) : (
-                <span
+                <button
+                  type="button"
                   className={[
                     'fasts__month-cell',
                     cell.fast ? 'fasts__month-cell--fast' : '',
                     cell.today ? 'fasts__month-cell--today' : '',
+                    selectedDay === cell.date ? 'fasts__month-cell--picked' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
                   key={cell.date}
+                  onClick={() => setSelectedDay(cell.date)}
                 >
                   {formatNumber(cell.day, language)}
-                </span>
+                </button>
               ),
             )}
           </div>
+          {selectedLine ? <p className="fasts__month-day">{selectedLine}</p> : null}
           <p className="fasts__month-note">
             {t('fastsMonthSummary', {
               fast: formatNumber(monthSummary.fast, language),

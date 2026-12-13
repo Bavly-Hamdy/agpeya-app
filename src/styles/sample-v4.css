@@ -878,6 +878,10 @@ html[data-theme='dark'] .fasts__month-nav {
 
 .fasts__month-cell {
   display: flex;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
   align-items: center;
   justify-content: center;
   min-height: 34px;
@@ -905,6 +909,23 @@ html[data-theme='dark'] .fasts__month-nav {
 html[data-theme='dark'] .fasts__month-cell--fast {
   color: var(--gold-bright);
   background-color: rgba(230, 200, 143, 0.14);
+}
+
+.fasts__month-cell--picked {
+  outline: 1.5px solid var(--oxblood);
+  outline-offset: -1.5px;
+}
+
+html[data-theme='dark'] .fasts__month-cell--picked {
+  outline-color: var(--gold-bright);
+}
+
+.fasts__month-day {
+  margin-top: var(--s-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  min-height: 1.2em;
 }
 
 .fasts__month-note {

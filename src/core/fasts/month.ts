@@ -28,6 +28,8 @@ export interface FastMark {
   seasonal: string | null;
   /** صوم أسبوعي (أربع/جمعة) برّه المواسم. */
   weekly: boolean;
+  /** اسم العيد السيدي اللي أسقط الصوم في اليوم ده، لو فيه. */
+  feast: string | null;
 }
 
 /**
@@ -49,7 +51,7 @@ export function fastMarks(
   for (const run of runs) {
     let date = run.start;
     for (let guard = 0; guard < 400 && date <= run.end; guard += 1) {
-      marks.set(date, { seasonal: run.key, weekly: false });
+      marks.set(date, { seasonal: run.key, weekly: false, feast: null });
       date = shiftISO(date, 1);
     }
   }
@@ -67,12 +69,11 @@ export function fastMarks(
       feastDates.set(name, list);
     }
   }
-  const feastDay = new Set<string>();
-  for (const dates of feastDates.values()) {
+  const feastDay = new Map<string, string>();
+  for (const [name, dates] of feastDates.entries()) {
     dates.sort();
-    feastDay.add(dates[0]);
+    feastDay.set(dates[0], name);
   }
-  const isFeastDay = (day: LiturgyDay): boolean => feastDay.has(day.d);
 
   // ٣) الأربع والجمعة: من التقويم، ونرجّع اللي ضاع بسبب اسم عيد متكرر.
   for (const day of days) {
@@ -82,19 +83,24 @@ export function fastMarks(
     const name = day.f ?? null;
     const weekday = weekdayOf(day.d);
     if (name === 'Wednesday Fast' || name === 'Friday Fast') {
-      marks.set(day.d, { seasonal: null, weekly: true });
+      marks.set(day.d, { seasonal: null, weekly: true, feast: null });
       continue;
     }
     if (name) {
       // اسم صوم موسمي مش داخل في أي صوم من `fastRuns` = يوم العيد نفسه أو
       // شواذ البيانات (زي ١٢ يوليو). مش يوم صوم.
       if (SEASONAL_FASTS.includes(name)) continue;
-      marks.set(day.d, { seasonal: null, weekly: true });
+      marks.set(day.d, { seasonal: null, weekly: true, feast: null });
       continue;
     }
     if (weekday !== 3 && weekday !== 5) continue;
-    if (isFeastDay(day)) continue; // عيد سيدي في يوم أربع/جمعة
-    marks.set(day.d, { seasonal: null, weekly: true });
+    const feast = feastDay.get(day.d);
+    if (feast) {
+      // عيد سيدي في يوم أربع/جمعة: مفيش صوم، وبنحفظ السبب.
+      marks.set(day.d, { seasonal: null, weekly: false, feast });
+      continue;
+    }
+    marks.set(day.d, { seasonal: null, weekly: true, feast: null });
   }
   return marks;
 }
