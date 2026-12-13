@@ -357,3 +357,31 @@
   direction: inherit;
   margin-top: 2px;
 }
+
+/* ------------------------------------------------------- لفة التصميم ١.١١.١٨ */
+
+/* سنة القراءة: القسم بقى كارت، والكارت لازم حشو داخلي —
+   من غيره أسماء الشهور وشرايط الأيام كانت بتلزق في الحد،
+   وآخر مربّع في الشهر كان بيتقص بحرف الكارت. */
+.screen--year .today__section {
+  padding: var(--s-4);
+}
+
+.screen--year .today__section-head {
+  padding-bottom: var(--s-2);
+}
+
+/* الفهرس: التابات بقت بنفس شكل «اختيار الترتيب» في خطة المزامير،
+   بدل ما كان فيه شكلين للاختيار في نفس التطبيق. */
+.index__tab {
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+}
+
+.index__tab.is-on {
+  border-color: var(--gold-500, var(--gold));
+  border-width: 2px;
+  background-color: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
