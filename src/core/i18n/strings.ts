@@ -247,6 +247,12 @@ const ar = {
   planEmpty: 'مفيش جلسات في الأسبوع ده.',
   planLogNote: '{n} يوم فيه قراءة في سجل السنة.',
   planAdjustNote: 'لما أكتر من نص الجلسات تفوت، عدد أيام الأسبوع بيقل تلقائيًا بدل ما تتكدّس.',
+  planTeaserLabel: 'ورد النهاردة',
+  planTeaserDone: 'خلصت الورد النهاردة ✓',
+  planTeaserOpen: 'افتح الورد',
+  planTeaserNone: 'مفيش جلسة',
+  planTeaserNext: 'الجاي: {day} · {hour}',
+  planTeaserPlan: 'افتح الخطة',
 
   // آية اليوم
   verseTitle: 'آية اليوم',
@@ -733,6 +739,12 @@ const en: Record<StringKey, string> = {
   planEmpty: 'No sessions this week.',
   planLogNote: '{n} days with reading in this year’s log.',
   planAdjustNote: 'When more than half the sessions slip, the weekly days go down on their own instead of piling up.',
+  planTeaserLabel: 'Today’s portion',
+  planTeaserDone: 'Today’s portion is done ✓',
+  planTeaserOpen: 'Open it',
+  planTeaserNone: 'No session',
+  planTeaserNext: 'Next: {day} · {hour}',
+  planTeaserPlan: 'Open the plan',
 
   verseTitle: 'Verse of the day',
   verseLead: 'From today’s own psalmody, not a hand-picked list of verses.',

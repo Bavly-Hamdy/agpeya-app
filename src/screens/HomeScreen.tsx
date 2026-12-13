@@ -7,6 +7,7 @@ import { Braid } from '../components/Ornament';
 import { DailyVerseCard } from '../components/DailyVerseCard';
 import { DayRule } from '../components/DayRule';
 import { HomeMasthead } from '../components/HomeMasthead';
+import { PlanTeaser } from '../components/PlanTeaser';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
@@ -117,6 +118,8 @@ export function HomeScreen() {
       ) : null}
 
       <DailyVerseCard />
+
+      <PlanTeaser />
 
       <Braid />
 
