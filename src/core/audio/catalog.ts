@@ -50,7 +50,10 @@ export function audioUrl(file: string): string {
 export function formatBytes(bytes: number, language: 'ar' | 'en'): string {
   const mb = bytes / (1024 * 1024);
   const value = mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
-  return language === 'ar' ? value.replace('MB', 'ميجا').replace('KB', 'كيلو') : value;
+  if (language !== 'ar') return value;
+  // الفاصلة العشرية العربية (٫) بدل النقطة اللاتينية: النقطة جوه أرقام عربية
+  // بتتلخبط مع علامات الترقيم وبتخلي الرقم يتقري غلط.
+  return value.replace('MB', 'ميجا').replace('KB', 'كيلو').replace('.', '\u066B');
 }
 
 /** ٣:١١ أو ٧٣:١١ — دقايق:ثواني. */

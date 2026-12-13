@@ -2812,3 +2812,25 @@ html[data-theme='dark'] .tasbeha__num--zero {
 .tasbeha__num--zero::after {
   content: none;
 }
+
+
+/* ========================================================================== *
+ * ١٦. أرقام الحجم والمدة في شيت الصوت
+ *     كانت بخط العرض على ١٢px، والـ٥ العربية بتترسم حلقة فبتتقري صفر،
+ *     والـ٤ بتتقري ٣. الأرقام بقت بخط الواجهة، أكبر وأثقل، وبأرقام ثابتة
+ *     العرض عشان ما تتحركش أثناء التنزيل.
+ * ========================================================================== */
+
+.audio__chip,
+.audio__dl-bytes,
+.audio__time-now,
+.audio__time-total {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio__chip {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
