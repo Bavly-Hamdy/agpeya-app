@@ -792,6 +792,36 @@ test('تقدير وقت القراءة', () => {
   assert.equal(readTime.remainingMinutes(sections, 0, 'ar'), 4);
   assert.equal(readTime.remainingMinutes(sections, 1, 'ar'), 3);
   assert.equal(readTime.remainingMinutes([], 0, 'ar'), 0);
+  // أسرع من الافتراضي = دقايق أقل
+  assert.equal(readTime.remainingMinutes(sections, 0, 'ar', 280), 2);
+});
+
+test('سرعة القراءة الشخصية', () => {
+  const section = (n) => ({ paragraphs: [{ ar: Array(n).fill('كلمة').join(' '), en: null }] });
+  const sections = [section(140), section(140), section(140), section(140)];
+  // atS: ثواني من الساعة ٦ صباحًا، عشان الفجوات تبقى مضبوطة بالثانية.
+  const atS = (sec) => new Date(Date.UTC(2026, 11, 13, 6, 0, sec)).toISOString();
+  const events = (...secs) => secs.map((sec, i) => ({ sectionIndex: i, at: atS(sec) }));
+
+  assert.equal(readTime.personalPace([], sections, 'ar'), null);
+  // قراءتين مش كفاية
+  assert.equal(readTime.personalPace(events(0, 60), sections, 'ar'), null);
+  // ١٤٠ كلمة في دقيقة = ١٤٠ كلمة/دقيقة
+  assert.equal(readTime.personalPace(events(0, 60, 120, 180), sections, 'ar'), 140);
+  // بطيء: دقيقتين للقسم = ٧٠ كلمة/دقيقة
+  assert.equal(readTime.personalPace(events(0, 120, 240, 360), sections, 'ar'), 70);
+  // الفجوة الطويلة (سايبه مفتوح) والفجوة القصيرة جدًا مش بيتحسبوا
+  assert.equal(readTime.personalPace(events(0, 2700, 2700, 2760), sections, 'ar'), null);
+  // أقل من ٢٠ ثانية مش قراءة
+  assert.equal(readTime.personalPace(events(0, 6, 12, 18), sections, 'ar'), null);
+  // الحدود: أسرع من ٣٢٠ بيتقصّ لـ٣٢٠ (٢٤ ثانية للقسم = ٣٥٠)، وأبطأ من ٦٠ بيتقصّ لـ٦٠
+  assert.equal(readTime.personalPace(events(0, 24, 48, 72), sections, 'ar'), readTime.PACE_CEILING);
+  assert.equal(readTime.personalPace(events(0, 900, 1800, 2700), sections, 'ar'), readTime.PACE_FLOOR);
+  // أقسام قصيرة جدًا (أقل من ٦٠ كلمة) مش بتدّي عيّنة
+  const tiny = [section(20), section(20), section(20), section(20)];
+  assert.equal(readTime.personalPace(events(0, 60, 120, 180), tiny, 'ar'), null);
+  // تاريخ تالف بيتجاهل بدل ما يرمي
+  assert.equal(readTime.personalPace([{ sectionIndex: 0, at: 'مش تاريخ' }], sections, 'ar'), null);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

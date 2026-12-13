@@ -31,10 +31,10 @@ import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
-import { remainingMinutes } from '../core/reading/timeEstimate';
+import { personalPace, remainingMinutes, WORDS_PER_MINUTE } from '../core/reading/timeEstimate';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
-import { useMarks, useMarksActions, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
+import { useMarks, useMarksActions, useReading, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 
 type LoadState =
   | { status: 'loading' }
@@ -58,6 +58,7 @@ export function HourScreen({
   const { language, fontStep, keepAwake, prayerScroll, prayerDim } = useSettings();
   const { setPrayerScroll, setPrayerDim } = useSettingsActions();
   const { savePosition, progressFor } = useReadingActions();
+  const reading = useReading();
   const marks = useMarks();
   const { add: addMark, setNote } = useMarksActions();
   const summary = getHourSummary(hourId);
@@ -575,8 +576,14 @@ export function HourScreen({
       : 0;
   const time = summary ? localizedText(summary.time, language) : '';
   const sections = state.status === 'ready' ? state.hour.sections : [];
+  const ownEvents = reading.events.filter((event) => event.hourId === hourId);
+  // سرعة القراءة الشخصية من سجل قراءتك لهذه الساعة؛ لو السجل مش كفاية بنستخدم الافتراضي.
+  const pace = sections.length > 0 ? personalPace(ownEvents, sections, language) : null;
   // تقدير وقت القراءة الباقي في الساعة من القسم الحالي — تقدير للعرض بس.
-  const remaining = sections.length > 0 ? remainingMinutes(sections, activeIndex, language) : 0;
+  const remaining =
+    sections.length > 0
+      ? remainingMinutes(sections, activeIndex, language, pace ?? WORDS_PER_MINUTE)
+      : 0;
   const ratio = progressRatio(activeIndex, sections.length);
   const nextId = nextHourId(hourId);
   const nextSummary = nextId ? getHourSummary(nextId) : undefined;
@@ -793,6 +800,7 @@ export function HourScreen({
           {remaining === 1
             ? t('readerRemainingOne')
             : t('readerRemaining', { n: formatNumber(remaining, language) })}
+          {pace ? t('readerPaceOwn') : ''}
         </p>
       ) : null}
 
