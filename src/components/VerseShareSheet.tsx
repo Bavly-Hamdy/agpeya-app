@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useT } from '../hooks/useT';
@@ -116,7 +117,12 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
     setStatus(ok ? t('shareCopied') : t('shareFailed'));
   };
 
-  return (
+  /**
+   * الشيت بيترسم على `document.body` مش جوه الكارت اللي فتحه: أي أب عنده
+   * `contain: layout` (زي كارت الآية) بيبقى هو المرجع لـ`position: fixed`،
+   * فالشيت كان بيتحشر جوه الكارت ورأسه ومعاينته بيتقصّوا.
+   */
+  const sheet = (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={t('shareTitle')}>
       <div className="sheet__panel share" ref={panelRef} tabIndex={-1}>
         <span className="sheet__grab" aria-hidden="true" />
@@ -164,23 +170,24 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
 
         <div className="share__actions">
           {state.status === 'ready' ? (
-            <>
-              <button type="button" className="btn btn--primary" onClick={() => void share()}>
-                {t('shareAction')}
-              </button>
-              <button type="button" className="btn" onClick={() => void save()}>
-                {t('shareSave')}
-              </button>
-            </>
+            <button type="button" className="btn btn--primary" onClick={() => void share()}>
+              {t('shareAction')}
+            </button>
+          ) : null}
+          {state.status === 'ready' ? (
+            <button type="button" className="btn" onClick={() => void save()}>
+              {t('shareSave')}
+            </button>
           ) : null}
           <button type="button" className="btn" onClick={() => void copy()}>
             {t('shareCopyText')}
           </button>
-          <button type="button" className="btn" onClick={onClose}>
-            {t('close')}
-          </button>
         </div>
+        <button type="button" className="share__close" onClick={onClose}>
+          {t('close')}
+        </button>
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? sheet : createPortal(sheet, document.body);
 }

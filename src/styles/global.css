@@ -1367,6 +1367,9 @@ html[lang='en'] .reader-section__title {
   max-height: 84dvh;
   display: flex;
   flex-direction: column;
+  /* أي محتوى أطول من الشيت بيتقصّر جوه الجسم اللي بيسكرول، مش بيطلع بره
+     الصندوق ويقصّ الرأس (ده اللي كان بيخلي معاينة صورة الآية مقطوعة). */
+  overflow: hidden;
   background: var(--paper);
   border-top: var(--hairline) solid var(--rule-strong);
   padding-bottom: var(--safe-bottom);
@@ -2664,16 +2667,38 @@ html[data-theme='dark'] .search__mark {
 }
 
 .share__body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: var(--s-4) var(--pad);
   overflow-y: auto;
 }
 
+.share__formats,
+.share__actions,
+.share__close,
+.sheet__header,
+.sheet__grab {
+  flex: 0 0 auto;
+}
+
+/* الصورة بتتعرض كاملة جوه الشيت: الارتفاع محدود والاتساع بيتظبط لوحده،
+   فالمعاينة ما بتتقصّش من فوق ولا محتاجة سكرول. */
 .share__image {
   display: block;
-  width: 100%;
-  height: auto;
+  width: auto;
+  max-width: 100%;
+  max-height: min(38dvh, 380px);
+  margin-inline: auto;
+  object-fit: contain;
   border: var(--hairline) solid var(--rule-2);
   background: var(--paper);
+}
+
+/* على الشاشات القصيرة السطر الشرحي بيتشال، عشان الصورة والأزرار يدخلوا كاملين. */
+@media (max-height: 760px) {
+  .share__note {
+    display: none;
+  }
 }
 
 .share__note,
@@ -2691,17 +2716,35 @@ html[data-theme='dark'] .search__mark {
   color: var(--accent);
 }
 
+/* الأزرار في صف واحد بنفس المقاس: الأساسي بارز والباقي أوتلاين. */
 .share__actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: var(--s-2);
-  padding: var(--s-3) var(--pad) calc(var(--s-4) + var(--safe-bottom));
+  padding: var(--s-3) var(--pad) 0;
   border-top: var(--hairline) solid var(--rule-2);
 }
 
-/* أزرار المشاركة بتتقاسم العرض بالتساوي، ولو ضاقت الشاشة بتنزل سطر تحتيها بالكامل. */
 .share__actions .btn {
-  flex: 1 1 auto;
+  width: 100%;
+  min-height: 42px;
+  padding: var(--s-2) var(--s-2);
+  font-size: var(--fs-caption);
+}
+
+/* «إغلاق» مش إجراء زي التلاتة: زرار نصي صغير تحتهم. */
+.share__close {
+  display: block;
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-4) calc(var(--s-3) + var(--safe-bottom));
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* ------------------------------------------------------------- 21. المفضلة */

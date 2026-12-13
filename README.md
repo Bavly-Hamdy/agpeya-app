@@ -3,7 +3,7 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.11.31** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.11.31/agpeya-1.11.31.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.11.31) · [ملاحظات الإصدار](releases/v1.11.31.md) · [تقرير المراجعة الشاملة](previews/v1.11.11/review.md) · [تقرير المراجعة الشاملة](previews/v1.11.11/review.md) · [تقرير المراجعة الشاملة](previews/v1.11.11/review.md) · [تقرير المراجعة الشاملة](previews/v1.11.11/review.md)
+**آخر نسخة: 1.11.32** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.11.32/agpeya-1.11.32.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.11.32) · [ملاحظات الإصدار](releases/v1.11.32.md) · [تقرير النسخة](previews/v1.11.32/report.md)
 
 ![الرئيسية](docs/screenshots/home-ar.png)
 
@@ -49,7 +49,7 @@ The only network request is downloading the audio recordings from this repositor
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.11.31", "versionCode": 72 }
+{ "versionName": "1.11.32", "versionCode": 73 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:

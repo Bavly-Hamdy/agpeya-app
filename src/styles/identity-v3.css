@@ -1722,6 +1722,17 @@ body::-webkit-scrollbar,
   top: calc(var(--safe-top) + var(--s-3) + 5px);
   transform: none;
   gap: var(--s-1);
+  /* الأيقونات عايمة فوق الترويسة، والعنوان اللي تحتها بيرسم فوقها لو مفيش
+     z-index — فالكبس كان بيروح للعنوان والأيقونة مش بتفتح حاجة. */
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* السبب الحقيقي: .masthead__top نفسه stacking context بـz-index:1، والعنوان
+   شقيقه بنفس الرقم بس بعده في الـDOM — فالعنوان كان بيرسم فوق الشريط كله
+   وكبس الأيقونات يروح له. رفعنا الشريط فوقه. */
+.screen--home .masthead__top {
+  z-index: 3;
 }
 
 .screen--home .masthead__actions .icon-btn {
