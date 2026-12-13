@@ -29,6 +29,7 @@ const entries = {
   fasts: 'src/core/fasts/progress.ts',
   fastMonth: 'src/core/fasts/month.ts',
   fastYear: 'src/core/fasts/year.ts',
+  fastLog: 'src/core/fasts/log.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -53,6 +54,7 @@ const daytext = await import(path.join(out, 'daytext.mjs'));
 const fasts = await import(path.join(out, 'fasts.mjs'));
 const fastMonth = await import(path.join(out, 'fastMonth.mjs'));
 const fastYear = await import(path.join(out, 'fastYear.mjs'));
+const fastLog = await import(path.join(out, 'fastLog.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -659,6 +661,30 @@ test('التنقل بين الشهور بيلف على السنة', () => {
   assert.deepEqual(fastMonth.nextMonth(2026, 12), { year: 2027, month: 1 });
   assert.deepEqual(fastMonth.previousMonth(2027, 1), { year: 2026, month: 12 });
   assert.equal(fastMonth.monthLength(2028, 2), 29); // ٢٠٢٨ كبيسة
+});
+
+test('سجل الصوم: قراءة آمنة وتنظيم', () => {
+  assert.deepEqual(fastLog.parseFastLog(null).days, []);
+  assert.deepEqual(fastLog.parseFastLog('مش JSON').days, []);
+  const parsed = fastLog.parseFastLog(JSON.stringify(['2026-12-13', '2026-12-05', '2026-12-13', 'غريب', 7]));
+  assert.deepEqual(parsed.days, ['2026-12-05', '2026-12-13']);
+});
+
+test('سجل الصوم: تسجيل وشيل ومستقبل مرفوض', () => {
+  const today = '2026-12-13';
+  let state = fastLog.EMPTY_FAST_LOG;
+  state = fastLog.toggleLogged(state, '2026-12-12', today);
+  assert.equal(fastLog.isLogged(state, '2026-12-12'), true);
+  state = fastLog.toggleLogged(state, '2026-12-13', today);
+  assert.deepEqual(state.days, ['2026-12-12', '2026-12-13']);
+  // بكرة مش بيتسجل
+  const unchanged = fastLog.toggleLogged(state, '2026-12-14', today);
+  assert.equal(unchanged, state);
+  // وشيله تاني
+  state = fastLog.toggleLogged(state, '2026-12-12', today);
+  assert.deepEqual(state.days, ['2026-12-13']);
+  assert.equal(fastLog.countLogged(state, '2026-12-01', '2026-12-31'), 1);
+  assert.equal(fastLog.countLogged(state, '2026-11-01', '2026-11-30'), 0);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

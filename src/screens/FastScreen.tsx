@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
+import { countLogged, isLogged } from '../core/fasts/log';
+import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
@@ -28,6 +30,7 @@ export function FastScreen() {
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
   const [shared, setShared] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
   const [monthView, setMonthView] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
@@ -99,6 +102,13 @@ export function FastScreen() {
     if (mark?.feast) return t('fastsDayFeast', { date });
     return t('fastsDayFree', { date });
   }, [selectedDay, marks, everyRun, language, t]);
+  const todayISO = isoDate(today);
+  const selectedLoggable = Boolean(
+    selectedDay && selectedDay <= todayISO && marks.get(selectedDay)?.seasonal,
+  );
+  const selectedLogged = selectedDay ? isLogged(fastLog, selectedDay) : false;
+  const activeRun = allRuns.find((run) => run.state === 'active') ?? null;
+  const activeLogged = activeRun ? countLogged(fastLog, activeRun.start, todayISO) : 0;
   const monthName = useMemo(
     () =>
       new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
@@ -201,6 +211,14 @@ export function FastScreen() {
                     {localizedText(breakDay.label, language)} · {formatDate(breakDay.date, language)}
                   </p>
                 ) : null}
+                {activeLogged > 0 ? (
+                  <p className="fasts__break fasts__break--log">
+                    {t('fastsLoggedCount', {
+                      done: formatNumber(activeLogged, language),
+                      total: formatNumber(run.dayNumber ?? run.days, language),
+                    })}
+                  </p>
+                ) : null}
               </>
             ) : active ? (
               <p className="fasts__left">{t('fastsLoading')}</p>
@@ -285,6 +303,15 @@ export function FastScreen() {
             )}
           </div>
           {selectedLine ? <p className="fasts__month-day">{selectedLine}</p> : null}
+          {selectedLoggable ? (
+            <button
+              type="button"
+              className="fasts__log-toggle"
+              onClick={() => selectedDay && toggleFastLogDay(selectedDay, todayISO)}
+            >
+              {selectedLogged ? t('fastsUnmarkDay') : t('fastsMarkDay')}
+            </button>
+          ) : null}
           <p className="fasts__month-note">
             {t('fastsMonthSummary', {
               fast: formatNumber(monthSummary.fast, language),

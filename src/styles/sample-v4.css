@@ -928,6 +928,41 @@ html[data-theme='dark'] .fasts__month-cell--picked {
   min-height: 1.2em;
 }
 
+.fasts__break--log {
+  color: var(--gold-ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+}
+
+html[data-theme='dark'] .fasts__break--log {
+  color: var(--gold-bright);
+}
+
+.fasts__log-toggle {
+  margin-top: var(--s-2);
+  padding: 6px 14px;
+  border: 1px solid var(--gold-ink);
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+  cursor: pointer;
+}
+
+html[data-theme='dark'] .fasts__log-toggle {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.fasts__card-line--log {
+  color: var(--gold-ink);
+}
+
+html[data-theme='dark'] .fasts__card-line--log {
+  color: var(--gold-bright);
+}
+
 .fasts__month-note {
   margin-top: var(--s-3);
   font-family: var(--font-ui);
