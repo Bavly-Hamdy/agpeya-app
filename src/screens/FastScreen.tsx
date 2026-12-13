@@ -1,0 +1,99 @@
+import { useEffect, useMemo, useState } from 'react';
+import { formatDate, formatNumber, localizedText } from '../core';
+import { isoDate } from '../core/plan/plan';
+import { fastRuns, fastsForScreen } from '../core/fasts/progress';
+import type { LiturgyDay } from '../core/liturgy';
+import { loadLiturgyYear } from '../core/liturgy';
+import { AppHeader } from '../components/AppHeader';
+import { ProgressBar } from '../components/ProgressBar';
+import { useT } from '../hooks/useT';
+import { goBack } from '../router';
+import { useSettings } from '../state/AppState';
+
+/**
+ * الأصوام: الصوم الشغال دلوقتي (اليوم الكام من كام)، وبعده أقرب صومين جايين.
+ * الأرقام كلها من تقويم التطبيق، ومفيش أي حاجة بتتبعت برّه.
+ */
+export function FastScreen() {
+  const t = useT();
+  const { language } = useSettings();
+  const [today] = useState(() => new Date());
+  const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready'>('loading');
+
+  // السنة الحالية الأول (عشان الشاشة تفتح بسرعة)، وبعدها سنة كمان في الخلفية
+  // عشان آخر ديسمبر يلاقي صوم يناير.
+  useEffect(() => {
+    let alive = true;
+    const year = today.getFullYear();
+    loadLiturgyYear(year)
+      .then((days) => {
+        if (!alive) return;
+        setCalendar(days ?? []);
+        setStatus('ready');
+        return loadLiturgyYear(year + 1).then((next) => {
+          if (!alive || !next) return;
+          setCalendar((current) => [...current, ...next]);
+        });
+      })
+      .catch(() => {
+        if (alive) setStatus('ready');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [today]);
+
+  const runs = useMemo(
+    () => fastsForScreen(fastRuns(calendar, isoDate(today))),
+    [calendar, today],
+  );
+
+  return (
+    <div className="screen screen--fasts">
+      <AppHeader title={t('fastsTitle')} onBack={goBack} backLabel={t('a11yBack')} />
+      <p className="favorites__lead">{t('fastsLead')}</p>
+
+      {status === 'loading' ? <p className="today__pending">{t('fastsLoading')}</p> : null}
+
+      {status === 'ready' && runs.length === 0 ? (
+        <p className="today__pending">{t('fastsEmpty')}</p>
+      ) : null}
+
+      {runs.map((run) => {
+        const active = run.state === 'active';
+        const ratio = active && run.dayNumber !== null ? run.dayNumber / run.days : 0;
+        return (
+          <section className="fasts__card" key={`${run.key}-${run.start}`}>
+            <div className="fasts__head">
+              <h2 className="fasts__name">{localizedText(run.label, language)}</h2>
+              <p className="fasts__badge">
+                {active
+                  ? t('fastsDayOf', {
+                      n: formatNumber(run.dayNumber ?? 0, language),
+                      total: formatNumber(run.days, language),
+                    })
+                  : t('fastsStartsIn', { n: formatNumber(run.daysUntil ?? 0, language) })}
+              </p>
+            </div>
+
+            {active ? (
+              <>
+                <ProgressBar value={ratio} className="progress--hairline" label={t('fastsProgress')} />
+                <p className="fasts__left">
+                  {t('fastsLeft', { n: formatNumber(run.remaining ?? 0, language) })}
+                </p>
+              </>
+            ) : (
+              <p className="fasts__left">
+                {t('fastsDates', { from: formatDate(run.start, language), to: formatDate(run.end, language) })}
+              </p>
+            )}
+          </section>
+        );
+      })}
+
+      <p className="fasts__note">{t('fastsNote')}</p>
+    </div>
+  );
+}

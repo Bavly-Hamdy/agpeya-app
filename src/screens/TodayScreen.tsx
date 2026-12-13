@@ -20,9 +20,10 @@ import {
   resolveTune,
 } from '../core/liturgy';
 import type { LiturgyDay, Localized } from '../core/liturgy';
+import { fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { nextObservances } from '../core/today/upcoming';
 import type { Observance } from '../core/today/upcoming';
-import { displayDigits, formatDate, formatNumber } from '../core';
+import { displayDigits, formatDate, formatNumber, localizedText } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { ChevronIcon } from '../components/icons';
@@ -97,6 +98,9 @@ export function TodayScreen() {
   const day = state.status === 'ready' ? state.day : null;
   const tune = day ? resolveTune(day, today.getDay()) : null;
   const fastLabel = day ? label(FASTS, day.f, language) : null;
+  const activeFast = calendar.length
+    ? fastsForScreen(fastRuns(calendar, isoDate(today)), 0).find((run) => run.state === 'active') ?? null
+    : null;
   const seasonLabel = day ? label(SEASONS, day.s, language) : null;
   const feasts = day
     ? day.ce.filter(([, type]) => type !== 'fast').map(([name]) => label(CELEBRATIONS, name, language))
@@ -143,7 +147,28 @@ export function TodayScreen() {
           <dl className="today__facts">
             <div className="today__fact">
               <dt className="today__key">{pick(TODAY_UI.fast, language)}</dt>
-              <dd className="today__value">{fastLabel ?? pick(TODAY_UI.noFast, language)}</dd>
+              <dd className="today__value">
+                {activeFast ? (
+                  <button
+                    type="button"
+                    className="today__fastlink"
+                    onClick={() => navigate({ name: 'fasts' })}
+                  >
+                    <span className="today__fastname">
+                      {localizedText(activeFast.label, language)}
+                    </span>
+                    <span className="today__fastday">
+                      {t('fastsDayOf', {
+                        n: formatNumber(activeFast.dayNumber ?? 1, language),
+                        total: formatNumber(activeFast.days, language),
+                      })}
+                      <span className="today__fastchev" aria-hidden="true">‹</span>
+                    </span>
+                  </button>
+                ) : (
+                  fastLabel ?? pick(TODAY_UI.noFast, language)
+                )}
+              </dd>
             </div>
             <div className="today__fact">
               <dt className="today__key">{pick(TODAY_UI.tune, language)}</dt>

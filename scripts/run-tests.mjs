@@ -26,6 +26,7 @@ const entries = {
   favhours: 'src/core/prayers/order.ts',
   memorize: 'src/core/memorize/schedule.ts',
   daytext: 'src/core/dayread/exportText.ts',
+  fasts: 'src/core/fasts/progress.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -47,6 +48,7 @@ const psalms = await import(path.join(out, 'psalms.mjs'));
 const favhours = await import(path.join(out, 'favhours.mjs'));
 const memorize = await import(path.join(out, 'memorize.mjs'));
 const daytext = await import(path.join(out, 'daytext.mjs'));
+const fasts = await import(path.join(out, 'fasts.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -450,6 +452,55 @@ test('نص ورد اليوم: الفاضي بيتخطى واللغة بتتغي�
   assert.ok(en.includes('In the name'));
   assert.ok(en.includes('I sleep'));
   assert.ok(!en.includes('بسم الآب'));
+});
+
+
+// ---- عدّاد الأصوام
+const dayRow = (d, f) => ({ d, c: [1, 1, 1743], s: null, sd: null, cy: null, f, ce: [], r: {} });
+const CAL = [
+  dayRow('2026-12-01', null),
+  dayRow('2026-12-02', 'Advent Fast'),
+  dayRow('2026-12-03', 'Advent Fast'),
+  dayRow('2026-12-04', 'Advent Fast'),
+  dayRow('2026-12-05', 'Advent Fast'),
+  dayRow('2026-12-06', null),
+  dayRow('2026-12-07', 'Advent Fast'),
+  dayRow('2026-12-10', 'Wednesday Fast'),
+  dayRow('2026-12-11', 'Wednesday Fast'),
+  dayRow('2027-01-06', 'Theophany Paramoun'),
+  dayRow('2027-01-07', null),
+  dayRow('2027-02-08', 'Great Lent'),
+];
+test('الصوم بيتجمّع أيام متتالية وبيتقسم لو فيه فجوة', () => {
+  const runs = fasts.fastRuns(CAL, '2026-12-03');
+  const advent = runs.filter((run) => run.key === 'Advent Fast');
+  assert.equal(advent.length, 2);
+  assert.equal(advent[0].days, 4);
+  assert.equal(advent[0].start, '2026-12-02');
+  assert.equal(advent[0].end, '2026-12-05');
+  assert.equal(advent[1].days, 1);
+});
+test('اليوم الكام والباقي بيتحسبوا صح', () => {
+  const runs = fasts.fastRuns(CAL, '2026-12-03');
+  const advent = runs.find((run) => run.key === 'Advent Fast' && run.state === 'active');
+  assert.equal(advent.dayNumber, 2);
+  assert.equal(advent.remaining, 2);
+});
+test('الصوم الأسبوعي مش داخل العدّاد، والجاي ليه أيام للبداية', () => {
+  const runs = fasts.fastRuns(CAL, '2026-12-03');
+  assert.ok(!runs.some((run) => run.key === 'Wednesday Fast'));
+  const theophany = runs.find((run) => run.key === 'Theophany Paramoun');
+  assert.equal(theophany.state, 'upcoming');
+  assert.equal(theophany.daysUntil, 34);
+});
+test('شاشة الأصوام: الشغال الأول وبعده الجاي', () => {
+  const runs = fasts.fastRuns(CAL, '2026-12-03');
+  const screen = fasts.fastsForScreen(runs, 2);
+  assert.equal(screen[0].state, 'active');
+  assert.ok(screen.slice(1).every((run) => run.state === 'upcoming'));
+  assert.ok(screen.length <= 3);
+  const upcoming = runs.filter((run) => run.state === 'upcoming').map((run) => run.start);
+  assert.deepEqual(upcoming.slice(0, 1), ['2026-12-07']);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

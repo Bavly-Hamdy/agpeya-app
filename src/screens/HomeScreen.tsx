@@ -106,6 +106,13 @@ export function HomeScreen() {
       <HomeMasthead />
       <DayRule />
       <TodayTeaser />
+      <button type="button" className="fasts-link" onClick={() => navigate({ name: 'fasts' })}>
+        <span className="fasts-link__label">{t('fastsTitle')}</span>
+        <span className="fasts-link__go" aria-hidden="true">
+          {t('fastsLinkHint')}
+          <ChevronIcon size={14} />
+        </span>
+      </button>
       <WeekSummary />
       <HourNudge />
 

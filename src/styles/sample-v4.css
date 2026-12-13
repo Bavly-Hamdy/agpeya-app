@@ -671,3 +671,136 @@
 .day__more {
   height: 1px;
 }
+
+/* ------------------------------------------------------- الأصوام (١.١١.٢٣) */
+
+.today__fastlink {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  color: var(--oxblood);
+}
+
+.today__fastname {
+  font-family: var(--font-display);
+  font-size: var(--fs-reading);
+}
+
+.today__fastday {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+.today__fastchev {
+  font-size: 14px;
+  line-height: 1;
+}
+
+html[data-theme='dark'] .today__fastlink {
+  color: var(--gold-bright);
+}
+
+html[data-theme='dark'] .today__fastday {
+  color: var(--gold-bright);
+}
+
+.fasts-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  margin-top: var(--s-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+  text-align: start;
+}
+
+.fasts-link__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html[data-theme='dark'] .fasts-link {
+  color: var(--gold-bright);
+}
+
+.screen--fasts {
+  padding-bottom: var(--s-10);
+}
+
+.fasts__card {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-1);
+  background-color: var(--paper-2);
+}
+
+.fasts__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.fasts__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-reading);
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__name {
+  color: var(--gold-bright);
+}
+
+.fasts__badge {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+.fasts__card .progress--hairline {
+  height: 4px;
+  margin-top: var(--s-3);
+  border-radius: 999px;
+}
+
+.fasts__card .progress--hairline .progress__fill {
+  border-radius: 999px;
+  background: var(--gold-ink);
+}
+
+html[data-theme='dark'] .fasts__card .progress--hairline .progress__fill {
+  background: var(--gold-bright);
+}
+
+.fasts__left {
+  margin-top: var(--s-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.fasts__note {
+  margin-top: var(--s-5);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-3);
+}
