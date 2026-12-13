@@ -39,6 +39,8 @@ const entries = {
   prayerTimer: 'src/core/reading/prayerTimer.ts',
   currentHour: 'src/core/agpeya/currentHour.ts',
   agpeyaIndex: 'src/core/agpeya/index.ts',
+  syncMerge: 'src/core/sync/merge.ts',
+  syncRecords: 'src/core/sync/records.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -73,6 +75,8 @@ const logPage = await import(path.join(out, 'logPage.mjs'));
 const prayerTimer = await import(path.join(out, 'prayerTimer.mjs'));
 const currentHour = await import(path.join(out, 'currentHour.mjs'));
 const agpeyaIndex = await import(path.join(out, 'agpeyaIndex.mjs'));
+const syncMerge = await import(path.join(out, 'syncMerge.mjs'));
+const syncRecords = await import(path.join(out, 'syncRecords.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -1040,6 +1044,176 @@ test('الساعة الحالية: آخر ساعة بدأت قبل دلوقتي'
       assert.equal(picked.minutes, latest.minutes, 'الساعة عند ' + h + ':' + m);
     }
   }
+});
+
+
+// ---------------------------------------------------------------- المزامنة
+test('مزامنة: سجل محلي بس بيفضل', () => {
+  const local = { '2026-12-13': { v: true, t: 100 } };
+  const out = syncMerge.mergeRecordMaps(local, {});
+  assert.equal(out.merged['2026-12-13'].v, true);
+  assert.equal(out.conflicts.length, 0);
+});
+test('مزامنة: سجل ريموت بس بيتضاف', () => {
+  const out = syncMerge.mergeRecordMaps({}, { '2026-12-14': { v: true, t: 100 } });
+  assert.equal(out.merged['2026-12-14'].v, true);
+  assert.equal(out.changed, true);
+});
+test('مزامنة: مفتاح عادي (يوم صوم) مبيعملش نسخة حتى لو الفرق ثانية', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: true, t: 1000 } }, { a: { v: false, t: 1100 } });
+  assert.equal(out.merged.a.v, false);
+  assert.equal(Object.keys(out.merged).length, 1);
+  assert.equal(out.conflicts.length, 1);
+});
+test('مزامنة: الأحدث وقته بيكسب (ريموت)', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: 1, t: 100 } }, { a: { v: 2, t: 500 } });
+  assert.equal(out.merged.a.v, 2);
+});
+test('مزامنة: الأحدث وقته بيكسب (محلي)', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: 2, t: 900 } }, { a: { v: 1, t: 500 } });
+  assert.equal(out.merged.a.v, 2);
+});
+test('مزامنة: نفس القيمة مفيش تعارض والوقت الأحدث بيفضل', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: 1, t: 100 } }, { a: { v: 1, t: 400 } });
+  assert.equal(out.merged.a.t, 400);
+  assert.equal(out.conflicts.length, 0);
+});
+test('مزامنة: الحذف الأحدث بيمسح', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: true, t: 100 } }, { a: { v: null, t: 500, d: true } });
+  assert.equal(out.merged.a.d, true);
+});
+test('مزامنة: تعديل أحدث من حذف قديم بيرجّع السجل', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: null, t: 100, d: true } }, { a: { v: true, t: 500 } });
+  assert.equal(out.merged.a.d, undefined);
+  assert.equal(out.merged.a.v, true);
+});
+test('مزامنة: حذف قديم مبيرجعش سجل حي', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: null, t: 900, d: true } }, { a: { v: true, t: 100 } });
+  assert.equal(out.merged.a.d, true);
+});
+test('مزامنة: تعديلين في نفس الدقيقة الاتنين بيتحفظوا (مفتاح محتوى)', () => {
+  const out = syncMerge.mergeRecordMaps(
+    { a: { v: 'من الموبايل', t: 1000 } },
+    { a: { v: 'من التابلت', t: 1500 } },
+    { conflictKeys: () => true },
+  );
+  assert.equal(out.merged.a.v, 'من الموبايل');
+  const copyKey = syncMerge.conflictCopyKey('a', 1500);
+  assert.equal(out.merged[copyKey].v, 'من التابلت');
+  assert.equal(out.merged[copyKey].dup, 'a');
+  assert.equal(out.conflicts.length, 1);
+  assert.equal(out.conflicts[0].copyKey, copyKey);
+});
+test('مزامنة: مفتاح محتوى بفرق كبير بيمشي بالأحدث من غير نسخة', () => {
+  const out = syncMerge.mergeRecordMaps(
+    { a: { v: 'قديم', t: 1000 } },
+    { a: { v: 'جديد', t: 1000 + 60 * 60 * 1000 } },
+    { conflictKeys: () => true },
+  );
+  assert.equal(out.merged.a.v, 'جديد');
+  assert.equal(Object.keys(out.merged).length, 1);
+});
+test('مزامنة: الدمج المتكرر بيدي نفس النتيجة', () => {
+  const local = { a: { v: 1, t: 100 }, b: { v: null, t: 200, d: true } };
+  const remote = { a: { v: 2, t: 300 }, c: { v: 'x', t: 400 } };
+  const once = syncMerge.mergeRecordMaps(local, remote);
+  const twice = syncMerge.mergeRecordMaps(once.merged, remote);
+  assert.deepEqual(twice.merged, once.merged);
+  assert.equal(twice.changed, false);
+});
+test('مزامنة: الدمج مبيعدّلش الخرايط الأصلية', () => {
+  const local = { a: { v: 1, t: 100 } };
+  const remote = { a: { v: 2, t: 900 } };
+  syncMerge.mergeRecordMaps(local, remote);
+  assert.equal(local.a.v, 1);
+  assert.equal(remote.a.v, 2);
+});
+test('مزامنة: العدّاد بيمشي بالأحدث مش بالأكبر', () => {
+  const out = syncMerge.mergeRecordMaps({ count: { v: 40, t: 900 } }, { count: { v: 12, t: 200 } });
+  assert.equal(out.merged.count.v, 40);
+});
+test('مزامنة: الحذف القديم بيتشال بعد المدة', () => {
+  const now = 1000 * 60 * 60 * 24 * 400;
+  const map = { old: { v: null, t: 1, d: true }, fresh: { v: null, t: now - 1000, d: true }, alive: { v: 1, t: 1 } };
+  const pruned = syncMerge.pruneTombstones(map, now);
+  assert.equal(pruned.old, undefined);
+  assert.ok(pruned.fresh);
+  assert.ok(pruned.alive);
+});
+test('مزامنة: الأيام الحيّة بس بترجع', () => {
+  const map = syncMerge.recordsFromDays(['2026-12-13', '2026-12-14'], 100);
+  const after = syncMerge.deleteRecord(map, '2026-12-14', 200);
+  assert.deepEqual(syncMerge.daysFromRecords(after), ['2026-12-13']);
+});
+test('مزامنة: خريطة فاضية + ريموت = changed', () => {
+  const out = syncMerge.mergeRecordMaps({}, { a: { v: 1, t: 1 } });
+  assert.equal(out.changed, true);
+});
+test('مزامنة: نفس الخريطة = مفيش تغيير', () => {
+  const map = { a: { v: 1, t: 1 } };
+  const out = syncMerge.mergeRecordMaps(map, map);
+  assert.equal(out.changed, false);
+});
+test('مزامنة: نفس اللحظة بالظبط والحذف من طرف → الحذف بيكسب', () => {
+  const out = syncMerge.mergeRecordMaps({ a: { v: 1, t: 500 } }, { a: { v: null, t: 500, d: true } });
+  assert.equal(out.merged.a.d, true);
+});
+
+
+test('جسر: سجل الصوم بيتحوّل لأيام', () => {
+  const map = syncRecords.toRecords('agpeya.fastlog.v1', JSON.stringify({ days: ['2026-12-13', '2026-12-14'] }), 100);
+  assert.deepEqual(Object.keys(map).sort(), ['2026-12-13', '2026-12-14']);
+  assert.equal(map['2026-12-13'].v, true);
+});
+test('جسر: الرجوع من السجلات لشكل التطبيق', () => {
+  const records = { '2026-12-13': { v: true, t: 100 } };
+  const raw = syncRecords.fromRecords('agpeya.fastlog.v1', records, JSON.stringify({ days: [] }));
+  assert.deepEqual(JSON.parse(raw).days, ['2026-12-13']);
+});
+test('جسر: المحذوف مش بيرجع في الملف', () => {
+  const records = { a: { v: true, t: 100 }, b: { v: null, t: 200, d: true } };
+  const raw = syncRecords.fromRecords('agpeya.fastlog.v1', records, null);
+  assert.deepEqual(JSON.parse(raw).days, ['a']);
+});
+test('جسر: نص بايظ بيرجع فاضي مش بيرمي', () => {
+  assert.deepEqual(syncRecords.toRecords('agpeya.fastlog.v1', '{مش JSON', 100), {});
+  assert.deepEqual(syncRecords.toRecords('agpeya.fastlog.v1', null, 100), {});
+});
+test('جسر: وقت السجل من updatedAt لو موجود', () => {
+  const raw = JSON.stringify({ marks: [{ id: 'm1', note: 'x', updatedAt: '2026-12-13T10:00:00.000Z' }] });
+  const map = syncRecords.toRecords('agpeya.marks.v1', raw, 1);
+  assert.equal(map.m1.t, Date.parse('2026-12-13T10:00:00.000Z'));
+});
+test('جسر: الإشارات مفتاح محتوى والأيام لأ', () => {
+  assert.equal(syncRecords.isContentKey('agpeya.marks.v1'), true);
+  assert.equal(syncRecords.isContentKey('agpeya.fastlog.v1'), false);
+});
+test('جسر: العدّاد وأيامه بيفضلوا منفصلين', () => {
+  const raw = JSON.stringify({ count: 27, cycles: 12, target: 41, days: { '2026-12-13': 33 } });
+  const map = syncRecords.toRecords('agpeya.tasbeha.v1', raw, 100);
+  assert.equal(map.count.v, 27);
+  assert.equal(map['day:2026-12-13'].v, 33);
+  const back = JSON.parse(syncRecords.fromRecords('agpeya.tasbeha.v1', map, raw));
+  assert.equal(back.count, 27);
+  assert.equal(back.days['2026-12-13'], 33);
+});
+test('جسر: موضع القراءة لكل ساعة سجل لوحده', () => {
+  const raw = JSON.stringify({ lastHourId: 'prime', progress: { prime: { sectionIndex: 3, updatedAt: '2026-12-13T09:00:00.000Z' }, vespers: { sectionIndex: 1 } } });
+  const map = syncRecords.toRecords('agpeya.reading.v1', raw, 100);
+  assert.equal(map['hour:prime'].v.sectionIndex, 3);
+  assert.equal(map['hour:vespers'].v.sectionIndex, 1);
+  assert.equal(map.lastHourId.v, 'prime');
+  const back = JSON.parse(syncRecords.fromRecords('agpeya.reading.v1', map, raw));
+  assert.equal(back.progress.prime.sectionIndex, 3);
+});
+test('جسر: الدمج بعد التحويل بيدي نفس القيمة', () => {
+  const localRaw = JSON.stringify({ days: ['2026-12-13'] });
+  const remoteRaw = JSON.stringify({ days: ['2026-12-14'] });
+  const local = syncRecords.toRecords('agpeya.fastlog.v1', localRaw, 100);
+  const remote = syncRecords.toRecords('agpeya.fastlog.v1', remoteRaw, 200);
+  const merged = syncMerge.mergeRecordMaps(local, remote).merged;
+  const raw = syncRecords.fromRecords('agpeya.fastlog.v1', merged, localRaw);
+  assert.deepEqual(JSON.parse(raw).days, ['2026-12-13', '2026-12-14']);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
