@@ -537,6 +537,23 @@ export function HourScreen({
   };
 
   /** تثبيت التحديد اللي اتسحب على الشاشة، مع نوت أو من غيره. */
+  /** مشاركة الجزء المحدد بس كصورة — من غير ما نعلّمه في السجل. */
+  const shareSelectionImage = () => {
+    const selection = pendingRef.current ?? pending;
+    if (!selection || state.status !== 'ready') return;
+    const text = selection.quote.trim();
+    if (!text) return;
+    buildShare(
+      selection.sectionIndex,
+      displayDigits(text, selection.lang),
+      selection.lang,
+      `${hourId}-quote-${selection.sectionIndex + 1}-${selection.start}`,
+    );
+    pendingRef.current = null;
+    setPending(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
   const commitSelection = (note: string | null) => {
     const selection = pendingRef.current ?? pending;
     if (!selection || state.status !== 'ready') return;
@@ -1119,6 +1136,9 @@ export function HourScreen({
         >
           <button type="button" className="mark-bar__btn" onClick={() => commitSelection(null)}>
             {t('markOnly')}
+          </button>
+          <button type="button" className="mark-bar__btn" onClick={shareSelectionImage}>
+            {t('markShareImage')}
           </button>
           <button
             type="button"
