@@ -871,6 +871,23 @@ html[data-theme='dark'] .fasts__all-days {
   color: var(--gold-bright);
 }
 
+.fasts__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+html[data-theme='dark'] .fasts__share {
+  color: var(--gold-bright);
+}
+
 .fasts__note {
   margin-top: var(--s-5);
   font-family: var(--font-ui);

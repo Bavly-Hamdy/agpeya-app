@@ -280,6 +280,8 @@ const ar = {
   fastsStartedLabel: 'بدأ',
   fastsProgress: 'تقدّم الصوم',
   fastsAllTitle: 'أصوام السنة',
+  fastsShare: 'شارك',
+  fastsCopied: 'اتنسخ',
   fastsContinues: 'بيكمل للسنة اللي بعدها',
   fastsNote: 'الأصوام الأسبوعية (الأربع والجمعة) مش في العدّاد لأنها بتتكرر كل أسبوع. كل ده من تقويم التطبيق على جهازك.',
 
@@ -890,6 +892,8 @@ const en: Record<StringKey, string> = {
   fastsStartedLabel: 'Started',
   fastsProgress: 'Fast progress',
   fastsAllTitle: 'This year’s fasts',
+  fastsShare: 'Share',
+  fastsCopied: 'Copied',
   fastsContinues: 'continues into the next year',
   fastsNote: 'Weekly Wednesday and Friday fasts are not counted here because they repeat every week. All of this comes from the app calendar on your device.',
 

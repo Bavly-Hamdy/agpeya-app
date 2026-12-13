@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
+import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
 import type { LiturgyDay } from '../core/liturgy';
 import { loadLiturgyYear } from '../core/liturgy';
 import { AppHeader } from '../components/AppHeader';
 import { ProgressBar } from '../components/ProgressBar';
+import { ShareIcon } from '../components/icons';
+import { copyText, shareText } from '../platform/textShare';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -21,6 +24,7 @@ export function FastScreen() {
   const [today] = useState(() => new Date());
   const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
+  const [shared, setShared] = useState<string | null>(null);
 
   // السنة الحالية الأول (عشان الشاشة تفتح بسرعة)، وبعدها سنتين في الخلفية:
   // واحدة عشان آخر ديسمبر يلاقي صوم يناير، وواحدة كمان عشان صوم الميلاد اللي
@@ -68,6 +72,33 @@ export function FastScreen() {
     () => fastsForScreen(fastRuns(calendar, isoDate(today))),
     [calendar, today],
   );
+
+  // مشاركة حالة الصوم: نص واحد بيطلع بلغة الواجهة، والمشاركة على الجهاز بس.
+  const shareRun = async (run: FastRun) => {
+    const name = localizedText(run.label, language);
+    const parts = [name];
+    if (run.dayNumber !== null) {
+      parts.push(
+        t('fastsDayOf', {
+          n: formatNumber(run.dayNumber, language),
+          total: formatNumber(run.days, language),
+        }),
+      );
+      if (run.remaining !== null) parts.push(t('fastsLeft', { n: formatNumber(run.remaining, language) }));
+    } else if (run.daysUntil !== null) {
+      parts.push(t('fastsStartsIn', { n: formatNumber(run.daysUntil, language) }));
+    }
+    const breakDay = fastBreak(calendar, run);
+    if (breakDay) {
+      parts.push(`${t('fastsBreakLabel')} ${localizedText(breakDay.label, language)} ${formatDate(breakDay.date, language)}`);
+    }
+    const text = parts.join(' · ');
+    const result = await shareText(text, t('fastsTitle'));
+    if (result === 'unsupported' || result === 'failed') {
+      const copied = await copyText(text);
+      if (copied) setShared(run.start);
+    }
+  };
 
   return (
     <div className="screen screen--fasts">
@@ -137,6 +168,15 @@ export function FastScreen() {
                 ) : null}
               </>
             )}
+            <button
+              type="button"
+              className="fasts__share"
+              onClick={() => void shareRun(run)}
+              aria-label={t('fastsShare')}
+            >
+              <ShareIcon size={15} />
+              <span>{shared === run.start ? t('fastsCopied') : t('fastsShare')}</span>
+            </button>
           </section>
         );
       })}
