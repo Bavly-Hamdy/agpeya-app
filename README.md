@@ -3,7 +3,7 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.12.7** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.12.7/agpeya-1.12.7.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.12.7) · [ملاحظات الإصدار](releases/v1.12.7.md) · [تقرير النسخة](previews/v1.12.7/report.md)
+**آخر نسخة: 1.12.8** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.12.8/agpeya-1.12.8.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.12.8) · [ملاحظات الإصدار](releases/v1.12.8.md) · [تقرير النسخة](previews/v1.12.8/report.md)
 
 ![الرئيسية](docs/screenshots/home-ar.png)
 
