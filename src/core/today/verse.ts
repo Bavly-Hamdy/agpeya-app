@@ -239,12 +239,11 @@ export async function resolveDailyVerse(date: Date): Promise<DailyVerseResult> {
  * مش السطر المختار. المرجع بيغطي السطر لأنه المزمور كله.
  */
 export function psalmReference(verse: DailyVerse, language: LanguageCode): string {
-  // الترقيم المعتمد هو اللي في عنوان القسم من الأجبية نفسها (الترقيم السبعيني):
-  // «المزمور المائة والثاني عشر». الرقم psalmNumber جاي من فهرس المزامير
-  // (ترقيم عبري) وبيختلف في بعض المزامير، فمابيتعرضش للمستخدم — البحث بس.
-  const title = (language === 'ar' ? verse.sectionTitle.ar : verse.sectionTitle.en).trim();
-  if (title) return title;
-  return language === 'ar' ? `مزمور ${formatNumber(verse.psalmNumber, 'ar')}` : `Psalm ${verse.psalmNumber}`;
+  // مرجع نضيف: رقم المزمور بس. عنوان القسم في الأجبية بيشيل اسم المزمور وصدره
+  // («مزمور ٢٦: الرب نوري وخلاصي») وده كان بيلخبط سطر المرجع.
+  return language === 'ar'
+    ? `مزمور ${formatNumber(verse.psalmNumber, 'ar')}`
+    : `Psalm ${verse.psalmNumber}`;
 }
 
 /** علامات عزل الاتجاه: بتخلّي الجزء الرقمي كتلة واحدة مش بتتقسّم. */

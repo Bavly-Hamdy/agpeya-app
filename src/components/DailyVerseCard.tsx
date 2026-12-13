@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { displayDigits, formatNumber } from '../core';
-import { resolveDailyVerse, verseText } from '../core/today/verse';
+import { psalmReference, resolveDailyVerse, shorten, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
 import { buildVerseImageInput } from './verseImageInput';
 import { MAX_MARKS } from '../core/marks/store';
@@ -12,6 +12,9 @@ import { VerseShareSheet } from './VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
 
 type State = { status: 'loading' } | { status: 'ready'; result: DailyVerseResult };
+
+/** أقصى طول لآية اليوم في الكارت (حروف). */
+const VERSE_EXCERPT = 150;
 
 /**
  * آية اليوم على الرئيسية: سطر واحد من مزمور اليوم نفسه، ومعاه القاعدة اللي
@@ -42,8 +45,8 @@ export function DailyVerseCard() {
 
   const verse = state.status === 'ready' && state.result.status === 'verse' ? state.result.verse : null;
   const text = verse ? verseText(verse, language) : null;
-  const sectionTitle = verse ? verse.sectionTitle[language] || verse.sectionTitle.ar : '';
-  const slotLabel = verse ? verse.slotLabel[language] : '';
+  // آية اليوم آية واحدة قصيرة، مش المزمور كله: الباقي في القارئ.
+  const excerpt = text ? shorten(text.text, VERSE_EXCERPT) : '';
   const saved = verse
     ? marks.some(
         (mark) =>
@@ -87,10 +90,7 @@ export function DailyVerseCard() {
           {t('verseTitle')}
         </h2>
         {verse ? (
-          <span className="verse__where">
-            {sectionTitle}
-            {slotLabel ? ` · ${slotLabel}` : ''}
-          </span>
+          <span className="verse__where">{psalmReference(verse, language)}</span>
         ) : null}
       </div>
 
@@ -108,8 +108,15 @@ export function DailyVerseCard() {
             lang={text.missingEnglish ? 'ar' : language}
             dir={text.missingEnglish || language === 'ar' ? 'rtl' : 'ltr'}
           >
-            «{displayDigits(text.text, language)}»
+            «{displayDigits(excerpt, language)}»
           </p>
+          <button
+            type="button"
+            className="link-btn verse__more"
+            onClick={() => navigate({ name: 'hour', hourId: verse.hourId, section: verse.sectionIndex })}
+          >
+            {t('verseReadFull')}
+          </button>
           {text.missingEnglish ? <p className="verse__note">{t('verseNoEnglish')}</p> : null}
 
           <div className="verse__actions">

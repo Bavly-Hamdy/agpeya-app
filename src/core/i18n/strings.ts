@@ -263,6 +263,7 @@ const ar = {
   verseNotInCorpusLead: 'ورد النهاردة',
   verseNotInCorpusTail:
     'مش موجود في نسخة الأجبية دي، فمفيش آية من ورد النهاردة بدل ما نستبدلها بواحدة تانية.',
+  verseReadFull: 'اقرأ المزمور كامل',
   verseNotifyPrompt: 'مفيش تنبيه متظبط لآية اليوم.',
   verseNotifySetup: 'ظبّط التنبيه',
 
@@ -691,6 +692,7 @@ const en: Record<StringKey, string> = {
   verseNotInCorpusLead: 'Today’s psalmody',
   verseNotInCorpusTail:
     'is not in this edition of the Agpeya, so there is no verse from it rather than substituting a different one.',
+  verseReadFull: 'Read the full psalm',
   verseNotifyPrompt: 'No notification is set for the verse of the day.',
   verseNotifySetup: 'Set a time',
 

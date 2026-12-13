@@ -362,10 +362,15 @@ html[lang='en'] .masthead__word {
 
 .continue__name {
   font-family: var(--font-text);
-  font-size: var(--fs-body);
-  font-weight: 500;
-  line-height: var(--lh-body);
-  color: var(--ink);
+  font-size: var(--fs-body-s);
+  font-weight: 400;
+  line-height: var(--lh-body-s);
+  color: var(--ink-2);
+  /* الكارت يفضل سطرين بالكتير. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 html[lang='en'] .continue__name {
@@ -2564,6 +2569,15 @@ html[lang='en'] .today__coptic {
 .verse__rule {
   font-family: var(--font-ui);
   color: var(--ink-3);
+}
+
+.verse__more {
+  margin-top: var(--s-2);
+  padding: 0;
+  color: var(--accent);
+  font-size: var(--fs-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .verse__ref {

@@ -474,8 +474,10 @@ html[data-theme='dark'] .quick__icon {
 }
 
 .continue__name {
-  font-family: var(--font-display);
-  font-size: var(--fs-title-s);
+  font-family: var(--font-text);
+  font-size: var(--fs-body-s);
+  font-weight: 400;
+  line-height: var(--lh-body-s);
 }
 
 .home-footer {
