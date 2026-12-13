@@ -24,6 +24,11 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <!-- من غير السطرين دول، أندرويد ١٠+ بيرسم ستارة غامقة ورا الشريط
+             الشفاف عشان الأيقونات تبان، والستارة دي بتطلع شريط أسود فوق. -->
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:colorAccent">#5B1622</item>
         <item name="colorControlActivated">#5B1622</item>
         <item name="colorControlHighlight">#33D9C08A</item>
@@ -37,6 +42,8 @@
         <item name="android:background">@drawable/splash</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

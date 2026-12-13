@@ -73,7 +73,7 @@ function AppShell() {
   }
 
   return (
-    <main className={showNav ? 'app app--nav' : 'app'}>
+    <main className={`app${showNav ? ' app--nav' : ''}${route.name === 'home' ? ' app--home' : ''}`}>
       {ownStatusBar ? null : <div className="status-scrim" aria-hidden="true" />}
       {/* مفتاح على المسار: كل انتقال بيدخل بأنيميشن بدل قطع جاف. */}
       <div className="stage" key={routeKey(route)}>
