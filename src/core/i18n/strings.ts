@@ -279,6 +279,7 @@ const ar = {
   fastsBreakLabel: 'بيفطر',
   fastsProgress: 'تقدّم الصوم',
   fastsAllTitle: 'أصوام السنة',
+  fastsContinues: 'بيكمل للسنة اللي بعدها',
   fastsNote: 'الأصوام الأسبوعية (الأربع والجمعة) مش في العدّاد لأنها بتتكرر كل أسبوع. كل ده من تقويم التطبيق على جهازك.',
 
   headingSizeLabel: 'حجم العناوين',
@@ -887,6 +888,7 @@ const en: Record<StringKey, string> = {
   fastsBreakLabel: 'Breaks on',
   fastsProgress: 'Fast progress',
   fastsAllTitle: 'This year’s fasts',
+  fastsContinues: 'continues into the next year',
   fastsNote: 'Weekly Wednesday and Friday fasts are not counted here because they repeat every week. All of this comes from the app calendar on your device.',
 
   psalmsTitle: 'Psalm plan',

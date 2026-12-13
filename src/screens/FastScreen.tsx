@@ -22,20 +22,23 @@ export function FastScreen() {
   const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
 
-  // السنة الحالية الأول (عشان الشاشة تفتح بسرعة)، وبعدها سنة كمان في الخلفية
-  // عشان آخر ديسمبر يلاقي صوم يناير.
+  // السنة الحالية الأول (عشان الشاشة تفتح بسرعة)، وبعدها سنتين في الخلفية:
+  // واحدة عشان آخر ديسمبر يلاقي صوم يناير، وواحدة كمان عشان صوم الميلاد اللي
+  // بيبدأ في نوفمبر وبيخلص في يناير اللي بعده يطلع بطوله الحقيقي.
   useEffect(() => {
     let alive = true;
     const year = today.getFullYear();
+    const load = (y: number) =>
+      loadLiturgyYear(y).then((days) => {
+        if (!alive || !days) return;
+        setCalendar((current) => [...current, ...days]);
+      });
     loadLiturgyYear(year)
       .then((days) => {
         if (!alive) return;
         setCalendar(days ?? []);
         setStatus('ready');
-        return loadLiturgyYear(year + 1).then((next) => {
-          if (!alive || !next) return;
-          setCalendar((current) => [...current, ...next]);
-        });
+        return load(year + 1).then(() => load(year + 2));
       })
       .catch(() => {
         if (alive) setStatus('ready');
@@ -49,8 +52,16 @@ export function FastScreen() {
   // مش معروف غير لما السنتين يوصلوا — قبل كده بنقول اليوم الكام بس، عشان ما
   // نكتبش طول صوم ناقص على الشاشة.
   const complete = calendar.length > 400;
+  const horizon = calendar.length > 0 ? calendar[calendar.length - 1]!.d : null;
+  // «أصوام السنة» = الصوم الشغال + كل صوم هيبدأ في الـ٣٦٥ يوم الجايين.
+  // السنة التالتة بتتحمّل في الخلفية بس عشان صوم نوفمبر يطلع بطوله الحقيقي
+  // (بيكمل لـيناير اللي بعده)، مش عشان نعرض أصوام السنتين الجايين.
   const allRuns = useMemo(
-    () => fastRuns(calendar, isoDate(today)).filter((run) => run.state !== 'past'),
+    () =>
+      fastRuns(calendar, isoDate(today)).filter(
+        (run) =>
+          run.state === 'active' || (run.daysUntil !== null && run.daysUntil <= 365),
+      ),
     [calendar, today],
   );
   const runs = useMemo(
@@ -122,17 +133,31 @@ export function FastScreen() {
         <section className="fasts__all">
           <h2 className="fasts__all-title">{t('fastsAllTitle')}</h2>
           <ul className="fasts__all-list">
-            {allRuns.map((run) => (
-              <li className="fasts__all-row" key={`${run.key}-${run.start}`}>
-                <span className="fasts__all-name">{localizedText(run.label, language)}</span>
-                <span className="fasts__all-meta">
-                  {run.start === run.end
-                    ? formatDate(run.start, language)
-                    : `${formatDate(run.start, language)} — ${formatDate(run.end, language)}`}
-                </span>
-                <span className="fasts__all-days">{daysLabel(run.days, language, t)}</span>
-              </li>
-            ))}
+            {allRuns.map((run) => {
+              const name = localizedText(run.label, language);
+              const repeated = allRuns.filter((other) => localizedText(other.label, language) === name).length > 1;
+              const startYear = formatNumber(Number(run.start.slice(0, 4)), language);
+              // لو الصوم بيكمل بعد آخر يوم في التقويم المحمّل، الطول مش معروف —
+              // ما نكتبش رقم ناقص، نقول إنه بيكمل.
+              const beyond = horizon !== null && run.end >= horizon;
+              return (
+                <li className="fasts__all-row" key={`${run.key}-${run.start}`}>
+                  <span className="fasts__all-name">
+                    {repeated ? `${name} ${startYear}` : name}
+                  </span>
+                  <span className="fasts__all-meta">
+                    {beyond
+                      ? `${formatDate(run.start, language)} — ${t('fastsContinues')}`
+                      : run.start === run.end
+                        ? formatDate(run.start, language)
+                        : `${formatDate(run.start, language)} — ${formatDate(run.end, language)}`}
+                  </span>
+                  <span className="fasts__all-days">
+                    {beyond ? '' : daysLabel(run.days, language, t)}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
