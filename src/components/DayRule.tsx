@@ -47,9 +47,17 @@ export function DayRule() {
     [language, t],
   );
 
+  // خدمات نصف الليل التلاتة ليها نفس الموعد، فالشريط بيعرض علامة واحدة للموعد
+  // بدل تلات علامات فوق بعض.
+  const seenMinutes = new Set<number>();
   const marked = hours
     .map((hour) => ({ hour, minutes: clockMinutes(hour.time) }))
-    .filter((entry): entry is { hour: (typeof hours)[number]; minutes: number } => entry.minutes !== null);
+    .filter((entry): entry is { hour: (typeof hours)[number]; minutes: number } => entry.minutes !== null)
+    .filter((entry) => {
+      if (seenMinutes.has(entry.minutes)) return false;
+      seenMinutes.add(entry.minutes);
+      return true;
+    });
 
   const currentMinutes = nowMinutes(now);
   const clock = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {

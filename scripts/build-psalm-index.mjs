@@ -18,7 +18,7 @@ const hoursDir = path.join(root, 'src/core/agpeya/hours');
 const outFile = path.join(root, 'src/core/agpeya/psalmIndex.json');
 
 /** ترتيب الأجبية نفسه، فالنتيجة ثابتة مهما تغيّر ترتيب الملفات على القرص. */
-const HOUR_ORDER = ['prime', 'terce', 'sext', 'none', 'vespers', 'compline', 'midnight', 'veil'];
+const HOUR_ORDER = ['prime', 'terce', 'sext', 'none', 'vespers', 'compline', 'veil', 'midnight1', 'midnight2', 'midnight3'];
 
 const psalms = {};
 let sections = 0;

@@ -1,4 +1,4 @@
-import { formatNumber, hours, progressRatio, type HourId } from '../core';
+import { formatNumber, hours, progressRatio, type HourId, type LocalizedText } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { HourRow } from '../components/HourRow';
 import { useT } from '../hooks/useT';
@@ -6,13 +6,14 @@ import { goBack, navigate } from '../router';
 import { useReading, useSettings } from '../state/AppState';
 
 /**
- * توزيع الساعات على أوقات اليوم زي ما هي مكتوبة في الفهرس نفسه
- * (مواعيد الصلوات في catalog.json)، مش ترتيب مخترع.
+ * ترتيب القايمة زي تطبيق أرثوذكسي + القطمارس: ساعات النهار الأربع، بعدها
+ * الغروب والنوم، بعدها الستار، وبعده نصف الليل بتلات خدمات كل واحدة بند
+ * مستقل، وفي الآخر الصلوات الأخرى.
  */
 const BANDS: { key: 'day' | 'evening' | 'night' | 'other'; hours: HourId[] }[] = [
   { key: 'day', hours: ['prime', 'terce', 'sext', 'none'] },
   { key: 'evening', hours: ['vespers', 'compline'] },
-  { key: 'night', hours: ['midnight', 'veil'] },
+  { key: 'night', hours: ['veil', 'midnight1', 'midnight2', 'midnight3'] },
   { key: 'other', hours: ['other'] },
 ];
 
@@ -20,11 +21,12 @@ const BANDS: { key: 'day' | 'evening' | 'night' | 'other'; hours: HourId[] }[] =
  * وقت نصف الليل في البيانات مكتوب «نصف الليل · ١٢ بعد منتصف الليل»، والاسم فوقه
  * أصلاً «صلاة نصف الليل»، فبيتكرر. هنا بنعرض الساعة بس.
  */
-const TIME_OVERRIDES: Partial<Record<HourId, { ar: string; en: string }>> = {
-  midnight: { ar: '١٢:٠٠ ص', en: '12:00 AM' },
+const TIME_OVERRIDES: Partial<Record<HourId, LocalizedText>> = {
+  midnight1: { ar: '١٢:٠٠ ص', en: '12:00 AM' },
+  midnight2: { ar: '١٢:٠٠ ص', en: '12:00 AM' },
+  midnight3: { ar: '١٢:٠٠ ص', en: '12:00 AM' },
 };
 
-/** صفحة اختيار الصلاة: الثماني ساعات مجمّعة على أوقاتها، بنفس لغة الفهرس. */
 export function PrayersScreen() {
   const t = useT();
   const { language } = useSettings();
