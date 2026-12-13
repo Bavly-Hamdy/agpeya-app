@@ -2834,3 +2834,15 @@ html[data-theme='dark'] .tasbeha__num--zero {
   font-weight: 500;
   letter-spacing: 0;
 }
+
+
+/* سطر الخطأ الحقيقي تحت الرسالة: مونو صغير واتجاهه لاتيني لأنه كود/استثناء. */
+.audio__error-detail {
+  margin: var(--s-1) 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+  text-align: left;
+}

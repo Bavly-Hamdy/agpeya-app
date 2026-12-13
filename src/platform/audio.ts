@@ -21,6 +21,8 @@ export interface PlayerState {
   duration: number;
   /** محفوظ على الجهاز ولا شغال من الذاكرة بس. */
   saved: boolean;
+  /** نص الخطأ الحقيقي آخر مرة فشل التنزيل — بيتعرض في الشيت بدل التخمين. */
+  errorDetail: string | null;
 }
 
 const initial: PlayerState = {
@@ -32,6 +34,7 @@ const initial: PlayerState = {
   currentTime: 0,
   duration: 0,
   saved: false,
+  errorDetail: null,
 };
 
 let state: PlayerState = { ...initial };
@@ -84,7 +87,7 @@ export async function download(file: string, url: string): Promise<boolean> {
   downloadAbort?.abort();
   const controller = new AbortController();
   downloadAbort = controller;
-  emit({ file, status: 'downloading', progress: 0, saved: false, playing: false, currentTime: 0 });
+  emit({ file, status: 'downloading', progress: 0, saved: false, playing: false, currentTime: 0, errorDetail: null });
 
   try {
     if (isNative()) {
@@ -93,6 +96,10 @@ export async function download(file: string, url: string): Promise<boolean> {
       // Access-Control-Allow-Origin، فطلب fetch من أصل الـWebView (https://localhost)
       // بيتمنع بـCORS قبل ما ينزل بايت واحد. التنزيل الأصلي مش خاضع لـCORS.
       nativeCancel = false;
+      // downloadFile في بلجن Filesystem بيفتح الملف للكتابة على طول وبيتجاهل
+      // recursive، فلو مجلد audio مش موجود بيرمي FileNotFoundException قبل
+      // ما ينزل أي بايت. بننشئه الأول.
+      await Filesystem.mkdir({ path: FOLDER, directory: Directory.Data, recursive: true }).catch(() => undefined);
       const listener = await Filesystem.addListener('progress', (status: ProgressStatus) => {
         const total = Number(status.contentLength) || 0;
         if (total > 0) emit({ progress: Math.min(0.99, Number(status.bytes) / total) });
@@ -144,8 +151,9 @@ export async function download(file: string, url: string): Promise<boolean> {
       emit({ file, status: 'idle', progress: 0 });
       return false;
     }
-    (globalThis as any).__audioErr = String((error as Error)?.message || error);
-    emit({ file, status: 'error', progress: 0 });
+    const detail = String((error as Error)?.message || error);
+    (globalThis as any).__audioErr = detail;
+    emit({ file, status: 'error', progress: 0, errorDetail: detail });
     return false;
   } finally {
     if (downloadAbort === controller) downloadAbort = null;

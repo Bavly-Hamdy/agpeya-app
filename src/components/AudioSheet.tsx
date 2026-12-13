@@ -144,6 +144,11 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
               </div>
               <p className="audio__hint">{t('audioWifiHint')}</p>
               {failed ? <p className="audio__error">{t('audioFailed')}</p> : null}
+              {failed && player.errorDetail ? (
+                <p className="audio__error-detail" dir="ltr">
+                  {player.errorDetail}
+                </p>
+              ) : null}
               <button
                 type="button"
                 className="btn btn--primary audio__cta"
