@@ -1101,6 +1101,10 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   background-color: var(--gold-bright);
 }
 
+.fasts__month-share {
+  margin-top: var(--s-3);
+}
+
 .fasts__month-logged,
 .fasts__year-logged {
   margin-top: var(--s-2);

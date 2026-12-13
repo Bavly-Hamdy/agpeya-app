@@ -29,6 +29,7 @@ export function FastScreen() {
   const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
   const [shared, setShared] = useState<string | null>(null);
+  const [sharedMonth, setSharedMonth] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
   const [monthView, setMonthView] = useState(() => {
@@ -329,6 +330,32 @@ export function FastScreen() {
               })}
             </p>
           ) : null}
+          <button
+            type="button"
+            className="fasts__share fasts__month-share"
+            onClick={() => {
+              const text =
+                monthSummary.logged > 0
+                  ? `${monthName} · ${t('fastsMonthShare', {
+                      n: formatNumber(monthSummary.logged, language),
+                      fast: formatNumber(monthSummary.fast, language),
+                    })}`
+                  : `${monthName} · ${t('fastsMonthShareEmpty', {
+                      fast: formatNumber(monthSummary.fast, language),
+                      seasonal: formatNumber(monthSummary.seasonal, language),
+                    })}`;
+              void shareText(text, t('fastsTitle')).then(async (result) => {
+                if (result === 'unsupported' || result === 'failed') {
+                  const copied = await copyText(text);
+                  if (copied) setSharedMonth(true);
+                }
+              });
+            }}
+            aria-label={t('fastsShare')}
+          >
+            <ShareIcon size={15} />
+            <span>{sharedMonth ? t('fastsCopied') : t('fastsShare')}</span>
+          </button>
         </section>
       ) : null}
 
