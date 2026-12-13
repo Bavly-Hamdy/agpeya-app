@@ -105,6 +105,16 @@ export const SYNONYMS: Record<string, string[]> = {
   ملكوت: ['ملك', 'سلطان'],
 };
 
+/**
+ * شكل «فضفاض» للكلمة: بيشيل الألف الزايدة اللي بتتكتب أو ماتتكتبش في نفس
+ * الكلمة، فـ«السماوات» و«السموات» و«الرحمن/الرحمان» تتقابل في البحث.
+ * مش بيتحسب في وزن النتيجة زي الكلمة الأصلية، هو طريق تاني للوصول لنفس الفقرة.
+ */
+export function loose(token: string): string {
+  if (token.length < 4) return token;
+  return token.replace(/ا/g, '');
+}
+
 /** توسيع كلمة البحث بمرادفاتها. */
 export function expand(token: string): string[] {
   const extra = SYNONYMS[token];

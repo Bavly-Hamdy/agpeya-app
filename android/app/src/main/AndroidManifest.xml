@@ -12,7 +12,11 @@
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -62,4 +66,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+      مفيش صلاحية زيادة على اللي التطبيق بيحتاجه فعلًا: إنترنت (ملفات الصوت بس)
+      وتوقيت مضبوط للتنبيهات. مفيش وصول للتخزين ولا جهات اتصال ولا موقع ولا كاميرا.
+    -->
 </manifest>

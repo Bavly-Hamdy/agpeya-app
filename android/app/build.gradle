@@ -54,10 +54,11 @@ android {
     }
     buildTypes {
         release {
-            // التصغير (R8) بيتطلب ذاكرة أكبر من اللي البوكس ده فيه، فالتوقيع
-            // بيحصل على كود من غير تصغير. إعدادات proguard موجودة وجاهزة
-            // لو اتبنى الإصدار على جهاز أقوى.
-            minifyEnabled false
+            // التصغير (R8) شغال على الإصدار: بيشيل الكود اللي مش مستخدم،
+            // ومعاه إزالة الموارد اللي مش مستعملة.
+            minifyEnabled true
+            shrinkResources true
+            debuggable false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasSigning) {
                 signingConfig signingConfigs.release

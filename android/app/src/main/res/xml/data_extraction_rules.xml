@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  أندرويد ١٢+: مفيش نسخ احتياطي سحابي ولا نقل بيانات لجهاز تاني. اللي المستخدم
+  بيكتبه (ملاحظات، مواضع قراءة، تسبيح) بيفضل على جهازه، والتصدير اليدوي هو
+  الطريق الوحيد لنقله.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="file" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="file" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

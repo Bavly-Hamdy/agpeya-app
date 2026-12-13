@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  كل اتصال من التطبيق مشفّر: مفيش http خالص، ومفيش شهادة مقبولة من المستخدم،
+  والفهرسة بتقبل شهادات النظام بس. النطاقات المكتوبة تحت هي الوحيدة اللي
+  التطبيق بيطلب منها حاجة (ملفات الصوت)، وكلها https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">github.com</domain>
+        <domain includeSubdomains="false">objects.githubusercontent.com</domain>
+        <domain includeSubdomains="false">release-assets.githubusercontent.com</domain>
+    </domain-config>
+</network-security-config>

@@ -2,6 +2,7 @@ package com.agpeya.hours;
 
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import androidx.activity.EdgeToEdge;
@@ -24,7 +25,31 @@ public class MainActivity extends BridgeActivity {
             webView.setVerticalScrollBarEnabled(false);
             webView.setHorizontalScrollBarEnabled(false);
             webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            hardenWebView(webView);
         }
+    }
+
+    /**
+     * تشديد الـWebView: التطبيق بيحمّل صفحته من أصوله هو بس، فمفيش أي سبب
+     * يسمح له يقرأ ملفات الجهاز، ولا يفتح نوافذ، ولا يخلط محتوى غير مشفّر،
+     * ولا يشتغل بالتصحيح. المحتوى نفسه محلي بالكامل.
+     */
+    private void hardenWebView(WebView webView) {
+        WebSettings settings = webView.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setGeolocationEnabled(false);
+        settings.setSaveFormData(false);
+        // الواجهة محتاجة JavaScript، والمواضع والملاحظات محتاجة DOM storage؛
+        // الباقي كله مقفول فوق.
+        settings.setDomStorageEnabled(true);
+        settings.setJavaScriptEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(false);
     }
 
     @Override

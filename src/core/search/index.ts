@@ -1,6 +1,6 @@
 import { hours, loadHour, localizedText } from '../agpeya';
 import type { HourId } from '../agpeya';
-import { expand, normalizeArabic, tokenize } from './normalize';
+import { expand, loose, normalizeArabic, tokenize } from './normalize';
 
 export interface SearchPlacement {
   hourId: HourId;
@@ -90,13 +90,20 @@ async function build(): Promise<SearchIndex> {
 
   const postings = new Map<string, Map<number, number>>();
   docs.forEach((doc, index) => {
-    for (const token of doc.tokens) {
+    const counts = new Map<string, number>();
+    for (const token of doc.tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
+    // الشكل الفضفاض بيتفهرس كمان، عشان اللي بيكتب «السموات» يلاقي «السماوات».
+    for (const [token, count] of [...counts]) {
+      const variant = loose(token);
+      if (variant !== token && variant.length >= 3) counts.set(variant, (counts.get(variant) ?? 0) + count);
+    }
+    for (const [token, count] of counts) {
       let bucket = postings.get(token);
       if (!bucket) {
         bucket = new Map();
         postings.set(token, bucket);
       }
-      bucket.set(index, (bucket.get(index) ?? 0) + 1);
+      bucket.set(index, count);
     }
   });
 
@@ -162,6 +169,12 @@ export async function search(query: string, limit = 30): Promise<SearchHit[]> {
 
   for (const term of terms) {
     const variants = expand(term);
+    // الشكل الفضفاض بيدخل بوزن أقل: بيلاقي اللي الكتابة فيه مختلفة، من غير ما
+    // يزاحم التطابق الحرفي على أول النتايج.
+    const looseTerm = loose(term);
+    if (looseTerm !== term && looseTerm.length >= 3 && !variants.includes(looseTerm)) {
+      variants.push(looseTerm);
+    }
     const weight = 1 / variants.length;
     for (const variant of variants) {
       const bucket = index.postings.get(variant);
