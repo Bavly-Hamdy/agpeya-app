@@ -43,9 +43,12 @@ import './styles/identity-v3.css';
 import './styles/motion.css';
 import './styles/sample-v4.css';
 import App from './App';
+import { installRippleDelegate } from './components/ripple';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
+
+installRippleDelegate();
 
 createRoot(container).render(
   <StrictMode>

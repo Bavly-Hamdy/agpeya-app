@@ -2588,3 +2588,147 @@ html {
     animation: none;
   }
 }
+
+/* ========================================================================== *
+ * ١٣. المرحلة ٤: باقي الشاشات على نفس الأساس
+ *     نفس نصف القطر والظل وردّ الفعل للمس اللي في شاشة الصلوات، بدل ما كل
+ *     شاشة يكون عندها كارت بشكل مختلف.
+ * ========================================================================== */
+
+/* الكروت اللي بتتنقر: سطح مرفوع، وترتفع سنتيمترين تحت الصباع. */
+.today-teaser,
+.verse,
+.quick__card,
+.today__section,
+.fav,
+.search__hit,
+.continue {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  box-shadow: var(--elev-1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-2) var(--ease-rise),
+    box-shadow var(--dur-2) var(--ease-rise),
+    border-color var(--dur-2) var(--ease-out);
+}
+
+.quick__card,
+.fav,
+.search__hit,
+.continue,
+.today-teaser {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .quick__card:hover,
+  .fav:hover,
+  .search__hit:hover,
+  .continue:hover,
+  .today-teaser:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-3);
+  }
+}
+
+.quick__card:active,
+.fav:active,
+.search__hit:active,
+.continue:active,
+.today-teaser:active {
+  transform: scale(0.99);
+  box-shadow: var(--elev-1);
+}
+
+/* الإعدادات: كل مجموعة بقت كارت واحد بحدوده، والسطور اللي بتتنقر بتستجيب. */
+.screen--settings .group {
+  border-radius: var(--r-card);
+  box-shadow: var(--elev-1);
+}
+
+.row--link {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-5);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .row--link:hover {
+    background-color: var(--state-hover);
+  }
+}
+
+.row--link:active {
+  background-color: var(--state-press);
+}
+
+/* كروت اختيار الخط: نفس السطح، وحدّ ذهبي لما تكون مختارة. */
+.card-style {
+  border-radius: var(--r-5);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-rise),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card-style:hover {
+    box-shadow: var(--elev-2);
+  }
+}
+
+.card-style:active {
+  transform: scale(0.995);
+}
+
+/* التسبيح: القرص هو الزرار، فلازم يبان مضغوط. */
+.tasbeha__dial {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-rise);
+}
+
+.tasbeha__dial:active {
+  transform: scale(0.985);
+}
+
+/* شبكة «صلوات أخرى» في الرئيسية: نفس تنفّس الكارت. */
+.quick {
+  gap: var(--s-3);
+}
+
+/* احترام تقليل الحركة في كل اللي فوق. */
+@media (prefers-reduced-motion: reduce) {
+  .today-teaser,
+  .verse,
+  .quick__card,
+  .today__section,
+  .fav,
+  .search__hit,
+  .continue,
+  .row--link,
+  .card-style,
+  .tasbeha__dial {
+    transition: none;
+  }
+
+  .quick__card:hover,
+  .fav:hover,
+  .search__hit:hover,
+  .continue:hover,
+  .today-teaser:hover,
+  .quick__card:active,
+  .fav:active,
+  .search__hit:active,
+  .continue:active,
+  .today-teaser:active,
+  .tasbeha__dial:active {
+    transform: none;
+  }
+}
