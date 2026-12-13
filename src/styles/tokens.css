@@ -151,19 +151,19 @@
 /* ------------------------------------------------------------ الوضع الليلي
    نفس العائلة الدافية، مش كحلي: عنّابي أعمق، ورق شبه أسود، وذهبي خافت. */
 html[data-theme='dark'] {
-  --paper: #12100c;
-  --paper-2: #191510;
-  --paper-sunk: #201a14;
+  --paper: #0f0d09;
+  --paper-2: #1c1712;
+  --paper-sunk: #251f17;
   --ink: #f2e9d8;
   --ink-2: #cdc0a9;
   --ink-3: #a29684;
-  --rule: #2d251c;
-  --rule-2: #42372a;
-  --rule-strong: #6d5f4b;
+  --rule: #382e22;
+  --rule-2: #4e4130;
+  --rule-strong: #7a6a52;
 
   --surface: var(--paper-2);
-  --surface-line: #342b21;
-  --nav-bg: #191510;
+  --surface-line: #3f3427;
+  --nav-bg: #1c1712;
 
   --oxblood: #3a0f18;
   --oxblood-deep: #280a11;
