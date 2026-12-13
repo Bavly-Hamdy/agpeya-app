@@ -3,13 +3,13 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.12.13** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.12.13/agpeya-1.12.13.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.12.13) · [ملاحظات الإصدار](releases/v1.12.13.md) · [تقرير النسخة](previews/v1.12.13/report.md)
+**آخر نسخة: 1.13.2** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.13.2/agpeya-1.13.2.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.13.2) · [ملاحظات الإصدار](releases/v1.13.2.md) · [تقرير النسخة](previews/v1.13.2/report.md)
 
 <p align="center"><img src="docs/screenshots/home-ar.png" width="300" alt="الرئيسية"></p>
 
 ## التسطيب · Install
 
-1. نزّل ملف `agpeya-1.12.13.apk` من اللينك اللي فوق (حوالي ٥ ميجا).
+1. نزّل ملف `agpeya-1.13.2.apk` من اللينك اللي فوق (حوالي ٥ ميجا).
 2. افتح الملف. أول مرة أندرويد هيقول «التطبيق ده من مصدر غير معروف» — اسمح للمتصفح أو مدير الملفات إنه يثبّت، وبعد كده كمّل عادي.
 3. التطبيق بيفتح على الساعة اللي إنت فيها.
 
@@ -78,13 +78,17 @@ The APK installs directly: download, open, allow install from this source once. 
 
 التطبيق مابيجمعش أي بيانات، ومفيش فيه تحليلات ولا تتبّع ولا إعلانات ولا حساب. كل حاجة بتتحفظ على الجهاز: المحفوظات والملاحظات، عدّاد التسبيح، سجل الصوم، الإعدادات، مواضع القراءة.
 
-الطلب الشبكي الوحيد هو تنزيل التسجيلات الصوتية من صفحة إصدارات الريبو ده على GitHub، وبيحصل بس لما تضغط «استمع» أو تنزّل ساعة. مفيش أي بيانات عنك بتتبعت مع الطلب. الحاجتين التانيتين اللي بيخرجوا من الجهاز هما صورة الآية وملف النسخة الاحتياطية، وإنت اللي بتبعتهما بنفسك.
+**المزامنة بين الأجهزة اختيارية ومقفولة افتراضيًا.** لو شغّلتها بنفسك، بياناتك بتتحفظ على مشروع فايربيز بتاعك إنت — المشروع اللي التطبيق متظبط عليه — ومحدش غيرك يقدر يقراها: قواعد الأمان على السيرفر بترفض أي قراءة أو كتابة من غير حسابك، والملفات بتتنقل مشفّرة في الطريق. ولو ما شغّلتهاش، أو قفلتها، مفيش أي حرف بيطلع من الجهاز.
+
+الطلب الشبكي التاني هو تنزيل التسجيلات الصوتية من صفحة إصدارات الريبو ده على GitHub، وبيحصل بس لما تضغط «استمع» أو تنزّل ساعة. مفيش أي بيانات عنك بتتبعت مع الطلب. الحاجتين التانيتين اللي بيخرجوا من الجهاز هما صورة الآية وملف النسخة الاحتياطية، وإنت اللي بتبعتهما بنفسك.
 
 الإشعارات محلية بالكامل: أندرويد هو اللي بيبعتها من الجهاز نفسه، ومفيش سيرفر بيتبعت له أي حاجة، والتطبيق شغال عادي لو رفضت إذن الإشعارات.
 
 The app collects nothing: no analytics, no tracking, no ads, no account. Everything stays on the device.
 
-The only network request is downloading the audio recordings from this repository's release page on GitHub, and only when you tap listen or download an hour. No data about you is sent with it. The only other things that leave the device are the verse image and the backup file, both sent by you.
+**Sync between devices is optional and off by default.** If you turn it on yourself, your data is stored in your own Firebase project, the one the app is configured with, and nobody else can read it: the server's security rules reject any read or write that is not your account, and traffic is encrypted in transit. If you never turn it on, or turn it off, nothing leaves the device.
+
+The other network request is downloading the audio recordings from this repository's release page on GitHub, and only when you tap listen or download an hour. No data about you is sent with it. The only other things that leave the device are the verse image and the backup file, both sent by you.
 
 Notifications are local: Android posts them from the device itself, nothing goes to a server, and the app works normally if you decline the permission.
 
@@ -93,7 +97,7 @@ Notifications are local: Android posts them from the device itself, nothing goes
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.12.13", "versionCode": 98 }
+{ "versionName": "1.13.2", "versionCode": 101 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:
