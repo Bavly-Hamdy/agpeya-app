@@ -3060,3 +3060,51 @@ html[data-theme='dark'] .verses__item {
 
 /* عنوان قسم في شاشة = 20px عريض. ليبل صغير جوه كارت = 11px ذهبي.
    الاتنين مش نفس الحاجة، فمتحاولش توحّدهم على بعض. */
+
+/* ========================================================================== *
+ * ٢٢. شاشة قصيرة (موبايل بالعرض، الارتفاع ≤ ٥٢٠px).
+ *     الترويسة كانت بتاخد أكتر من تلت الشاشة، فكارت الساعة كان بيقع ورا
+ *     الشريط السفلي. هنا الترويسة بتتراجع لأقلّ حاجة بتحافظ على الهوية:
+ *     اسم الأجبية، التاريخ، والساعة الحالية. الشعار بيصغر مش بيختفي.
+ * ========================================================================== */
+@media (max-height: 520px) {
+  .screen--home .masthead {
+    padding-top: calc(var(--safe-top) + var(--s-1));
+    padding-bottom: var(--s-2);
+  }
+
+  .screen--home .masthead__top {
+    padding-bottom: 0;
+  }
+
+  .screen--home .masthead__device {
+    margin-bottom: 0;
+  }
+
+  .screen--home .masthead__device svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .screen--home .masthead__tag {
+    display: none;
+  }
+
+  .screen--home .masthead__title {
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .screen--home .masthead__word {
+    font-size: calc(var(--fs-display-l) * 0.62);
+    line-height: 1.15;
+  }
+
+  .screen--home .masthead__title::after {
+    margin: var(--s-1) auto var(--s-2);
+  }
+
+  .screen--home .masthead__coptic {
+    padding-block: 1px;
+  }
+}
