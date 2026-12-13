@@ -57,7 +57,9 @@ function AppShell() {
 
   // الصفحة الرئيسية والإعدادات تبدأ من أعلى؛ شاشات القراءة تستعيد موضعها بنفسها.
   useEffect(() => {
-    if (route.name === 'hour' || route.name === 'day') return;
+    // كل شاشة بتفتح من فوق، والقارئ كمان إلا لو الرابط بيشاور على قسم معيّن.
+    const deepLink = route.name === 'hour' && route.section !== undefined;
+    if (route.name === 'day' || deepLink) return;
     window.scrollTo({ top: 0 });
   }, [routeKey(route), route.name]);
 

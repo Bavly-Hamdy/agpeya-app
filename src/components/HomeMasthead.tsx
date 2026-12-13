@@ -86,13 +86,13 @@ export function HomeMasthead() {
       <div className="masthead__top">
         <span className="masthead__actions">
           <IconButton label={t('searchTitle')} onClick={() => navigate({ name: 'search' })}>
-            <SearchIcon size={17} />
+            <SearchIcon size={24} />
           </IconButton>
           <IconButton label={t('a11yAbout')} onClick={() => navigate({ name: 'about' })}>
-            <InfoIcon size={17} />
+            <InfoIcon size={24} />
           </IconButton>
           <IconButton label={t('a11ySettings')} onClick={() => navigate({ name: 'settings' })}>
-            <SettingsIcon size={17} />
+            <SettingsIcon size={24} />
           </IconButton>
         </span>
       </div>

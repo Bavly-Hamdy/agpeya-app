@@ -1644,3 +1644,149 @@ html[data-theme='dark'] .group {
   padding-inline-start: var(--s-2);
   border-inline-start: 2px solid var(--rule-2);
 }
+
+/* ========================================================================== *
+ * v1.7.1: تحديد بلون التطبيق، شريط التحديد فوق النص، وفهرس بمساحة تحت.
+ * ========================================================================== */
+
+/* لون التحديد جوه الصفحة: ذهبي شفاف بدل الأزرق الافتراضي. */
+::selection {
+  background-color: rgba(217, 192, 138, 0.38);
+  color: inherit;
+}
+
+/* فهرس المحتوى: آخر سطر بياخد مساحة تحته بدل ما يلزق في الحد. */
+.sheet__list {
+  padding-bottom: calc(var(--s-6) + var(--safe-bottom));
+}
+
+/* شريط «علّم» بقى بيتحط فوق التحديد، ومسافة الأمان وظله بيوضّحوا إنه طبقة لوحدها. */
+.mark-bar {
+  bottom: auto;
+  box-shadow:
+    0 1px 1px rgba(23, 18, 13, 0.14),
+    0 18px 34px -20px rgba(23, 18, 13, 0.55);
+  animation: mark-bar-in var(--dur-2) var(--ease-out) both;
+}
+
+@keyframes mark-bar-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-bar {
+    animation: none !important;
+  }
+}
+
+/* مفيش شرايط سكرول باينة في التطبيق. */
+html,
+body,
+.sheet__list,
+.reader {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.sheet__list::-webkit-scrollbar,
+.reader::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ========================================================================== *
+ * v1.7.1 (versionCode 28): أيقونات الهيدر، تمهيد الصلوات، الفهرس، والقارئ.
+ * ========================================================================== */
+
+/* ٦) أيقونات هيدر الرئيسية: الرسم ٢٤ والهدف ٤٨ ومسافة واضحة بينهم. */
+.screen--home .masthead__actions {
+  gap: var(--s-2);
+}
+
+.screen--home .masthead__actions .icon-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* ٧) شاشة الصلوات: سطر تمهيدي رمادي صغير تحت العنوان، من غير صندوق ولا بوردر. */
+.prayers__intro {
+  border: 0;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 var(--s-5);
+  max-width: none;
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+/* ٩) فهرس المحتوى: القايمة نفسها هي اللي بتسكرول، وتوصل لآخر عنصر بمساحة تحته. */
+.sheet__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: calc(var(--s-8) + var(--safe-bottom));
+}
+
+/* ١١ + ١٢) القارئ: آخر سطر وأزرار النهاية فوق شريط الأدوات بمسافة ١٦px،
+   ومفيش حاجة بتتقطع من تحت في الوضعين. */
+.screen--reader {
+  padding-bottom: calc(var(--safe-bottom) + 132px);
+}
+
+.reader-end {
+  padding-bottom: var(--s-4);
+}
+
+.reader-toolbar {
+  z-index: 45;
+  box-shadow:
+    0 -1px 0 var(--rule-2),
+    0 -14px 26px -20px rgba(23, 18, 13, 0.45);
+}
+
+/* ٨) شريط «علّم» فوق أي طبقة تانية وهو جنب التحديد. */
+.mark-bar {
+  z-index: 50;
+}
+
+/* ١٤) زر «العودة لفوق» عائم وظاهر من أول ما تدخل القارئ، فوق شريط الأدوات. */
+.reader-top {
+  position: fixed;
+  inset-inline-end: var(--s-4);
+  bottom: calc(var(--safe-bottom) + 104px);
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-2);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  box-shadow:
+    0 1px 1px rgba(23, 18, 13, 0.16),
+    0 12px 24px -14px rgba(23, 18, 13, 0.55);
+  transition: transform var(--dur-1) ease, background-color var(--dur-1) ease;
+}
+
+.reader-top:active {
+  transform: scale(0.94);
+}
+
+.is-prayer .reader-top {
+  display: none;
+}

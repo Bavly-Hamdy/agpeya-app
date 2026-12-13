@@ -1,6 +1,8 @@
 package com.agpeya.hours;
 
 import android.os.Bundle;
+import android.view.View;
+import android.webkit.WebView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
@@ -18,6 +20,13 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         hideSystemBars();
+        // مفيش شرايط سكرول باينة جوه التطبيق: الشاشة بتبان كصفحة كتاب مش صفحة ويب.
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) {
+            webView.setVerticalScrollBarEnabled(false);
+            webView.setHorizontalScrollBarEnabled(false);
+            webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        }
     }
 
     @Override

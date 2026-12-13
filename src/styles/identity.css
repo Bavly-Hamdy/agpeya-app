@@ -198,10 +198,11 @@ html[lang='en'] .masthead__word {
 }
 
 .nowcard__row {
+  /* العنوان بلوك لوحده والوقت سطر تحته دايمًا — حتى لو العنوان لف سطرين. */
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
   margin-top: var(--s-1);
 }
 
@@ -213,11 +214,11 @@ html[lang='en'] .masthead__word {
 }
 
 .nowcard__time {
+  display: block;
   font-family: var(--font-ui);
   font-size: var(--fs-caption);
   color: var(--on-oxblood-dim);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .nowcard__bar {

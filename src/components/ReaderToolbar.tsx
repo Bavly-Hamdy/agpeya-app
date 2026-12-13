@@ -2,7 +2,7 @@ import { formatNumber } from '../core';
 import { FontStepper } from './FontStepper';
 import { IconButton } from './IconButton';
 import { Segmented } from './Segmented';
-import { BookmarkFilledIcon, BookmarkIcon, MoonIcon, ShareIcon, SunIcon } from './icons';
+import { ArrowUpIcon, BookmarkFilledIcon, BookmarkIcon, MoonIcon, ShareIcon, SunIcon } from './icons';
 import { useIsDark } from '../hooks/useIsDark';
 import { useT } from '../hooks/useT';
 import { useSettings, useSettingsActions } from '../state/AppState';
@@ -16,10 +16,19 @@ interface ReaderToolbarProps {
   lineSaved?: boolean;
   /** مشاركة القسم الحالي كصورة؛ غيابه يعني الشاشة مابتشاركش. */
   onShare?: () => void;
+  /** رجوع لأول الصلاة؛ بيظهر في الشريط من أول ما تدخل. */
+  onBackToTop?: () => void;
 }
 
 /** شريط القراءة: لغة، حجم خط، مظهر، حفظ السطر، وعدّاد الموضع. */
-export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false, onShare }: ReaderToolbarProps) {
+export function ReaderToolbar({
+  index,
+  total,
+  onSaveLine,
+  lineSaved = false,
+  onShare,
+  onBackToTop,
+}: ReaderToolbarProps) {
   const t = useT();
   const { language, fontStep } = useSettings();
   const { setLanguage, increaseFontStep, decreaseFontStep, setThemeMode } = useSettingsActions();
@@ -61,6 +70,11 @@ export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false, onS
       <IconButton label={t('a11yToggleTheme')} onClick={() => setThemeMode(isDark ? 'light' : 'dark')}>
         {isDark ? <SunIcon /> : <MoonIcon />}
       </IconButton>
+      {onBackToTop ? (
+        <IconButton label={t('a11yBackToTop')} onClick={onBackToTop}>
+          <ArrowUpIcon size={18} />
+        </IconButton>
+      ) : null}
       <span className="reader-toolbar__count" aria-label={t('dayProgress', { done: index + 1, total })}>
         {/* عزل اتجاهي حوالين العدّاد: الشرطة المايلة بين رقمين علامة محايدة، فبدون عزل
             الرقمين بيتقلبوا لو العين مشيت من الشمال لليمين. */}

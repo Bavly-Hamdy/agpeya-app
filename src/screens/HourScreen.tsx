@@ -23,7 +23,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
-import { ArrowUpIcon, CloseIcon, ListIcon, ListenIcon, MarkIcon, StopIcon } from '../components/icons';
+import { CloseIcon, ListIcon, ListenIcon, MarkIcon, StopIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
@@ -75,6 +75,8 @@ export function HourScreen({
   const [shareName, setShareName] = useState('agpeya-verse.png');
   const [speaking, setSpeaking] = useState(false);
   const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
+  // مكان شريط «علّم»: فوق التحديد نفسه عشان ما يغطّيش الكلام.
+  const [barTop, setBarTop] = useState<number | null>(null);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   /** الشاشة بتفضل صاحية في القارئ طول ما الإعداد مفتوح، أو في وضع الصلاة. */
@@ -230,14 +232,17 @@ export function HourScreen({
     restoredForRef.current = hourId;
 
     const hour = state.hour;
-    const saved = progressFor(hourId);
     const explicit = section === undefined ? null : Math.min(Math.max(0, section), hour.sections.length - 1);
+    // لكل صلاة موضعها المحفوظ لوحدها: نفس الصلاة بترجع لمكانها، وصلاة جديدة من الأول.
+    const saved = progressFor(hourId);
     const index = explicit ?? resolveRestoreIndex(saved, hour.sections.length);
     setActiveIndex(index);
 
     let cancelled = false;
     const apply = () => {
       if (cancelled) return;
+      // أول حاجة: الشاشة تبدأ من فوق، عشان مفيش موضع قديم من شاشة تانية يتسرّب.
+      window.scrollTo({ top: 0 });
       measureOffsets();
       if (explicit !== null) {
         // جاي من رابط سطر معيّن: بنروح له على طول، ومفيش تنبيه استعادة.
@@ -249,10 +254,9 @@ export function HourScreen({
         }
         queueSave(index);
       } else if (index > 0) {
+        // رجع لنفس الصلاة اللي كان واقف في نصها: يكمل من مكانه.
         scrollToSection(index);
         setRestoredTitle(sectionTitleAt(hour, index, language));
-      } else {
-        window.scrollTo({ top: 0 });
       }
     };
     // الخطوط تُحمَّل بعد أول رسم وتغيّر أطوال النص، فننتظرها قبل التمرير.
@@ -264,7 +268,7 @@ export function HourScreen({
     };
     // language مقصود عدم متابعته هنا: تغيير اللغة لا يعيد التمرير.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, hourId, progressFor, measureOffsets, scrollToSection, section, mark, queueSave]);
+  }, [state, hourId, measureOffsets, scrollToSection, section, mark, queueSave, language]);
 
   // متابعة القسم الحالي أثناء التمرير.
   useEffect(() => {
@@ -629,6 +633,43 @@ export function HourScreen({
     }
   };
 
+  // شريط «علّم» بيتحط فوق أول سطر من التحديد؛ لو مفيش مساحة فوقه ينزل تحته
+  // بمسافة كفاية، وعمره ما يغطي النص المحدد.
+  useEffect(() => {
+    if (!pending) {
+      setBarTop(null);
+      return;
+    }
+    const BAR_HEIGHT = 72;
+    const GAP = 12;
+    const place = () => {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+      const rect = selection.getRangeAt(0).getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      // الشريط عمره ما يدخل تحت هيدر القارئ الثابت ولا يغطي التحديد.
+      const header = document.querySelector<HTMLElement>('.app-header');
+      const minTop = header ? header.getBoundingClientRect().bottom + 8 : 12;
+      const maxTop = window.innerHeight - BAR_HEIGHT - 16;
+      const above = rect.top - BAR_HEIGHT - GAP;
+      const below = rect.bottom + GAP;
+      const top =
+        above >= minTop
+          ? above
+          : below <= maxTop
+            ? Math.max(minTop, below)
+            : Math.max(minTop, Math.min(maxTop, above));
+      setBarTop(top);
+    };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+    };
+  }, [pending]);
+
   // الصوت بيقف أول ما المستخدم يسيب القارئ.
   useEffect(() => () => {
     void stopSpeaking();
@@ -807,14 +848,6 @@ export function HourScreen({
                 {t('back')}
               </button>
             </div>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            >
-              <ArrowUpIcon size={16} />
-              {t('hoursTitle')}
-            </button>
           </footer>
         </>
       ) : null}
@@ -824,6 +857,7 @@ export function HourScreen({
           className="mark-bar"
           role="group"
           aria-label={t('markBarLabel')}
+          style={barTop !== null ? { top: barTop } : undefined}
           onPointerDown={(event) => event.preventDefault()}
         >
           <button type="button" className="mark-bar__btn" onClick={() => commitSelection(null)}>
@@ -887,6 +921,7 @@ export function HourScreen({
         onSaveLine={state.status === 'ready' ? markActiveLine : undefined}
         lineSaved={Boolean(activeMark)}
         onShare={state.status === 'ready' ? shareActiveSection : undefined}
+        onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       />
 
       {saveStatus ? (
