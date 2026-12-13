@@ -24,6 +24,7 @@ const entries = {
   backup: 'src/core/backup/backup.ts',
   psalms: 'src/core/psalms/plan.ts',
   favhours: 'src/core/prayers/order.ts',
+  memorize: 'src/core/memorize/schedule.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -43,6 +44,7 @@ const markfilter = await import(path.join(out, 'markfilter.mjs'));
 const backup = await import(path.join(out, 'backup.mjs'));
 const psalms = await import(path.join(out, 'psalms.mjs'));
 const favhours = await import(path.join(out, 'favhours.mjs'));
+const memorize = await import(path.join(out, 'memorize.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -370,6 +372,52 @@ test('الترتيب بيتحرك لفوق ولتحت وبيقف عند الطر
   assert.deepEqual(favhours.moveFavorite(['prime', 'sext'], 'prime', -1), ['prime', 'sext']);
   assert.deepEqual(favhours.moveFavorite(['prime', 'sext'], 'none', 1), ['prime', 'sext']);
 });
+
+// ---- الحفظ: الجدول، المراجعة، وإخفاء الكلمات
+test('إضافة أيام بتعدّي الشهر والسنة', () => {
+  assert.equal(memorize.addDays('2026-12-30', 3), '2027-01-02');
+  assert.equal(memorize.addDays('2026-02-27', 2), '2026-03-01');
+  assert.equal(memorize.addDays('2026-03-01', -1), '2026-02-28');
+});
+test('قراءة الحفظ بتتجاهل المدخلات الغلط', () => {
+  assert.deepEqual(memorize.parseMemorize(null), {});
+  assert.deepEqual(memorize.parseMemorize('مش JSON'), {});
+  assert.deepEqual(memorize.parseMemorize('[1,2]'), {});
+  const ok = memorize.parseMemorize('{"m1":{"step":2,"due":"2026-12-20","addedAt":"2026-12-13"},"m2":{"due":"غلط"}}');
+  assert.deepEqual(Object.keys(ok), ['m1']);
+  assert.equal(ok.m1.step, 2);
+});
+test('الإضافة بتحط أول مراجعة بعد يوم وبتمنع التكرار', () => {
+  const one = memorize.addToMemorize({}, 'm1', '2026-12-13');
+  assert.equal(one.m1.due, '2026-12-14');
+  assert.equal(one.m1.step, 0);
+  assert.deepEqual(memorize.addToMemorize(one, 'm1', '2026-12-13'), one);
+});
+test('المراجعة الناجحة بتطوّل الفترة والفاشلة بترجّع للأول', () => {
+  let state = memorize.addToMemorize({}, 'm1', '2026-12-13');
+  state = memorize.reviewMemorize(state, 'm1', '2026-12-14', true);
+  assert.equal(state.m1.step, 1);
+  assert.equal(state.m1.due, '2026-12-17');
+  state = memorize.reviewMemorize(state, 'm1', '2026-12-17', false);
+  assert.equal(state.m1.step, 0);
+  assert.equal(state.m1.due, '2026-12-18');
+});
+test('المستحق النهاردة بيرجّع اللي فات واللي النهاردة', () => {
+  let state = memorize.addToMemorize({}, 'a', '2026-12-01');
+  state = memorize.addToMemorize(state, 'b', '2026-12-13');
+  assert.deepEqual(memorize.dueToday(state, '2026-12-13'), ['a']);
+  assert.equal(memorize.dueCount(state, '2026-12-14'), 2);
+});
+test('إخفاء الكلمات بيزيد مع المرحلة', () => {
+  const quote = 'يا رب ارحمنا وخلصنا';
+  const hiddenAt = (step) => memorize.maskQuote(quote, step).filter((w) => w.hidden).length;
+  assert.equal(hiddenAt(0), 1);
+  assert.equal(hiddenAt(1), 2);
+  assert.equal(hiddenAt(2), 3);
+  assert.equal(hiddenAt(3), 4);
+  assert.equal(memorize.maskQuote(quote, 3).length, 4);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

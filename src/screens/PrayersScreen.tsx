@@ -79,14 +79,20 @@ export function PrayersScreen() {
           <ul className="favhours__list">
             {favoriteHours.map((hour, index) => (
               <li className="favhours__row" key={hour.id}>
-                <button
-                  type="button"
-                  className="favhours__open"
-                  onClick={() => navigate({ name: 'hour', hourId: hour.id })}
-                >
-                  <span className="favhours__name">{localizedText(hour.name, language)}</span>
-                  <span className="favhours__go">{t('favHoursOpen')}</span>
-                </button>
+                {arranging ? (
+                  <span className="favhours__open favhours__open--static">
+                    <span className="favhours__name">{localizedText(hour.name, language)}</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="favhours__open"
+                    onClick={() => navigate({ name: 'hour', hourId: hour.id })}
+                  >
+                    <span className="favhours__name">{localizedText(hour.name, language)}</span>
+                    <span className="favhours__go">{t('favHoursOpen')}</span>
+                  </button>
+                )}
                 {arranging ? (
                   <span className="favhours__tools">
                     <button

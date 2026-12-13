@@ -80,6 +80,15 @@ export function FavoritesScreen() {
 
       <p className="favorites__lead">{t('marksLead')}</p>
 
+      <button
+        type="button"
+        className="continue favorites__memorize"
+        onClick={() => navigate({ name: 'memorize' })}
+      >
+        <span className="continue__label">{t('memorizeTitle')}</span>
+        <span className="continue__row">‹</span>
+      </button>
+
       {marks.length > 1 ? (
         <input
           className="search__field favorites__search"

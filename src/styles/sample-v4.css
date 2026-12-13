@@ -507,3 +507,149 @@
   font-size: var(--fs-caption);
   text-decoration: underline;
 }
+
+/* في وضع الترتيب السطر بيتحوّل لمقبض: مفيش «افتح»، الشغل بقى على الأسهم. */
+.favhours__open--static {
+  cursor: default;
+}
+
+/* ------------------------------------------------------- الحفظ (١.١١.٢٠) */
+
+.favorites__memorize {
+  margin-top: var(--s-3);
+}
+
+.memorize__list {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+}
+
+.memorize__card {
+  padding: var(--s-4);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-1);
+  background-color: var(--paper-2);
+  margin-bottom: var(--s-3);
+}
+
+.memorize__quote {
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+
+.memorize__word.is-hidden {
+  color: var(--gold-ink);
+  letter-spacing: 0.06em;
+}
+
+.memorize__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+.memorize__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.memorize__reveal {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  text-decoration: underline;
+}
+
+.memorize__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.memorize__yes,
+.memorize__no {
+  min-height: var(--tap);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  border: 1px solid var(--rule-2);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+}
+
+.memorize__yes {
+  border-color: var(--gold-500, var(--gold));
+  border-width: 2px;
+  background-color: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.memorize__pick {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.memorize__pick:last-child {
+  border-bottom: 0;
+}
+
+.memorize__pick-text {
+  font-family: var(--font-text);
+  font-size: var(--fs-body-s);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memorize__due {
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+.memorize__add,
+.memorize__remove {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}
+
+.memorize__hint {
+  margin-top: var(--s-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-3);
+}
+
+/* شاشة الحفظ: مساحة تحت عشان سطر الشرح ما يقعش تحت الشريط السفلي. */
+.screen--memorize {
+  padding-bottom: var(--s-10);
+}
