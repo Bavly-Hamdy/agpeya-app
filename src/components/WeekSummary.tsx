@@ -4,7 +4,7 @@ import { summarizeWeek } from '../core/plan/weekly';
 import { formatNumber } from '../core';
 import { useT } from '../hooks/useT';
 import { navigate } from '../router';
-import { useSettings } from '../state/AppState';
+import { useReading, useSettings } from '../state/AppState';
 
 const WEEKDAY_LETTERS: Record<'ar' | 'en', string[]> = {
   ar: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
@@ -19,7 +19,8 @@ export function WeekSummary() {
   const t = useT();
   const { language } = useSettings();
   const plan = useSyncExternalStore(subscribePlan, getPlanState, getPlanState);
-  const summary = summarizeWeek(plan, new Date());
+  const reading = useReading();
+  const summary = summarizeWeek(plan, new Date(), reading.events);
   const letters = WEEKDAY_LETTERS[language === 'ar' ? 'ar' : 'en'];
 
   // «١ أيام» غلط في العربي: ليوم واحد صيغة لوحدها.

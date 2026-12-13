@@ -15,13 +15,15 @@ interface HourRowProps {
   hideOrder?: boolean;
   /** ترتيب السطر جوه القايمة — بيدخل متأخر شوية عن اللي قبله. */
   index?: number;
+  /** عنوان القسم اللي المستخدم وقف عنده في الساعة دي، لو محفوظ. */
+  resume?: string | null;
 }
 
 /**
  * سطر الساعة في الفهرس: رقم في الهامش، الاسم، ثم موعدها وحجمها وسطر واحد
  * يشرح موضوعها. الفاصل خط شعري واحد، ومفيش أي إطار أو ظل.
  */
-export function HourRow({ hour, progress, onOpen, hideOrder = false, index = 0 }: HourRowProps) {
+export function HourRow({ hour, progress, onOpen, hideOrder = false, index = 0, resume = null }: HourRowProps) {
   const t = useT();
   const { language } = useSettings();
   const name = localizedText(hour.name, language);
@@ -52,6 +54,7 @@ export function HourRow({ hour, progress, onOpen, hideOrder = false, index = 0 }
           {counts}
         </span>
         {theme ? <span className="hour-row__theme">{theme}</span> : null}
+        {resume ? <span className="hour-row__resume">{t('resumeAt', { title: resume })}</span> : null}
       </span>
       <span className="hour-row__go" aria-hidden="true">
         <ChevronIcon size={18} />

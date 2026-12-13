@@ -64,6 +64,7 @@ export function PrayersScreen() {
                           : hour
                       }
                       progress={saved ? progressRatio(saved.sectionIndex, hour.sectionCount) : null}
+                      resume={saved?.titles ? (language === 'ar' ? saved.titles.ar : saved.titles.en) : null}
                       onOpen={() => navigate({ name: 'hour', hourId: hour.id })}
                     />
                   </li>

@@ -21,7 +21,17 @@ export interface WeekReadingSummary {
  * ملخص آخر ٧ أيام من سجل الخطة نفسه (مش من الخطة المرسومة):
  * اليوم بيتحسب لو فيه جلسة اتقفلت فعلاً. الأيام السبعة بترتيب من الأقدم للنهاردة.
  */
-export function summarizeWeek(state: PlanState, today: Date): WeekReadingSummary {
+export interface ReadingEventLike {
+  at: string;
+  hourId: string;
+  sectionIndex: number;
+}
+
+export function summarizeWeek(
+  state: PlanState,
+  today: Date,
+  events: ReadingEventLike[] = [],
+): WeekReadingSummary {
   const perDay: WeekDaySummary[] = [];
   for (let offset = 6; offset >= 0; offset -= 1) {
     const date = addDays(today, -offset);
@@ -41,6 +51,17 @@ export function summarizeWeek(state: PlanState, today: Date): WeekReadingSummary
         sections += entry.sectionIndexes.length;
         break;
       }
+    }
+    // قراءة حقيقية من القارئ نفسه: بتتحسب حتى لو مفيش خطة، والأقسام المكرّرة
+    // في نفس اليوم بتتحسب مرة واحدة.
+    const readToday = new Set<string>();
+    for (const event of events) {
+      if (typeof event.at !== 'string' || event.at.slice(0, 10) !== key) continue;
+      readToday.add(`${event.hourId}:${event.sectionIndex}`);
+    }
+    if (readToday.size > 0) {
+      done = true;
+      sections += readToday.size;
     }
     perDay.push({ date: key, weekday: date.getDay(), done, sections });
   }

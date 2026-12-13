@@ -1616,3 +1616,12 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   background: var(--gold-soft);
   color: var(--ink);
 }
+
+/* سطر «وقفت عند» تحت اسم الساعة: بيوري المكان المحفوظ لكل ساعة لوحدها. */
+.hour-row__resume {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
