@@ -151,7 +151,7 @@ export function FavoritesScreen() {
                       });
                     }}
                   >
-                    {t('shareSectionImage')}
+                    {t('marksShareImage')}
                   </button>
                   <button
                     type="button"

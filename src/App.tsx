@@ -73,6 +73,8 @@ function AppShell() {
   return (
     <main className={showNav ? 'app app--nav' : 'app'}>
       {ownStatusBar ? null : <div className="status-scrim" aria-hidden="true" />}
+      {/* مفتاح على المسار: كل انتقال بيدخل بأنيميشن بدل قطع جاف. */}
+      <div className="stage" key={routeKey(route)}>
       {route.name === 'home' ? <HomeScreen /> : null}
       {route.name === 'hour' ? (
         <HourScreen
@@ -95,6 +97,7 @@ function AppShell() {
       {route.name === 'tasbeha' ? <TasbehaScreen /> : null}
       {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} hourReminderStatus={hourReminderStatus} /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}
+      </div>
       {showNav ? <BottomNav current={route.name} /> : null}
     </main>
   );
