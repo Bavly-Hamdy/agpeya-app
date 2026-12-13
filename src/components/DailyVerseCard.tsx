@@ -125,6 +125,13 @@ export function DailyVerseCard() {
             </button>
             <button
               type="button"
+              className="link-btn link-btn--tap"
+              onClick={() => navigate({ name: 'verses' })}
+            >
+              {t('verseArchiveLink')}
+            </button>
+            <button
+              type="button"
               className="verse__share"
               aria-label={t('verseShare')}
               title={t('verseShare')}
