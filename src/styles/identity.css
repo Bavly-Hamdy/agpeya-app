@@ -1495,3 +1495,76 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   color: var(--gold-bright);
   opacity: 1;
 }
+
+/* ------------------------------------------------------------------ a11y
+   أهداف لمس ٤٨×٤٨ على الأقل (إرشاد أندرويد وWCAG 2.5.5) من غير ما يتغيّر
+   شكل أي عنصر: الحجم المرئي زي ما هو، ومنطقة اللمس بتتوسّع بحواف شفافة.
+   التوسيع رأسي بس، فمفيش عنصر بياخد لمسة جاره اللي جنبه. */
+.link-btn--tap,
+.today__archive,
+.plan__step,
+.plan__done {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.plan__chip {
+  min-height: 48px;
+}
+
+.segmented__option::after,
+.toggle::after,
+.verse__share::after,
+.source__link::after,
+.link-btn--tap::after,
+.link-btn--credit::after,
+.link-btn::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  bottom: -15px;
+  left: -6px;
+  right: -6px;
+}
+
+.segmented__option,
+.verse__share,
+.source__link {
+  position: relative;
+}
+
+.source__link::after {
+  top: -14px;
+  bottom: -14px;
+  left: -4px;
+  right: -4px;
+}
+
+.verse__share::after {
+  left: -8px;
+  right: -8px;
+}
+
+.link-btn {
+  position: relative;
+}
+
+/* حقول الوقت الأصلية: ارتفاع حقيقي ٤٨ لأنها مش بتاخد ::after. */
+.time-input,
+.plan__time {
+  min-height: 48px;
+}
+
+/* أزرار التقسيم: أقل عرض ٤٨ عشان الأرقام القصيرة تبقى هدف لمس كامل. */
+.segmented__option {
+  min-width: 48px;
+}
+
+.toggle {
+  width: 48px;
+}
+
+/* حقل الوقت عنصر أصلي فمش بياخد ::after؛ ارتفاعه الحقيقي بيتبني على ٤٨. */
+.plan__time {
+  min-height: 48px;
+}

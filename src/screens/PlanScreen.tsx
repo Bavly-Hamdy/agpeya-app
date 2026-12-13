@@ -188,6 +188,7 @@ export function PlanScreen() {
             <input
               className="plan__time"
               type="time"
+              aria-label={t('planReminderLabel')}
               value={plan.settings.reminder ?? ''}
               onChange={(event) =>
                 updatePlan({

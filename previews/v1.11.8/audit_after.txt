@@ -1,0 +1,12 @@
+{"route":"#/home","total":16,"small":0,"noname":0,"low":0,"measured":0,"unknown":16,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/today","total":8,"small":0,"noname":0,"low":0,"measured":1,"unknown":7,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/settings","total":53,"small":0,"noname":0,"low":0,"measured":19,"unknown":24,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/plan","total":19,"small":0,"noname":0,"low":0,"measured":1,"unknown":18,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/about","total":11,"small":0,"noname":0,"low":0,"measured":1,"unknown":10,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/tasbeha","total":12,"small":0,"noname":0,"low":0,"measured":4,"unknown":8,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/search","total":7,"small":0,"noname":0,"low":0,"measured":1,"unknown":6,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/favorites","total":7,"small":0,"noname":0,"low":0,"measured":1,"unknown":6,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/prayers","total":18,"small":0,"noname":0,"low":0,"measured":12,"unknown":6,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/index","total":85,"small":0,"noname":0,"low":0,"measured":2,"unknown":83,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/hour/tierce","total":16,"small":0,"noname":0,"low":0,"measured":0,"unknown":16,"smallList":[],"lowList":[],"nonameList":[]}
+{"route":"#/day/2026-12-13","total":16,"small":0,"noname":0,"low":0,"measured":0,"unknown":16,"smallList":[],"lowList":[],"nonameList":[]}
