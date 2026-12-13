@@ -495,6 +495,9 @@ const ar = {
 
   // ورد اليوم كامل
   dayTitle: 'ورد اليوم كامل',
+  dayCopyAll: 'انسخ الورد كله',
+  dayCopyDone: 'الورد كله اتنسخ — كل الساعات في نص واحد.',
+  dayCopyFailed: 'النسخ مش شغال على الجهاز ده. جرّب تحدد النص بنفسك.',
   dayLead: 'الثمان ساعات ورا بعض في قراءة واحدة، بتقدّم واحد وموضع بترجع له.',
   dayProgress: '{done} من {total}',
   dayContinue: 'كمّل من {place}',
@@ -1108,6 +1111,9 @@ const en: Record<StringKey, string> = {
   a11yLineSaved: 'That line is marked',
 
   dayTitle: 'The whole day’s rite',
+  dayCopyAll: 'Copy the whole rite',
+  dayCopyDone: 'Copied — every hour in one text.',
+  dayCopyFailed: 'Copying is not available here. Select the text instead.',
   dayLead: 'All eight hours in one continuous reading, with a single progress mark and a place to return to.',
   dayProgress: '{done} of {total}',
   dayContinue: 'Continue from {place}',

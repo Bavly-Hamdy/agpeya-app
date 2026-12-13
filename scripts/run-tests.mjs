@@ -25,6 +25,7 @@ const entries = {
   psalms: 'src/core/psalms/plan.ts',
   favhours: 'src/core/prayers/order.ts',
   memorize: 'src/core/memorize/schedule.ts',
+  daytext: 'src/core/dayread/exportText.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -45,6 +46,7 @@ const backup = await import(path.join(out, 'backup.mjs'));
 const psalms = await import(path.join(out, 'psalms.mjs'));
 const favhours = await import(path.join(out, 'favhours.mjs'));
 const memorize = await import(path.join(out, 'memorize.mjs'));
+const daytext = await import(path.join(out, 'daytext.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -416,6 +418,38 @@ test('إخفاء الكلمات بيزيد مع المرحلة', () => {
   assert.equal(hiddenAt(2), 3);
   assert.equal(hiddenAt(3), 4);
   assert.equal(memorize.maskQuote(quote, 3).length, 4);
+});
+
+
+// ---- نص ورد اليوم كامل
+const HOURS = [
+  { name: { ar: 'صلاة باكر', en: 'Morning' }, sections: [
+    { title: { ar: 'القسم الأول', en: 'Section one' }, paragraphs: [
+      { type: 'prayer', ar: 'بسم الآب', en: 'In the name' },
+      { type: 'rubric', ar: '', en: null },
+      { type: 'psalm', ar: 'يا رب ارحم', en: null },
+    ] },
+  ] },
+  { name: { ar: 'صلاة النوم', en: 'Compline' }, sections: [
+    { title: { ar: null, en: 'Section' }, paragraphs: [
+      { type: 'prayer', ar: 'في السلام أنام', en: 'I sleep' },
+    ] },
+  ] },
+];
+test('نص ورد اليوم: كل الساعات بالترتيب والعناوين موجودة', () => {
+  const text = daytext.dayText(HOURS, 'ar', 'ورد اليوم');
+  assert.ok(text.startsWith('ورد اليوم'));
+  assert.ok(text.indexOf('صلاة باكر') < text.indexOf('صلاة النوم'));
+  assert.ok(text.includes('القسم الأول'));
+  assert.ok(text.includes('يا رب ارحم'));
+});
+test('نص ورد اليوم: الفاضي بيتخطى واللغة بتتغيّر', () => {
+  const ar = daytext.dayText(HOURS, 'ar', 'ورد');
+  assert.ok(!ar.includes('Section one'));
+  const en = daytext.dayText(HOURS, 'en', 'Rite');
+  assert.ok(en.includes('In the name'));
+  assert.ok(en.includes('I sleep'));
+  assert.ok(!en.includes('بسم الآب'));
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

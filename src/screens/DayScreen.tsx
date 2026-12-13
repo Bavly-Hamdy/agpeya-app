@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HOUR_IDS, formatNumber, loadHour, localizedText } from '../core';
+import { dayText } from '../core/dayread/exportText';
+import { copyText } from '../platform/textShare';
 import type { Hour, HourId, Section } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { Banner } from '../components/Banner';
@@ -272,6 +274,16 @@ export function DayScreen() {
         <>
           <div className="reader reader--day">
             <p className="day__lead">{t('dayLead')}</p>
+            <button
+              type="button"
+              className="day__copy"
+              onClick={() => {
+                const text = dayText(state.hours, language, t('dayTitle'));
+                void copyText(text).then((ok) => setStatus(ok ? t('dayCopyDone') : t('dayCopyFailed')));
+              }}
+            >
+              {t('dayCopyAll')}
+            </button>
             {state.hours.map((hour) => {
               const firstGlobal = entries.find((entry) => entry.hour.id === hour.id)?.global ?? 0;
               return (
