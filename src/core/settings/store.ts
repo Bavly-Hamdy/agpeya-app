@@ -56,6 +56,8 @@ export interface Settings {
   sectionNumerals: SectionNumerals;
   /** تمرير تلقائي في وضع الصلاة: مقفول أو بسرعة من تلاتة. */
   prayerScroll: PrayerScroll;
+  /** إضاءة هادية في وضع الصلاة. */
+  prayerDim: boolean;
 }
 
 /** سرعات تمرير وضع الصلاة. */
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readingFont: 'amiri',
   sectionNumerals: 'arabic',
   prayerScroll: 'off',
+  prayerDim: false,
 };
 
 /** يقبل HH:MM فقط، وأي حاجة تانية بترجع null (إشعار مقفول). */
@@ -136,6 +139,7 @@ export function parseSettings(raw: string | null): Settings {
   const prayerScroll: PrayerScroll = (PRAYER_SCROLLS as readonly unknown[]).includes(parsed.prayerScroll)
     ? (parsed.prayerScroll as PrayerScroll)
     : 'off';
+  const prayerDim = parsed.prayerDim === true;
 
   return {
     language,
@@ -150,6 +154,7 @@ export function parseSettings(raw: string | null): Settings {
     readingFont,
     sectionNumerals,
     prayerScroll,
+    prayerDim,
   };
 }
 
@@ -165,7 +170,8 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.cardStyle === b.cardStyle &&
     a.readingFont === b.readingFont &&
     a.sectionNumerals === b.sectionNumerals &&
-    a.prayerScroll === b.prayerScroll
+    a.prayerScroll === b.prayerScroll &&
+    a.prayerDim === b.prayerDim
   );
 }
 
@@ -236,6 +242,10 @@ export class SettingsStore {
 
   setSectionNumerals = (sectionNumerals: SectionNumerals): void => {
     this.update({ ...this.state, sectionNumerals });
+  };
+
+  setPrayerDim = (prayerDim: boolean): void => {
+    this.update({ ...this.state, prayerDim });
   };
 
   setPrayerScroll = (prayerScroll: PrayerScroll): void => {

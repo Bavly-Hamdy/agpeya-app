@@ -26,7 +26,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
-import { CloseIcon, ListIcon, ListenIcon, MarkIcon } from '../components/icons';
+import { CloseIcon, ListIcon, ListenIcon, MarkIcon, MoonIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
@@ -54,8 +54,8 @@ export function HourScreen({
   mark?: string;
 }) {
   const t = useT();
-  const { language, fontStep, keepAwake, prayerScroll } = useSettings();
-  const { setPrayerScroll } = useSettingsActions();
+  const { language, fontStep, keepAwake, prayerScroll, prayerDim } = useSettings();
+  const { setPrayerScroll, setPrayerDim } = useSettingsActions();
   const { savePosition, progressFor } = useReadingActions();
   const marks = useMarks();
   const { add: addMark, setNote } = useMarksActions();
@@ -715,6 +715,19 @@ export function HourScreen({
           title={t('prayerExit')}
         >
           <CloseIcon size={14} />
+        </button>
+      ) : null}
+      {prayerMode && prayerDim ? <div className="prayer-dim" aria-hidden="true" /> : null}
+      {prayerMode ? (
+        <button
+          type="button"
+          className={prayerDim ? 'prayer-dim-toggle is-on' : 'prayer-dim-toggle'}
+          onClick={() => setPrayerDim(!prayerDim)}
+          aria-pressed={prayerDim}
+          aria-label={t('a11yPrayerDim')}
+          title={t('a11yPrayerDim')}
+        >
+          <MoonIcon size={14} />
         </button>
       ) : null}
       {prayerMode ? (

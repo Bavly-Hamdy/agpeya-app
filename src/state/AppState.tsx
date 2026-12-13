@@ -99,6 +99,7 @@ export interface SettingsActions {
   setReadingFont: (font: ReadingFont) => void;
   setSectionNumerals: (numerals: SectionNumerals) => void;
   setPrayerScroll: (speed: PrayerScroll) => void;
+  setPrayerDim: (on: boolean) => void;
   toggleHourReminder: (hourId: HourId) => void;
   increaseFontStep: () => void;
   decreaseFontStep: () => void;
@@ -120,6 +121,7 @@ export function useSettingsActions(): SettingsActions {
       setReadingFont: settings.setReadingFont,
       setSectionNumerals: settings.setSectionNumerals,
       setPrayerScroll: settings.setPrayerScroll,
+      setPrayerDim: settings.setPrayerDim,
       toggleHourReminder: settings.toggleHourReminder,
       increaseFontStep: settings.increaseFontStep,
       decreaseFontStep: settings.decreaseFontStep,

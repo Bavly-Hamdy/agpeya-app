@@ -497,6 +497,8 @@ const ar = {
   keepAwakeHint: 'بتقفل القفل التلقائي طول ما إنت بتقرأ. تقدر تقفلها لو بتفضّل الشاشة تنام لوحدها.',
 
   prayerMode: 'وضع الصلاة',
+  prayerDim: 'إضاءة هادية',
+  a11yPrayerDim: 'إضاءة هادية في وضع الصلاة',
   prayerScrollLabel: 'التمرير التلقائي',
   prayerScrollOff: 'إيقاف',
   prayerScrollSlow: 'بطيء',
@@ -991,6 +993,8 @@ const en: Record<StringKey, string> = {
   keepAwakeHint: 'Stops the screen from sleeping while you read. Turn it off if you prefer the screen to sleep on its own.',
 
   prayerMode: 'Prayer mode',
+  prayerDim: 'Soft light',
+  a11yPrayerDim: 'Soft light in prayer mode',
   prayerScrollLabel: 'Auto-scroll',
   prayerScrollOff: 'Off',
   prayerScrollSlow: 'Slow',

@@ -1451,3 +1451,35 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   gap: var(--s-2);
   margin-top: var(--s-3);
 }
+
+/* إضاءة هادية: طبقة غامقة فوق النص وورا الأدوات، فالنص يهدى والأزرار تفضل واضحة. */
+.prayer-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+
+.prayer-dim-toggle {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px);
+  inset-inline-start: var(--s-2);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background: var(--nav-bg);
+  color: var(--ink-3);
+  opacity: 0.85;
+}
+
+.prayer-dim-toggle.is-on {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  opacity: 1;
+}
