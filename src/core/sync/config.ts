@@ -13,10 +13,27 @@ export interface FirebaseConfig {
   apiKey: string;
   authDomain: string;
   appId: string;
+  /** موجودة في إعدادات المشروع، ومش مستخدمة في الكود لحد الآن. */
+  storageBucket?: string;
+  messagingSenderId?: string;
+  /**
+   * معرّف عميل الويب اللي فايربيز بيولّده لما Google sign-in يتفعّل.
+   * مطلوب لتسجيل الدخول بجوجل — لسه مش عندي.
+   */
+  googleClientId?: string;
 }
 
 /** بيتعبّى أول ما مشروع بافلي يخلص. فاضي = المزامنة مش متاحة. */
-export const FIREBASE_CONFIG: FirebaseConfig | null = null;
+export const FIREBASE_CONFIG: FirebaseConfig | null = {
+  apiKey: 'AIzaSyCA2viDe4_ug8M0QA51VXJD5AOYnNWI5Sc',
+  authDomain: 'agpeya-hours.firebaseapp.com',
+  projectId: 'agpeya-hours',
+  storageBucket: 'agpeya-hours.firebasestorage.app',
+  messagingSenderId: '893276817549',
+  appId: '1:893276817549:web:63218843541c9b9a77bac4',
+  // معرّف عميل الويب اللي فايربيز بيستخدمه لتسجيل الدخول بجوجل.
+  googleClientId: '893276817549-144mnjkdr1r44aarvfube0dscqdrg017.apps.googleusercontent.com',
+};
 
 export function isSyncConfigured(config: FirebaseConfig | null = FIREBASE_CONFIG): config is FirebaseConfig {
   return !!config && !!config.projectId && !!config.apiKey;

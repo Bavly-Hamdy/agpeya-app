@@ -43,6 +43,8 @@ import './styles/identity-v3.css';
 import './styles/motion.css';
 import './styles/sample-v4.css';
 import App from './App';
+import { FIREBASE_CONFIG } from './core/sync/config';
+import { completeSignIn } from './platform/sync';
 import { installRippleDelegate } from './components/ripple';
 import { installSheetDrag } from './components/sheetDrag';
 
@@ -51,6 +53,10 @@ if (!container) throw new Error('Root element #root is missing from index.html')
 
 installRippleDelegate();
 installSheetDrag();
+
+// لو رجعنا من صفحة تسجيل الدخول بجوجل، بنحوّل التوكن لجلسة فايربيز.
+// من غير ما نستنى النتيجة: التطبيق بيفتح عادي والمزامنة بتظهر مسجّلة بعد لحظة.
+void completeSignIn(FIREBASE_CONFIG);
 
 createRoot(container).render(
   <StrictMode>

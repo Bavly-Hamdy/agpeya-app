@@ -38,7 +38,7 @@ export function SyncSection() {
 
   if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
 
-  const session = syncSession();
+  const session = syncSession(FIREBASE_CONFIG);
   const state = syncState(storage, session.signedIn, FIREBASE_CONFIG);
   void tick;
 
@@ -100,9 +100,11 @@ export function SyncSection() {
                 type="button"
                 className="btn"
                 onClick={() => {
-                  const result = session.signIn();
-                  setStatus(result.ok ? null : t('syncSignInPending'));
-                  refresh();
+                  void (async () => {
+                    const result = await session.signIn();
+                    setStatus(result.ok ? null : t('syncSignInPending'));
+                    refresh();
+                  })();
                 }}
               >
                 {state.signedIn ? t('syncSignOut') : t('syncSignIn')}

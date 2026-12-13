@@ -1,12 +1,17 @@
 /**
  * الطبقة اللي بتوصل المزامنة بالشبكة وتسجيل الدخول على الجهاز.
  *
- * دلوقتي فيها حاجتين جاهزتين (الطلبات وحفظ الجلسة)، وحاجة واحدة لسه: تسجيل
- * الدخول بجوجل نفسه. `signIn` بترجّع `ok: false` بنص واضح لحد ما يتحط مشروع
- * فايربيز ومفتاح الويب، وبعدها بتتنفّذ بنفس شكل الواجهة دي بدون أي تغيير في
- * باقي الكود.
+ * تسجيل الدخول بجوجل بيمشي في خطوتين:
+ * 1. نروح لصفحة جوجل (OAuth implicit) ونرجعلها بـ`id_token` في جزء الـURL.
+ * 2. نبعت التوكن ده لفايربيز (`accounts:signInWithIdp`) فيرجّع توكن فايربيز
+ *    (`idToken`) ومعرّف المستخدم (`localId`) — وده اللي بنستخدمه بعد كده في
+ *    قراءة وكتابة مستندات فايرستور.
+ *
+ * مفيش أي سر هنا: معرّف العميل ومفتاح الويب الاتنين بيتوزعوا جوه أي تطبيق
+ * فايربيز، والحماية الحقيقية في قواعد الأمان على السيرفر.
  */
 import type { FetchLike, FetchResponse } from '../core/sync/firestore';
+import type { FirebaseConfig } from '../core/sync/config';
 
 /** الطلبات: `fetch` بتاع المتصفح، بنغلّفه في الشكل اللي المحرك بيتوقعه. */
 export const syncFetcher: FetchLike = async (url, init) => {
@@ -20,19 +25,22 @@ export const syncFetcher: FetchLike = async (url, init) => {
 };
 
 const SESSION_KEY = 'agpeya.sync.session.v1';
+const RETURN_FLAG = 'agpeya.sync.returning';
+
+export interface StoredSession {
+  uid: string;
+  token: string;
+  refreshToken: string | null;
+  /** وقت انتهاء توكن فايربيز بالميللي ثانية. */
+  expiresAt: number;
+}
 
 export interface SyncSession {
   signedIn: boolean;
   uid: string | null;
   token: string | null;
-  signIn(): { ok: boolean; reason?: string };
+  signIn(): Promise<{ ok: boolean; reason?: string }>;
   signOut(): void;
-}
-
-interface StoredSession {
-  uid: string;
-  token: string;
-  at: number;
 }
 
 function read(): StoredSession | null {
@@ -41,7 +49,12 @@ function read(): StoredSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredSession>;
     if (!parsed || typeof parsed.uid !== 'string' || typeof parsed.token !== 'string') return null;
-    return { uid: parsed.uid, token: parsed.token, at: typeof parsed.at === 'number' ? parsed.at : 0 };
+    return {
+      uid: parsed.uid,
+      token: parsed.token,
+      refreshToken: typeof parsed.refreshToken === 'string' ? parsed.refreshToken : null,
+      expiresAt: typeof parsed.expiresAt === 'number' ? parsed.expiresAt : 0,
+    };
   } catch {
     return null;
   }
@@ -56,15 +69,79 @@ function write(session: StoredSession | null): void {
   }
 }
 
-/** الجلسة الحالية. `signIn` لسه مش موصولة بجوجل — بترجّع سبب واضح. */
-export function syncSession(): SyncSession {
+/** صفحة جوجل اللي بترجّع التوكن في جزء الـURL (`#id_token=…`). */
+export function googleAuthUrl(config: FirebaseConfig, redirectUri: string): string {
+  const params = new URLSearchParams({
+    client_id: config.googleClientId ?? '',
+    response_type: 'id_token',
+    redirect_uri: redirectUri,
+    scope: 'openid email profile',
+    nonce: String(Date.now()),
+    prompt: 'select_account',
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+}
+
+/** بيقرا `id_token` من جزء الـURL بعد الرجوع من جوجل. */
+export function idTokenFromHash(hash: string): string | null {
+  const clean = hash.startsWith('#') ? hash.slice(1) : hash;
+  const params = new URLSearchParams(clean);
+  const token = params.get('id_token');
+  return token && token.split('.').length === 3 ? token : null;
+}
+
+/** بيبادل توكن جوجل بتوكن فايربيز. */
+export async function exchangeGoogleToken(
+  config: FirebaseConfig,
+  googleIdToken: string,
+  requestUri: string,
+  fetcher: FetchLike = syncFetcher,
+): Promise<{ uid: string; token: string; refreshToken: string | null; expiresIn: number }> {
+  const response = await fetcher(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${config.apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postBody: `id_token=${googleIdToken}&providerId=google.com`,
+        requestUri,
+        returnSecureToken: true,
+      }),
+    },
+  );
+  const payload = (await response.json()) as Record<string, unknown>;
+  if (!response.ok) {
+    const error = payload.error as Record<string, unknown> | undefined;
+    throw new Error(String(error?.message ?? `signInWithIdp HTTP ${response.status}`));
+  }
+  const uid = payload.localId;
+  const token = payload.idToken;
+  if (typeof uid !== 'string' || typeof token !== 'string') throw new Error('signInWithIdp: رد غير متوقع');
+  return {
+    uid,
+    token,
+    refreshToken: typeof payload.refreshToken === 'string' ? payload.refreshToken : null,
+    expiresIn: Number(payload.expiresIn ?? 3600),
+  };
+}
+
+/** الجلسة الحالية، وتسجيل الدخول اللي بيروح لجوجل ويرجع. */
+export function syncSession(config: FirebaseConfig | null): SyncSession {
   const stored = read();
   return {
     signedIn: !!stored,
     uid: stored?.uid ?? null,
     token: stored?.token ?? null,
-    signIn() {
-      return { ok: false, reason: 'google-sign-in-not-wired' };
+    async signIn() {
+      if (!config || !config.googleClientId) return { ok: false, reason: 'no-client-id' };
+      const redirectUri = `${window.location.origin}${window.location.pathname}`;
+      try {
+        window.sessionStorage.setItem(RETURN_FLAG, '1');
+      } catch {
+        // مفيش sessionStorage — الرجوع هيتمسح عادي، مش مشكلة.
+      }
+      window.location.href = googleAuthUrl(config, redirectUri);
+      return { ok: true };
     },
     signOut() {
       write(null);
@@ -72,7 +149,63 @@ export function syncSession(): SyncSession {
   };
 }
 
+/**
+ * بيتنادى أول ما التطبيق يفتح: لو رجعنا من جوجل وفيه `id_token` في الـURL،
+ * بيبادله بجلسة فايربيز وبيشيل التوكن من الـURL.
+ */
+export async function completeSignIn(config: FirebaseConfig | null): Promise<boolean> {
+  if (!config) return false;
+  const token = idTokenFromHash(window.location.hash);
+  if (!token) return false;
+  const requestUri = `${window.location.origin}${window.location.pathname}`;
+  try {
+    const session = await exchangeGoogleToken(config, token, requestUri);
+    write({
+      uid: session.uid,
+      token: session.token,
+      refreshToken: session.refreshToken,
+      expiresAt: Date.now() + session.expiresIn * 1000,
+    });
+  } catch {
+    return false;
+  } finally {
+    try {
+      window.history.replaceState(null, '', requestUri);
+    } catch {
+      // لو المتصفح رفض التنضيف، مش مشكلة — التوكن مستهلك أصلًا.
+    }
+  }
+  return true;
+}
+
+/** توكن صالح: لو قرب يخلص بيجدّده بالـrefresh token. */
+export async function validToken(config: FirebaseConfig | null): Promise<string | null> {
+  const stored = read();
+  if (!stored) return null;
+  if (stored.expiresAt - Date.now() > 60 * 1000) return stored.token;
+  if (!config || !stored.refreshToken) return stored.token;
+  try {
+    const response = await syncFetcher(`https://securetoken.googleapis.com/v1/token?key=${config.apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(stored.refreshToken)}`,
+    });
+    const payload = (await response.json()) as Record<string, unknown>;
+    const token = payload.id_token;
+    if (typeof token !== 'string') return stored.token;
+    write({
+      ...stored,
+      token,
+      refreshToken: typeof payload.refresh_token === 'string' ? payload.refresh_token : stored.refreshToken,
+      expiresAt: Date.now() + Number(payload.expires_in ?? 3600) * 1000,
+    });
+    return token;
+  } catch {
+    return stored.token;
+  }
+}
+
 /** بتتحفظ لما تسجيل الدخول يشتغل — نفس الشكل اللي `syncSession` بيقراه. */
-export function saveSession(uid: string, token: string): void {
-  write({ uid, token, at: Date.now() });
+export function saveSession(uid: string, token: string, refreshToken: string | null = null, expiresIn = 3600): void {
+  write({ uid, token, refreshToken, expiresAt: Date.now() + expiresIn * 1000 });
 }
