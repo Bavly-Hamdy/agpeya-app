@@ -22,6 +22,7 @@ export const SYNC_KEYS = [
   'agpeya.psalms.v1',
   'agpeya.memorize.v1',
   'agpeya.dayread.v1',
+  'agpeya.hourFavorites.v1',
 ] as const;
 
 export type SyncKey = (typeof SYNC_KEYS)[number];
@@ -51,6 +52,12 @@ function entriesOf(key: SyncKey, value: unknown): Array<[string, unknown]> {
       const goals = source.goals;
       if (!goals || typeof goals !== 'object') return [];
       return Object.entries(goals as Record<string, unknown>).map(([k, v]) => [k, v] as [string, unknown]);
+    }
+    case 'agpeya.hourFavorites.v1': {
+      // string[] — مفضلة الساعات: كل ساعة سجل لوحده.
+      const list = source.hours ?? source;
+      if (!Array.isArray(list)) return [];
+      return list.filter((id): id is string => typeof id === 'string').map((id) => [id, true] as [string, true]);
     }
     case 'agpeya.marks.v1': {
       // Mark[] — كل إشارة ليها id و updatedAt
@@ -158,6 +165,10 @@ export function fromRecords(key: SyncKey, map: RecordMap, previous: string | nul
       const goals: Record<string, unknown> = {};
       for (const [id, record] of live) goals[id] = record.v;
       return JSON.stringify({ ...base, goals });
+    }
+    case 'agpeya.hourFavorites.v1': {
+      const hours = live.filter(([, record]) => record.v === true).map(([id]) => id);
+      return JSON.stringify(hours);
     }
     case 'agpeya.marks.v1': {
       const marks = live.map(([, record]) => record.v);

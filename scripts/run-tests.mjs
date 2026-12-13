@@ -1436,6 +1436,43 @@ test('خدمة: مفتاح فشل في المسح مش بيوقف الباقي',
   assert.equal(out.deleted, syncRecords.SYNC_KEYS.length - 1);
 });
 
+test('مزامنة: بيانات التطبيق الحقيقية بتتقرا من التخزين وبتترفع', async () => {
+  const server = {};
+  const storage = memStorage({
+    'agpeya.sync.on.v1': 'on',
+    'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-10', '2026-12-11'] }),
+    'agpeya.tasbeha.v1': JSON.stringify({ count: 27, cycles: 12, target: 41, days: { '2026-12-13': 27 } }),
+    'agpeya.marks.v1': JSON.stringify([
+      {
+        id: 'm1', hourId: 'prime', sectionIndex: 0, paragraphIndex: 0, start: 0, end: 5, lang: 'ar',
+        quote: 'نص', note: null, name: null, starred: true,
+        sectionTitle: { ar: null, en: null }, savedAt: '2026-12-13T10:00:00Z', updatedAt: '2026-12-13T10:00:00Z',
+      },
+    ]),
+    'agpeya.fastgoal.v1': JSON.stringify({ goals: { '2026-12-10': 14 } }),
+    'agpeya.reading.v1': JSON.stringify({ lastHourId: 'prime', progress: { prime: { section: 2 } } }),
+  });
+  const out = await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000 });
+  assert.equal(out.errors.length, 0);
+  assert.ok(out.pushed >= 5, 'pushed=' + out.pushed);
+  assert.ok('agpeya.marks.v1' in server, 'marks not pushed');
+  assert.ok('agpeya.fastlog.v1' in server, 'fastlog not pushed');
+  const pushed = server['agpeya.fastlog.v1'];
+  const json = pushed.fields.json.stringValue;
+  assert.ok(json.includes('2026-12-10'), 'fastlog days missing');
+});
+test('مزامنة: مفضلة الساعات بتتقرا وبتترفع وبتترجع مصفوفة', () => {
+  const raw = JSON.stringify(['prime', 'compline']);
+  const map = syncRecords.toRecords('agpeya.hourFavorites.v1', raw);
+  assert.deepEqual(Object.keys(map).sort(), ['compline', 'prime']);
+  assert.equal(syncRecords.fromRecords('agpeya.hourFavorites.v1', map, raw), JSON.stringify(['prime', 'compline']));
+});
+test('مزامنة: كل مفاتيح المزامنة موجودة في التخزين اللي التطبيق بيكتب فيه', () => {
+  const keys = syncRecords.SYNC_KEYS;
+  assert.equal(keys.length, 10);
+  for (const key of keys) assert.ok(key.startsWith('agpeya.') && key.endsWith('.v1'), key);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

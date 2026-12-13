@@ -11,6 +11,7 @@ import { useT } from '../hooks/useT';
 import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
 import { deleteServerCopy, runSync, setSyncEnabled, syncState } from '../core/sync/service';
 import type { FetchLike } from '../core/sync/firestore';
+import { SYNC_KEYS } from '../core/sync/records';
 import { syncFetcher, syncSession, validToken } from '../platform/sync';
 
 /** تخزين متزامن بسيط فوق localStorage — نفس أسلوب المخازن التانية في التطبيق. */
@@ -33,6 +34,16 @@ const storage = {
 
 const mark = (value: boolean): string => (value ? '✓' : '✗');
 
+/** حجم النص المحفوظ بالبايت — للتشخيص بس. */
+function sizeOf(raw: string | null): string {
+  if (raw === null) return '0B';
+  try {
+    return `${new Blob([raw]).size}B`;
+  } catch {
+    return `${raw.length}B`;
+  }
+}
+
 export function SyncSection() {
   const t = useT();
   const [status, setStatus] = useState<string | null>(null);
@@ -40,7 +51,9 @@ export function SyncSection() {
   const [tick, setTick] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** تشخيص مؤقت: بند «آخر خطوة» و«آخر خطأ» تحت القسم لحد ما السبب يتأكد. */
-  const [diag, setDiag] = useState<{ step: string; requests: number; error: string } | null>(null);
+  const [diag, setDiag] = useState<{ step: string; requests: number; error: string; local: string; keys: string } | null>(
+    null,
+  );
 
   if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
 
@@ -68,6 +81,17 @@ export function SyncSection() {
      */
     const live = syncSession(FIREBASE_CONFIG);
     const token = (await validToken(FIREBASE_CONFIG)) ?? live.token;
+    // مسح التخزين المحلي: بند لكل مفتاح بالحجم اللي اتلاقى فعلًا.
+    const scan = SYNC_KEYS.map((key) => `${key.replace('agpeya.', '').replace('.v1', '')} ${sizeOf(storage.getItem(key))}`);
+    let localStorageKeys = '?';
+    let storageOk = true;
+    try {
+      localStorageKeys = String(window.localStorage.length);
+      window.localStorage.getItem('agpeya.sync.on.v1');
+    } catch {
+      storageOk = false;
+    }
+    const local = `${scan.join(' · ')} · ls ${storageOk ? 'ok' : 'blocked'} ${localStorageKeys} keys`;
     let requests = 0;
     const counting: FetchLike = (url, init) => {
       requests += 1;
@@ -86,6 +110,8 @@ export function SyncSection() {
       step: outcome.status,
       requests,
       error: outcome.status === 'done' ? (outcome.result.errors[0] ?? '—') : '—',
+      local,
+      keys: String(outcome.status === 'done' ? outcome.result.keys : 0),
     });
     refresh();
     if (outcome.status === 'done') {
@@ -232,8 +258,11 @@ export function SyncSection() {
               <span className="row__hint" dir="ltr" style={{ textAlign: 'left', fontFamily: 'monospace', fontSize: '12px' }}>
                 {`config ${mark(isSyncConfigured(FIREBASE_CONFIG))} · toggle ${mark(state.enabled)} · signed ${mark(
                   state.signedIn,
-                )} · token ${mark(!!session.token)} · step ${diag ? diag.step : '—'} · req ${diag ? diag.requests : '—'}`}
+                )} · token ${mark(!!session.token)} · step ${diag ? diag.step : '—'} · req ${diag ? diag.requests : '—'} · synced ${
+                  diag ? diag.keys : '—'
+                }`}
                 {diag && diag.error !== '—' ? ` · err ${diag.error}` : ''}
+                {diag ? `\n${diag.local}` : ''}
               </span>
             </div>
           </div>
