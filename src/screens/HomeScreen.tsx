@@ -12,6 +12,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
 import { WeekSummary } from '../components/WeekSummary';
 import { HourNudge } from '../components/HourNudge';
+import { FastNudge } from '../components/FastNudge';
 import { PsalmTeaser } from '../components/PsalmTeaser';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
@@ -113,6 +114,7 @@ export function HomeScreen() {
           <ChevronIcon size={14} />
         </span>
       </button>
+      <FastNudge />
       <WeekSummary />
       <HourNudge />
 

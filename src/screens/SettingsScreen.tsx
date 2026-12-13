@@ -65,6 +65,7 @@ export function SettingsScreen({
     fontStep,
     headingStep,
     hourNudge,
+    fastNudge,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -81,6 +82,7 @@ export function SettingsScreen({
     decreaseFontStep,
     setHeadingStep,
     setHourNudge,
+    setFastNudge,
     setVerseTime,
     setKeepAwake,
     setHourReminders,
@@ -308,6 +310,15 @@ export function SettingsScreen({
           </div>
           <div className="row__control">
             <Toggle checked={hourNudge} onChange={setHourNudge} label={t('hourNudgeLabel')} />
+          </div>
+        </div>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('fastNudgeLabel')}</span>
+            <span className="row__hint">{t('fastNudgeHint')}</span>
+          </div>
+          <div className="row__control">
+            <Toggle checked={fastNudge} onChange={setFastNudge} label={t('fastNudgeLabel')} />
           </div>
         </div>
         <div className="row">

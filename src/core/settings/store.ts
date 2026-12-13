@@ -43,6 +43,7 @@ export interface Settings {
   headingStep: number;
   /** تنبيه هادي جوه التطبيق لو ساعة اليوم عدّت من غير قراءة. مقفول افتراضيًا. */
   hourNudge: boolean;
+  fastNudge: boolean;
   /** وقت إشعار «آية اليوم» بصيغة HH:MM، أو null لو الإشعار مقفول. */
   verseTime: string | null;
   /** تذكير مواعيد الساعة: مفعّل أو مقفول. */
@@ -76,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontStep: DEFAULT_FONT_STEP,
   headingStep: DEFAULT_HEADING_STEP,
   hourNudge: false,
+  fastNudge: false,
   verseTime: null,
   hourReminders: false,
   hourReminderOffset: 0,
@@ -123,6 +125,7 @@ export function parseSettings(raw: string | null): Settings {
   const headingStep =
     typeof parsed.headingStep === 'number' ? clampHeadingStep(parsed.headingStep) : DEFAULT_HEADING_STEP;
   const hourNudge = typeof parsed.hourNudge === 'boolean' ? parsed.hourNudge : false;
+  const fastNudge = typeof parsed.fastNudge === 'boolean' ? parsed.fastNudge : false;
   const verseTime = parseTimeOfDay(parsed.verseTime);
   const hourReminders = parsed.hourReminders === true;
   const hourReminderOffset = HOUR_REMINDER_OFFSETS.includes(parsed.hourReminderOffset as HourReminderOffset)
@@ -157,6 +160,7 @@ export function parseSettings(raw: string | null): Settings {
     fontStep,
     headingStep,
     hourNudge,
+    fastNudge,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -177,6 +181,7 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.fontStep === b.fontStep &&
     a.headingStep === b.headingStep &&
     a.hourNudge === b.hourNudge &&
+    a.fastNudge === b.fastNudge &&
     a.verseTime === b.verseTime &&
     a.hourReminders === b.hourReminders &&
     a.hourReminderOffset === b.hourReminderOffset &&
@@ -248,6 +253,10 @@ export class SettingsStore {
 
   setHourNudge = (hourNudge: boolean): void => {
     this.update({ ...this.state, hourNudge });
+  };
+
+  setFastNudge = (fastNudge: boolean): void => {
+    this.update({ ...this.state, fastNudge });
   };
 
   setVerseTime = (verseTime: string | null): void => {

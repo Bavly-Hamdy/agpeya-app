@@ -93,6 +93,7 @@ export interface SettingsActions {
   setFontStep: (step: number) => void;
   setHeadingStep: (step: number) => void;
   setHourNudge: (on: boolean) => void;
+  setFastNudge: (on: boolean) => void;
   setVerseTime: (time: string | null) => void;
   setKeepAwake: (enabled: boolean) => void;
   setHourReminders: (enabled: boolean) => void;
@@ -117,6 +118,7 @@ export function useSettingsActions(): SettingsActions {
       setFontStep: settings.setFontStep,
       setHeadingStep: settings.setHeadingStep,
       setHourNudge: settings.setHourNudge,
+      setFastNudge: settings.setFastNudge,
       setVerseTime: settings.setVerseTime,
       setKeepAwake: settings.setKeepAwake,
       setHourReminders: settings.setHourReminders,
