@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, hours, localizedText, meta } from '../core';
+import { displayDigits, formatDate, formatNumber, hours, localizedText, meta } from '../core';
 import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
 import { provenance, provenanceProgress, verificationLabel } from '../core/agpeya/provenance';
 import { AppHeader } from '../components/AppHeader';
@@ -51,7 +51,7 @@ export function AboutScreen() {
               {/* الاقتباس مصدر لاتيني جوه صفحة عربية: بيتعزل LTR وبيتقري كامل. */}
               <p className="provenance__source" dir="ltr" lang="en">
                 {record.source.name}
-                {record.source.edition ? ` · ${record.source.edition}` : ''}
+                {record.source.edition ? ` · ${displayDigits(record.source.edition, language)}` : ''}
               </p>
               <p className="provenance__meta">
                 {record.page ? (
@@ -84,7 +84,7 @@ export function AboutScreen() {
             <div className="source__head">
               <p className="source__name">{source.name}</p>
             </div>
-            <p className="source__edition">{source.edition}</p>
+            <p className="source__edition">{displayDigits(source.edition, language)}</p>
             <p className="source__role source__arabic" lang="ar" dir="rtl">
               {source.role}
             </p>
@@ -136,7 +136,8 @@ export function AboutScreen() {
       </p>
 
       <p className="settings__meta">
-        {t('appVersionLabel')}: {APP_VERSION_NAME} ({APP_VERSION_CODE}) · {t('versionLabel')}: {meta.contentVersion} ·{' '}
+        {t('appVersionLabel')}: {displayDigits(APP_VERSION_NAME, language)} ({formatNumber(APP_VERSION_CODE, language)}) ·{' '}
+        {t('versionLabel')}: {displayDigits(meta.contentVersion, language)} ·{' '}
         {t('generatedAtLabel')}: {formatNumber(formatDate(meta.generatedAt, language), language)}
       </p>
     </div>

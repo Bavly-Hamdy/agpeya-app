@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { formatNumber, resolveSectionTitle } from '../core';
+import { displayDigits, formatNumber, resolveSectionTitle } from '../core';
 import type { Hour, LanguageCode } from '../core';
 import { useT } from '../hooks/useT';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -61,7 +61,7 @@ export function ContentsDialog({
         </div>
         <ol className="sheet__list">
           {hour.sections.map((section, index) => {
-            const title = resolveSectionTitle(section, language);
+            const title = displayDigits(resolveSectionTitle(section, language), language);
             return (
               <li key={section.id}>
                 <button

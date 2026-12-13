@@ -3289,3 +3289,29 @@ html[data-theme='dark'] {
 .hour-row__num--blank {
   visibility: hidden;
 }
+
+
+/* ---------------------------------------------------------------------------
+   إحساس native: مفيش تحديد نص ولا قائمة ضغط مطول في التطبيق كله، إلا في
+   القارئ (المزامير) حيث التحديد والنسخ مطلوبين لنقل آية، وفي خانات الكتابة
+   والبحث. ده بيغطي الويب فيو في أندرويد وآي أو إس كمان.
+   --------------------------------------------------------------------------- */
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* الآية في القارئ بتتعلّم بدوسة (علامة فسفورية) مش بتحديد نص. */
+.paragraph {
+  cursor: pointer;
+}

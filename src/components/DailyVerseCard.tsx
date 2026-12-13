@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { formatNumber } from '../core';
+import { displayDigits, formatNumber } from '../core';
 import { referencesLine, resolveDailyVerse, verseText } from '../core/today/verse';
 import type { DailyVerseResult } from '../core/today/verse';
 import { buildVerseImageInput } from './verseImageInput';
@@ -119,7 +119,7 @@ export function DailyVerseCard() {
             lang={text.missingEnglish ? 'ar' : language}
             dir={text.missingEnglish || language === 'ar' ? 'rtl' : 'ltr'}
           >
-            «{text.text}»
+            «{displayDigits(text.text, language)}»
           </p>
           {text.missingEnglish ? <p className="verse__note">{t('verseNoEnglish')}</p> : null}
 

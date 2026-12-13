@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { displayDigits } from '../core';
+import { useSettings } from '../state/AppState';
 import { CloseIcon } from './icons';
 
 interface NoteSheetProps {
@@ -31,6 +33,7 @@ export function NoteSheet({
   onSave,
   onCancel,
 }: NoteSheetProps) {
+  const { language } = useSettings();
   const [value, setValue] = useState(initial);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -61,7 +64,7 @@ export function NoteSheet({
             <CloseIcon size={18} />
           </button>
         </div>
-        <p className="sheet__quote">{quote}</p>
+        <p className="sheet__quote">{displayDigits(quote, language)}</p>
         <label className="sheet__label" htmlFor="note-input">
           {label}
         </label>
