@@ -24,7 +24,7 @@ function check(name, ok, detail = '') {
   if (!ok) failures += 1;
 }
 
-const HOUR_ORDER = ['prime', 'terce', 'sext', 'none', 'vespers', 'compline', 'midnight', 'veil'];
+const HOUR_ORDER = ['prime', 'terce', 'sext', 'none', 'vespers', 'compline', 'veil', 'midnight1', 'midnight2', 'midnight3'];
 const hours = new Map();
 for (const id of HOUR_ORDER) {
   const data = JSON.parse(readFileSync(path.join(root, 'src/core/agpeya/hours', `${id}.json`), 'utf8'));

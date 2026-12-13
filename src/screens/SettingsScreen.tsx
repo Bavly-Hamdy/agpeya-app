@@ -80,7 +80,14 @@ export function SettingsScreen({
     setReadingFont,
     setSectionNumerals,
   } = useSettingsActions();
-  const timedHours = hours.filter((hour) => clockMinutes(hour.time) !== null);
+  // تذكير واحد لكل موعد: خدمات نصف الليل التلاتة نفس الموعد، فتذكير واحد يكفي.
+  const reminderMinutes = new Set<number>();
+  const timedHours = hours.filter((hour) => {
+    const minutes = clockMinutes(hour.time);
+    if (minutes === null || reminderMinutes.has(minutes)) return false;
+    reminderMinutes.add(minutes);
+    return true;
+  });
   const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);

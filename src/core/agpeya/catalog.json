@@ -261,8 +261,8 @@
         "ar": "تذكار قيامة الرب باكرًا، وشكر الله على بدء نهار جديد.",
         "en": "Commemorates the resurrection of the Lord in the morning and gives thanks for the start of a new day."
       },
-      "sectionCount": 40,
-      "paragraphCount": 164
+      "sectionCount": 43,
+      "paragraphCount": 106
     },
     {
       "id": "terce",
@@ -279,8 +279,8 @@
         "ar": "تذكار حلول الروح القدس على التلاميذ يوم الخمسين.",
         "en": "Commemorates the descent of the Holy Spirit on the disciples at Pentecost."
       },
-      "sectionCount": 24,
-      "paragraphCount": 101
+      "sectionCount": 29,
+      "paragraphCount": 77
     },
     {
       "id": "sext",
@@ -297,8 +297,8 @@
         "ar": "تذكار صلب الرب في الساعة السادسة.",
         "en": "Commemorates the crucifixion of the Lord at the sixth hour."
       },
-      "sectionCount": 24,
-      "paragraphCount": 104
+      "sectionCount": 29,
+      "paragraphCount": 68
     },
     {
       "id": "none",
@@ -315,8 +315,8 @@
         "ar": "تذكار موت الرب بالجسد وقبول اللص اليمين.",
         "en": "Commemorates the death of the Lord in the flesh and the acceptance of the thief on the right hand."
       },
-      "sectionCount": 24,
-      "paragraphCount": 91
+      "sectionCount": 29,
+      "paragraphCount": 69
     },
     {
       "id": "vespers",
@@ -333,8 +333,8 @@
         "ar": "تذكار إنزال الجسد من على الصليب.",
         "en": "Commemorates the taking down of the body of the Lord from the cross."
       },
-      "sectionCount": 24,
-      "paragraphCount": 76
+      "sectionCount": 26,
+      "paragraphCount": 61
     },
     {
       "id": "compline",
@@ -351,30 +351,12 @@
         "ar": "تذكار وضع الجسد في القبر، والنوم كصورة للموت.",
         "en": "Commemorates the laying of the body in the tomb, with sleep as a figure of death."
       },
-      "sectionCount": 29,
-      "paragraphCount": 102
-    },
-    {
-      "id": "midnight",
-      "order": 7,
-      "name": {
-        "ar": "صلاة نصف الليل",
-        "en": "Midnight"
-      },
-      "time": {
-        "ar": "نصف الليل · ١٢ بعد منتصف الليل",
-        "en": "Midnight · 12:00 AM"
-      },
-      "theme": {
-        "ar": "ثلاث هجعات تذكارًا لصلوات الرب في بستان جثسيماني.",
-        "en": "Three watches, in remembrance of the Lord's prayer in the garden of Gethsemane."
-      },
-      "sectionCount": 84,
-      "paragraphCount": 266
+      "sectionCount": 32,
+      "paragraphCount": 80
     },
     {
       "id": "veil",
-      "order": 8,
+      "order": 7,
       "name": {
         "ar": "صلاة ستار الظلمة",
         "en": "Prayer of the Veil"
@@ -387,12 +369,66 @@
         "ar": "صلاة فحص للضمير، مناسبة للصلاة الفردية.",
         "en": "A prayer of examination of conscience, suitable for individual prayer."
       },
-      "sectionCount": 53,
-      "paragraphCount": 199
+      "sectionCount": 48,
+      "paragraphCount": 115
+    },
+    {
+      "id": "midnight1",
+      "order": 8,
+      "name": {
+        "ar": "صلاة نصف الليل — الخدمة الأولى",
+        "en": "Midnight Prayer — First Watch"
+      },
+      "time": {
+        "ar": "نصف الليل · ١٢ بعد منتصف الليل",
+        "en": "Midnight · 12:00 AM"
+      },
+      "theme": {
+        "ar": "ثلاث هجعات تذكارًا لصلوات الرب في بستان جثسيماني.",
+        "en": "Three watches, in remembrance of the Lord's prayer in the garden of Gethsemane."
+      },
+      "sectionCount": 27,
+      "paragraphCount": 87
+    },
+    {
+      "id": "midnight2",
+      "order": 9,
+      "name": {
+        "ar": "صلاة نصف الليل — الخدمة الثانية",
+        "en": "Midnight Prayer — Second Watch"
+      },
+      "time": {
+        "ar": "نصف الليل · ١٢ بعد منتصف الليل",
+        "en": "Midnight · 12:00 AM"
+      },
+      "theme": {
+        "ar": "ثلاث هجعات تذكارًا لصلوات الرب في بستان جثسيماني.",
+        "en": "Three watches, in remembrance of the Lord's prayer in the garden of Gethsemane."
+      },
+      "sectionCount": 27,
+      "paragraphCount": 57
+    },
+    {
+      "id": "midnight3",
+      "order": 10,
+      "name": {
+        "ar": "صلاة نصف الليل — الخدمة الثالثة",
+        "en": "Midnight Prayer — Third Watch"
+      },
+      "time": {
+        "ar": "نصف الليل · ١٢ بعد منتصف الليل",
+        "en": "Midnight · 12:00 AM"
+      },
+      "theme": {
+        "ar": "ثلاث هجعات تذكارًا لصلوات الرب في بستان جثسيماني.",
+        "en": "Three watches, in remembrance of the Lord's prayer in the garden of Gethsemane."
+      },
+      "sectionCount": 36,
+      "paragraphCount": 107
     },
     {
       "id": "other",
-      "order": 9,
+      "order": 11,
       "name": {
         "ar": "صلوات أخرى",
         "en": "Other Prayers"
@@ -406,7 +442,7 @@
         "en": "Short prayers for repentance, confession, communion, before and after meals, and seeking God's counsel."
       },
       "sectionCount": 12,
-      "paragraphCount": 26
+      "paragraphCount": 25
     }
   ]
 }

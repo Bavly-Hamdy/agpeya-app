@@ -1,0 +1,821 @@
+{
+  "meta": {
+    "id": "coptic-agpeya",
+    "title": {
+      "ar": "الأجبية",
+      "en": null
+    },
+    "schemaVersion": "1.0.0",
+    "contentVersion": "1.1.8",
+    "generatedAt": "2026-12-13",
+    "languages": [
+      "ar"
+    ],
+    "defaultLanguage": "ar",
+    "rights": {
+      "status": "unverified",
+      "appliesToLanguages": [
+        "ar"
+      ],
+      "ancientPrayersPublicDomain": true,
+      "editionRightsUnverified": true,
+      "publicDistributionRequiresReview": true,
+      "reviewNote": "نسخة التطبيق تحرير للمطوّر؛ الصلوات نفسها ملك عام لكن النسخة المشكولة قد تكون محمية.",
+      "summary": "مسودة مقترحة مبنية على نص تطبيق أرثوذكسي + القطارمس؛ الحقوق غير متحقق منها."
+    },
+    "sources": [
+      {
+        "id": "orsozoxi-app",
+        "name": "أرثوذكسي + القطمارس (Katamars + Orsozoxi)",
+        "url": "https://play.google.com/store/apps/details?id=com.app.orsozoxi",
+        "edition": "تطبيق أندرويد 7.3.1 (versionCode 54)، النص من assets/agypa.orso بعد فك التشفير",
+        "languages": [
+          "ar"
+        ],
+        "role": "المصدر الوحيد للنص في هذه المسودة",
+        "rights": {
+          "status": "unverified",
+          "note": "لا يوجد بيان ترخيص للنص داخل التطبيق."
+        },
+        "accessedAt": "2026-12-13"
+      }
+    ],
+    "coverage": {},
+    "crossCheck": {},
+    "notes": [
+      "النص العربي منقول من التطبيق كما هو بدون أي تعديل صياغة، وهو المرجع المعتمد.",
+      "الترجمة الإنجليزية محمّلة من الريبو على الفقرات اللي اتطابقت كلماتها؛ الفقرات اللي مالهاش مقابل إنجليزي سايبة en = null مع missing: [\"en\"].",
+      "مافيش أي حقل note ولا فصل ختام للمزمور، لأن التطبيق ماعندهومش.",
+      "لم يُدمج في الريبو بعد."
+    ],
+    "schemaFile": "schema.tsx"
+  },
+  "hours": [
+    {
+      "id": "midnight1",
+      "order": 8,
+      "name": {
+        "ar": "صلاة نصف الليل — الخدمة الأولى",
+        "en": "Midnight Prayer — First Watch"
+      },
+      "time": {
+        "ar": "نصف الليل · ١٢ بعد منتصف الليل",
+        "en": "Midnight · 12:00 AM"
+      },
+      "theme": {
+        "ar": "ثلاث هجعات تذكارًا لصلوات الرب في بستان جثسيماني.",
+        "en": "Three watches, in remembrance of the Lord's prayer in the garden of Gethsemane."
+      },
+      "sections": [
+        {
+          "id": "midnight1-00",
+          "kind": "watch_intro",
+          "title": {
+            "ar": "صَلاةُ نِصْفِ الليْلِ الخِدْمَةُ الأولَى",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "rubric",
+              "ar": "صَلاةُ نِصْفِ الليْلِ الخِدْمَةُ الأولَى",
+              "en": null,
+              "missing": [
+                "en"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "midnight1-01",
+          "kind": "lords_prayer",
+          "title": {
+            "ar": "الصَّلاةُ الرَّبَّانيةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "بسم الآبِ والابنِ والروحِ القُدسِ الإله الواحد آمين.",
+              "en": "In the name of the Father, and the Son, and the Holy Spirit, one God. Amen."
+            },
+            {
+              "type": "prayer",
+              "ar": "( كيريي إيليْسُون ) يَارَبُّ ارْحَمْ. يَارَبُّ ارْحَمْ. يَارَبُّ بارِكْ. آمين.",
+              "en": "Kyrie eleison. Lord have mercy, Lord have mercy, Lord bless us. Amen."
+            },
+            {
+              "type": "prayer",
+              "ar": "المجدُ للآبِ والابنِ والروحِ القُدسِ الآنَ وكلَّ أوانِ وإِلَى دهرِ الدهورِ. آمين.",
+              "en": "Glory to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of all ages. Amen."
+            },
+            {
+              "type": "prayer",
+              "ar": "اللَّهُم اجْعلنا مُستحِقين أنْ نقولَ بِشكرٍ:",
+              "en": "Make us worthy to pray thankfully:"
+            },
+            {
+              "type": "prayer",
+              "ar": "أبانا الذي في السَّمَواتِ، لِيتَقدس اسْمكَ. ليأتِ مَلكوتُكَ. لتَكن مَشيئَتُكَ، كما في السّماءِ كَذلك على الأرْضِ. خُبزَنا الذي للغدِ اعطِنا اليومَ. واغفِر لنا ذنوبَنا كما نغْفر نحنُ أيضًا للمذنبينَ إلينا. ولا تُدخِلنا في تَجرِبةٍ. لكن نجّنا مِنْ الشّريرِ. بالمسيحِ يسوعُ ربِّنا، لأنَّ لَكَ المُلكَ والقوةَ والمجدَ إلى الأبدِ. آمين.",
+              "en": "Our Father Who art in heaven; hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil, in Christ Jesus our Lord. For Thine is the kingdom, the power and the glory, forever. Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-02",
+          "kind": "thanksgiving",
+          "title": {
+            "ar": "صلاةُ الشُكرِ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "فَلْنشْكُر صَانِعَ الخَيراتِ الرَّحُومَ الله أبَا رَبِّنَا وإلهِنَا ومُخَلِصَنا يَسُوع المسِيحِ. لأنَّهُ سَتَرنَا، وأعَانَنَا، وحَفِظَنا، وقَبِلَنا إليهِ، وأشْفَقَ عَلينَا، وعَضَّدنَا، وأَتَى بنا إلى هَذِهِ السَّاعَة. هُو أيْضاً فَلْنَسْأَلَهُ أنْ يَحْفَظَنا فى هَذَا اليَومِ المقَدَّسِ وكُلِّ أيَّامِ حَيَاتِنَا بكلِّ سَلامٍ. الضَّابِطُ الكُلِّ الرَّبُ إلَهنَا.",
+              "en": "Let us give thanks to the beneficent and merciful God, the Father of our Lord, God and Savior, Jesus Christ, for He has covered us, helped us, guarded us, accepted us unto Him, spared us, supported us, and brought us to this hour. Let us also ask Him, the Lord our God, the Pantocrator, to guard us in all peace this holy day and all the days of our life."
+            },
+            {
+              "type": "prayer",
+              "ar": "أيُّهَا السَّيِدُ الرَّبُّ الإلَه ضَابطُ الكُلِّ أبُو ربِّنَا وإلهنَا ومُخَلصَّنَا يَسُوع المسِيح نَشْكرُكَ عَلَى كُلِّ حالٍ، ومِنْ أجْل كلِّ حَالٍ، وفى كُلِّ حالٍ، لأنَّكَ سَترْتَنا، وأعَنْتَنا، وحفِظْتنَا، وقَبلْتنَا إليْكَ، وأشْفَقْت عَلينا، وعَضَّدْتَنَا، وأتَيتَ بِنَا إلىَ هَذِه السَّاعةِ.",
+              "en": "O Master, Lord, God the Pantocrator, the Father of our Lord, God and Savior, Jesus Christ, we thank You for every condition, concerning every condition, and in every condition, for You have covered us, helped us, guarded us, accepted us unto You, spared us, supported us, and brought us to this hour."
+            },
+            {
+              "type": "prayer",
+              "ar": "من أجْلِ هَذَا نَسْألُ ونَطْلبُ مِنْ صَلاحِكَ يَامُحبَّ البَشَر، امْنَحنَا أنْ نُكْمِّلَ هذا اليَوْمَ المقَدَّسَ وكلّ أيَّامِ حَياتِنَا بِكلِّ سَلامٍ مَعَ خَوفِكَ، كُلُّ حَسَدٍ، وكلُّ تَجربَةٍ. وكلُّ فِعْلِ الشَّيْطانِ، ومُؤامَرةِ النَّاسِ الأشْرارِ، وقِيام الأعْدَاءِ الخَفيِّينَ والظَّاهِرينَ، إنْزَعهَا عنَّا وعَنْ سَائِرِ شَعْبكَ وعَنْ مَوضِعِكَ المقَدَّسِ هَذا.",
+              "en": "Therefore, we ask and entreat Your goodness, O Lover of mankind, to grant us to complete this holy day, and all the days of our life, in all peace with Your fear. All envy, all temptation, all the work of Satan, the counsel of wicked men, and the rising up of enemies, hidden and manifest, take them away from us, and from all Your people, and from this holy place that is Yours."
+            },
+            {
+              "type": "prayer",
+              "ar": "أمَّاَ الصَّالِحاتُ والنَّافعاتُ فَارزُقْنا إيَّاهَا. لأنَّكَ أنْتَ الذِى أعْطَيتَنا السُّلْطانَ أنْ ندوسَ الحَيَّاتِ والعَقارِبَ وكُلَّ قوَّةِ العَدوِّ. ولا تُدْخِلنَا فى تَجربَةٍ، لَكنْ نَجِّنا مِنَ الشِّرِّيرِ. بالنِّعْمةِ والرَّأْفَاتِ ومَحبَّة البَشرِ اللَّواتِى لابْنِك الوَحيدِ ربِّنا وإلهِنَا ومُخلِّصِنا يَسُوعِ المسيحِ. هَذَا الذِى مِنْ قِبَلِه الَمجْدُ والإكْرام والعزَّةُ والسُّجودُ تَلِيقُ بكَ مَعهُ ومَع الرُّوحِ القُدُسِ الَمحْيى المسَاوِى لَكَ الآنَ وكلَّ أوَانٍ وإلىَ دَهرِ الدُّهُورِ. آمين.",
+              "en": "Therefore, we ask and entreat Your goodness, O Lover of mankind, to grant us to complete this holy day, and all the days of our life, in all peace with Your fear. All envy, all temptation, all the work of Satan, the counsel of wicked men, and the rising up of enemies, hidden and manifest, take them away from us, and from all Your people, and from this holy place that is Yours. But those things which are good and profitable do provide for us; for it is You Who have given us the authority to tread on serpents and scorpions, and upon all the power of the enemy. And lead us not into temptation, but deliver us from evil, by the grace, compassion and love of mankind, of Your Only-Begotten Son, our Lord, God and Savior, Jesus Christ, through Whom the glory, the honor, the dominion, and the adoration are due unto You, with Him, and the Holy Spirit, the Life-Giver, Who is of one essence with You, now and at all times, and unto the ages of all ages. Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-03",
+          "kind": "psalm",
+          "title": {
+            "ar": "المَزْمورُ الخَمْسون",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 50,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "ارْحَمنِى يَا الله كَعَظيمِ رَحْمتِكَ، ومِثْل كَثْرةِ رَأفتِكَ تَمْحُو إثْمِى. تَغْسلُنِى كَثيراً مِنْ إثْمِى، ومِنْ خَطيَّتِى تُطَهِّرنِى. لأنِّى عارفٌ بإثْمِى، وخَطيَّتِى أمَامِى فى كلِّ حينٍ. لَكَ وحْدَك أخْطأْتُ، والشَّرُّ قدامَكَ صَنعْتُ. لِكىْ تَتَبرَّرَ فى أقْوالِكَ. وتَغْلبَ إذَا حَاكمْت. لأنِّى هَاأنَذَا بالاثْامِ حُبلَ بِى، وبالَخَطايَا وَلَدتْنِى أمِّى. لأنَّكَ هَكَذا قَدْ أحْبَبتَ الحقَّ، إذْ أوْضَحتَ لِى غَوامِضَ حِكْمتِكَ ومَسْتورَاتِها. تَنضَحُ عَلىَّ بِزُوفَاكَ فأطَّهرُ، تَغْسلُنِى فَأبْيضُّ أكْثَر مِنَ الثَّلجِ، تُسْمعُنِى سُرُوراً وفَرحاً، فتَبْتهجُ عِظامِى المنْسَحقةُ.",
+              "en": "Have mercy upon me, O God, according to Your great mercy; and according to the multitude of Your compassions blot out my iniquity. Wash me thoroughly from my iniquity, and cleanse me from my sin. For I am conscious of my iniquity; and my sin is at all times before me. Against You only I have sinned, and done evil before You: that You might be just in Your sayings, and might overcome when You are judged. For, behold, I was conceived in iniquities, and in sins my mother conceived me. For, behold, You have loved the truth: You have manifested to me the hidden and unrevealed things of Your wisdom. You shall sprinkle me with Your hyssop, and I shall be purified: You shall wash me, and I shall be made whiter than snow. You shall make me to hear gladness and joy: the humbled bones shall rejoice."
+            },
+            {
+              "type": "psalm",
+              "ar": "اصْرِفْ وجْهَكَ عَنْ خَطايَاىَ، وامْحُ كلَّ أثَامِى. قَلبِاً نَقياً اخْلقْ فىَّ يَا الله، ورُوحاً مُسْتَقيماً جدِّدهُ فى أحْشَائِى. لا تَطْرحْنِى مِنْ قُدَّامَ وجْهكَ، ورُوحكَ القُدُّوسِ لا تَنْزعْهُ مِنِّى. امْنَحْنِى بَهْجةَ خَلاصِكَ، وبرُوحِ مُدبِّرٍ عَضِّدنِى فأعْلمِ الأثَمَةَ طُرُقكَ، والمنَافِقونَ إليْكَ يَرجعونَ، نَجِّنِى مِنَ الدِّماءِ يا الله إلَهَ خَلاصِى، فيَبتهجُ لِسانِى ببرِّكَ.",
+              "en": "Turn away Your face from my sins, and blot out all my iniquities. Create in me a clean heart, O God; and renew a right spirit in my inward parts. Do not cast me away from Your face; and do not remove Your Holy Spirit from me. Give me the joy of Your salvation: and uphold me with a directing spirit. Then I shall teach the transgressors Your ways; and the ungodly men shall turn to You. Deliver me from blood, O God, the God of my salvation: and my tongue shall rejoice in Your righteousness. O Lord, You shall open my lips; and my mouth shall declare Your praise. For if You desired sacrifice, I would have given it: You do not take pleasure in burnt offerings. The sacrifice of God is a broken spirit: a broken and humbled heart God shall not despise."
+            },
+            {
+              "type": "psalm",
+              "ar": "يَا ربُّ افْتَح شَفتَىَّ فَيُخبرُ فَمِى بَتَسْبيحِكَ. لأنَّكَ لَوْ أثَرتَ الذَّبيحةَ، لَكُنْتُ الآنَ أعْطِى. ولَكنَّكَ لا تُسرُّ بالَمحْرقَاتِ، فالذَبيحَةُ للهِ رُوح مُنْسحق. القَلْبُ المنْكسِرُ والمتَواضِعُ لا يُرْذلهُ الله، انْعمْ يَا ربّ بِمَسرتكَ عَلى صِهْيون، ولْتَبنِ أسْوَارَ أورْشَلِيم. حِينَئذٍ تُسرُّ بذَبائِح البَرِّ قرباناً ومُحْرقَات ويُقَّربون عَلى مَذابِحكَ العُجُول. هَلِّليلويا.",
+              "en": "Deliver me from blood, O God, the God of my salvation: and my tongue shall rejoice in Your righteousness. O Lord, You shall open my lips; and my mouth shall declare Your praise. For if You desired sacrifice, I would have given it: You do not take pleasure in burnt offerings. The sacrifice of God is a broken spirit: a broken and humbled heart God shall not despise. Do good, O Lord, in Your good pleasure to Zion; and let the walls of Jerusalem be built. Then You shall be pleased with sacrifices of righteousness, offering, and burnt sacrifices: then they shall offer calves upon Your altar. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-04",
+          "kind": "prayer",
+          "title": {
+            "ar": "ثم يقول المُصلِّى",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "قُوموا يا بَنى النّور لنُسبِّح رَبَّ القُوّاتِ، لكى يُنعِمَ علينا بِخَلاص نُفوسنا. عندما نقفُ أمامَكَ جَسَدياً انْزَعَ مِن عُقولِنا نَومَ الغَفلَةِ. اعْطِنا يا رَبُّ يَقظةً لكى نَفهمَ كيفَ نقفُ أمامك وَقتَ الصّلاةِ، ونُرسلُ لكَ إلى فَوق التَمْجيد اللائِق، ونَفوزُ بِغُفْرانِ خَطايانا الكثيرةِ. (ذوكصاصى فيلا نيثروبى ... المجدُ لكَ يا مُحبّ البشر).",
+              "en": "Arise, you, O children of the light, to praise the Lord of Hosts, that He may grant us the salvation of our souls. When we stand in the flesh before You, take away from our minds the sleep of forgetfulness, and grant us alertness, in order that we understand how to stand up before You at the time of prayer, and send up to You the appropriate doxology, and win the forgiveness of our many sins. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "prayer",
+              "ar": "ها بارِكوا الرَّبَّ يا عَبيدَ الرَّبِّ القائِمينَ فى بَيْتِ الرَّبِّ في دِيارِ إلَهِنا. فى اللَّيالى ارْفَعوا أيْديَكُم إلَى القُدسِ، وبارِكوا الرَّبَّ. يُبارِككُم الرَّبُّ مِنْ صِهْيونَ، الَّذى خَلَقَ السَّمَوات والأرْضَ. (المجدُ لكَ يا مُحبّ البشر).",
+              "en": "Behold, bless the Lord, O you the servants of the Lord, who stand in the house of the Lord, in the courts of the house of our God. In the nights lift up your hands unto the Holies, and bless the Lord. The Lord shall bless you out of Zion, He who made heaven and earth. ALLELUIA."
+            },
+            {
+              "type": "prayer",
+              "ar": "فَلْيَدْنُ تَوسّلى قُدّامَكَ يا رَبُّ، كقَولكَ فَهّمنى. فَلْتدخلْ طُلبتى إلى حَضرتِكَ يا رَبُّ، ككَلِمتِكَ احْيِنى. تَفيضُ شفتاىَ السبحَ، إذا ما عَلّمتَنى حُقوقكَ. لسانى يُنطقُ بأقوالِكَ، لأنّ جَميع وَصياكَ عادِلّة. لتَكنْ يَدكَ لخَلاصى لأنّى اشْتَهيتُ وَصاياكَ. اشْتقتُ إلى خَلاصِكَ يا رَبُّ، وناموسُكَ هو تِلاوَتى. تَحيا نَفسى وتُسبّحُكَ. وأحْكامُكَ تُعينَنى. ضَللتُ مِثل الخَروفِ الضّالِ، فاطْلُبْ عَبدَكَ فإنّى لوَصاياكَ لم أنْسَ.",
+              "en": "Let my supplication come near before You; give me understanding according to Your word. Let my petition come before You; revive me according to Your word. Let my lips flow with praise, when You have taught me Your ordinances. Let my tongue speak of Your words; for all Your commandments are righteous. Let Your hand be for saving me; for I have desired Your commandments. I have longed for Your salvation, O Lord; and Your law is my meditation. My soul shall live, and praise You; and Your judgments shall help me. I have gone astray like a lost sheep; seek Your servant; for I have not forgotten Your commandments."
+            },
+            {
+              "type": "prayer",
+              "ar": "المَجدُ للآبِ والابْن والرّوح القُدسِ، الآنَ وكُلّ أوانٍ وإلى دَهرِ الدهورِ آمين. المَجدُ للآبِ والابنِ والرّوح القُدسِ، مُنذُ الآنَ وإلى أبدِ الآبادِ كُلها آمين. المجدُ لكَ يا مُحب البشر الصّالح، السّلامُ لأمِّكَ العذراء مع جَميعِ قدّيسيكَ. المجدُ لكَ أيّها الثّالوثُ المقَدّس ارْحَمنا.",
+              "en": "Glory to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of all ages. Amen. Glory to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of all ages, Amen. Glory to You O the good and lover of mankind. Hail to Your mother the Virgin and to all Your Saints. Glory to You, O Holy Trinity; have mercy upon us."
+            },
+            {
+              "type": "prayer",
+              "ar": "فَلْيَقُمْ الله، وليَتبدّد جَميعُ أعدائِهِ، وليَهربْ من قُدّامِ وَجهِهِ كُلّ مُبغضى اسْمهُ القُدّوس. وأما شَعبكَ فلْيَكنْ بالبرَكةِ ألوف ألوفٍ ورَبَوات رَبَواتٍ يَصنعونَ إرادَتكَ، يا رَبُّ افتَحْ شفتىَّ وليَنطقْ فَمى بتَسبيحكَ آمين. هَلِّلُيلويا.",
+              "en": "Let God arise, and let His enemies be dispersed; and let all who hate His holy name flee before His face. But let Your people be in blessing, thousands of thousands, and ten thousand times ten thousands, doing Your will. O Lord, You shall open my lips; and my mouth shall declare Your praise. Amen. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-05",
+          "kind": "psalm_intro",
+          "title": {
+            "ar": "بَدْءُ الصلاةِ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "تَسْبحَةُ نصْفُ الليْل مِنَ اليومِ المُبارَك أقدِّمها للْمَسيحِ مَلِكى وإلَهى وأرْجوهُ أنْ يَغْفرَ لِى خَطاياىَ.",
+              "en": "The praise of the first watch of the blessed Midnight Hour, we offer unto Christ our King and our God, beseeching Him to forgive us our sins."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-06",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز3: يَارَبُّ لماذَا كَثُرَ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 3,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "يَارَبُّ لماذَا كَثُرَ الذِينَ يُحزْنُونِى، كَثِيرونَ قامُوا علىَّ. كَثِيرونَ يقُولُونَ لِنفْسِى، لَيسَ لَهُ خَلاصٌ بإلَهِهِ. أنْتَ يارَبّ أنْتَ هُو نَاصِرِى، مَجْدِى ورَافِعُ رَأسِى. بصَوْتى إلَى الرَّبِّ صَرخْتُ. فإسْتَجابَ لِى مِنْ جَبَلِ قُدْسه. أنَا اضْطَجَعتُ ونِمْتُ ثمَّ اسْتَيقظْتُ لأنَّ الرَّبَّ نَاصِرى. فَلاَ أخَافَ مِنْ رَبَوات الَجُمُوع المُحِيطِينَ بى القَائميِنَ عَلَىِّ. قُمْ يَارَبّ خلِّصْنِى يَا إلَهِى، لأنَّكَ ضَرَبْتَ كُلَّ مِنْ يُعادِينى بَاطِلاً. أسْنانُ الخُطاةِ سَحَقَتَها. للرَّبِّ الخَلاَص وعَلَى شَعبِه بَرَكتهُ. هَلِّلُيلويا.",
+              "en": "O Lord, why have they who afflict me multiplied? Many have risen up upon me. Many say unto my soul, \"There is no salvation for him in his God.\" But You, O Lord, are my supporter, my glory, and the elevation of my head. With my voice I cried unto the Lord, and He heard me out of His holy mountain. I laid down and slept; and I arose; for the Lord is He who supports me. I will not be afraid of ten thousands of people, who surround me; who have risen upon me. Rise, O Lord, save me, O my God: for You have smitten all who are enemies to me without cause. The teeth of the sinners You have broken. Salvation is the Lord's, and His blessing is upon His people. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-07",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز6: يَاربُّ لا تُبكِّتْنِى بغَضَبكَ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 6,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "يَا ربُّ لا تُبكِّتْنِى بغَضَبكَ، ولا تُؤدِّبْنِى بسُخْطكَ. ارْحَمنِى يَاربُّ فإنِّى ضَعِيفٌ، اشْفِنِى يارَبُّ فإنَّ عِظَامِى قَد اضْطَربَتْ ونَفْسِى قدِ انْزَعجَت جِدّاً. وأنْتَ يَاربُّ فإلَى مَتَى؟ عُدْ ونَجِّى نَفْسى، واحْيِنِى مِنْ أجْلِ رَحْمتكَ. لأنَّه لَيسَ فى الموْتِ مِنْ يَذْكُركَ ولا فى الَجَحِيم مَنْ يَعْترفُ لَك. تَعِبتُ فى تَنهُّدِى. أُعَوِّمُ كلَّ لَيلةٍ سَرِيرِى، وبدُمُوعِى أبلُّ فِراشِى. تَعكَّرتْ مِنَ الغَضَبِ عَيْناىَ. هُرِمتُ مِنْ سَائِرِ أعْدائِى. ابْعُدوا عَنِّى يَا جَميعَ فَاعِلى الإثْمِ لأنَّ الرَّبَّ قَد سَمِعَ صَوتَ بُكائِى. الرَّبُّ سَمِعَ تَضرُّعِىِ، الرَّبُّ لِصَلاتِى قَبِلَ، فَلْيَخزَ ولْيضْطَربَ جدًا جَميعُ أعْدائى، ولْيرتدُّوا إلى ورَائِهِمْ بالخِزْى سَريعاً جِدِّا. هَلِّلُيلويا.",
+              "en": "O Lord, do not rebuke me in Your anger, nor chasten me in Your wrath. Have mercy on me, O Lord; for I am weak: heal me, O Lord, for my bones are troubled, and my soul is grievously troubled. But You, O Lord, how long? Return, deliver my soul: revive me for the sake of Your mercy. For in death there is no one who is remembering You: and in Hades who is able to confess to You? I became wearied in my groaning; I shall wash my bed every night; I shall wet my couch with my tears. My eye is troubled because of anger; I have grown old because of all my enemies. Depart away from me, all who do iniquity; for the Lord has heard the voice of my weeping. The Lord has heard my petition; the Lord has accepted my prayer. All my enemies shall be put to shame and greatly troubled: they shall be turned back and put to shame speedily. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-08",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز12: إلَى مَتَى يارَبُّ تَنْسانِى؟",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 12,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "إلَى مَتَى يارَبُّ تَنْسانِى؟ إلَى الإنْقِضَاءِ؟ حَتَّى مَتّى تَصْرفُ وَجْهَك عنِّى؟ إلَى مَتَى أُرَدِّد هَذِهِ المشُورَاتِ فى نَفْسِى، وهَذِهِ الأوْجَاعُ فى قَلْبى النّهَارَ كُلَّه؟ إلَى مَتَى يَرْتفِعُ عَدوِّى عَلىَّ؟ انْظُرْ واسْتَجِبْ إلىَّ يَاربِّى وإلَهِى. انَرْ عَيْنىَّ لِئلاَّ أنَامُ نَومَ الموْتِ، لِئلا يَقولَ عَدوِّى إنِّى قَدْ قَويتُ عَليْهِ. الذينَ يُحْزنُونَنِى يَتهلَّلُونَ إنْ أنَا زَلَلْتُ. أمَّا أنَا فَعَلىِ رَحْمتكَ توَكَّلتُ، يبْتَهجُ قَلبِى بَخَلاصِكَ. أُسبِّحُ الرَّبَّ الَمحْسِن إلىَّ، وأُرتِّل لاسْمِ الرَّبِّ العَالِى. هَلِّلُيلويا.",
+              "en": "How long, O Lord, do You forget me, for ever? How long do You turn Your face away from me? How long do I put these counsels in my soul, and these sorrows in my heart for the whole day? How long does my enemy exalt over me? Look, hearken to me, O Lord my God: enlighten my eyes, lest I sleep in death; lest my enemy say, \"I have prevailed against him\": those who distress me will rejoice if ever I stumble. But I have hoped in Your mercy; my heart will rejoice in Your salvation. I will praise the Lord Who has done good to me, and I will sing to the name of the Lord Most High. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-09",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز69: اللَّهُمَّ إلْتَفتْ إلى مَعُونَتِى",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 69,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "اللَّهُمَّ الْتَفتْ إلى مَعُونَتِى، يَاربُّ اسْرعْ واعِنِّى. ليُخْزَ ويَخْجَل طَالبُو نَفْسى، وليرْتَدَّ إلى خَلْفٍ ويَخْجَل الذِينَ يبْتَغونَ لى الشَّرَّ. وليرْجعَ بالخِزْىِ سَريعاً القَائِلونَ لى نَعِمَّاً نَعِمَّا. ولِيبْتَهجْ ويَفْرَح بكَ جَميعُ الذِينَ يلْتمسُونِكَ، ولِيَقَل فى كلِّ حينٍ مُحبُّو خَلاصِكَ لِيتعَظَّمَ الرَّبُّ. وأمَّا أنَا فمِسْكينٌ وفَقِيرٌ. اللَّهمَّ اعِنِّى. أنْتَ مُعينِى ومُخلِّصِى يَاربُّ فَلا تُبْطِئ. هَلِّلُيلويا.",
+              "en": "O God, be mindful of my help; make haste, O Lord, to help me. Let them be ashamed and be scorned, those who seek my soul: let them be turned backward and put to shame, those who wish to do evil unto me. Let those who say to me, \"Aha, aha,\" be turned back in shame immediately. Let all who seek You exult and be glad in You: and let those who love Your salvation say continually, \"Let the Lord be magnified.\" But I am poor and weak; O God, help me: You are my Helper and Savior, O Lord, do not delay. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-10",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز85: اَمِلْ يا رَبُّ أُذُنَك",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 85,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "اَمِلْ يا رَبُّ أُذُنَك واسْتَمعْنى لأنّى مسْكينٌ وبائِسٌ أَنا. احْفَظْ نَفْسي لأنّى بارٌّ، يا إلَهى خلِّصْ عَبْدَكَ المتَّكلُ عَليكَ. ارْحَمْنى يا رَبُّ لأنّى إليكَ أصْرخُ اليَومَ كلَّهُ. فَرِّحْ نَفْسَ عَبْدكَ لأنّى إليْكَ يا رَبُّ رَفَعتُ نَفْسى. لأنَّكَ أنْتَ يا رَبُّ صالِحٌ وَوَديعٌ، ورَحْمتُكَ كَثيرَةٌ لِكافَةِ المسْتَغيثينَ بكَ.",
+              "en": "Incline Your ear, O Lord, and hear me; for I am poor and weak. Preserve my soul, for I am pure; save Your servant, O my God, who hopes in You. Have mercy on me, O Lord: for to You I will cry the whole day. Rejoice the soul of Your servant: for to You, O Lord, I have lifted up my soul. For You, O Lord, are righteous, and gentle; and plenteous is Your mercy to all who call upon You. Give ear to my prayer, O Lord; and attend to the voice of my supplication. In the day of my trouble I cried to You: for You heard me."
+            },
+            {
+              "type": "psalm",
+              "ar": "انْصِتْ يا رَبُّ إلَى صَلاتى، واصْغِ إلَى صَوْتِ تَضرُّعى. فى يَومِ شدَّتى إليْكَ صَرَخْتُ فَأجَبْتنى. فَليسَ لَكَ شَبيهٌ فى الآلِهَةِ يا رَبُّ ولا مَنْ يَصْنَعُ كأعْمالِكَ. كُلُّ الأممِ الَّذينَ خَلقْتَهُم يَأْتونَ ويَسْجُدونَ أمامَكَ يا رَبُّ ويُمجِّدونَ اسْمَكَ. لأنَّكَ أنْتَ عَظيمٌ وصانِعُ العَجائِبِ، أنْتَ وحْدَكَ الإلَهُ العَظيمُ.",
+              "en": "For You, O Lord, are righteous, and gentle; and plenteous is Your mercy to all who call upon You. Give ear to my prayer, O Lord; and attend to the voice of my supplication. In the day of my trouble I cried to You: for You heard me. There is none like You, O Lord, among the gods; and there is none that is able to do Your works. All nations whom You have made shall come, and shall worship before You, O Lord; and shall glorify Your name. For You are great, and wondrous: You alone are the great God."
+            },
+            {
+              "type": "psalm",
+              "ar": "اهْدِنى يا رَبُّ إلَى طَريقِكَ فَأسْلكَ فى حقِّكَ، ليَفْرحَ قَلبى عِنْد خَوفِه مِنْ اسْمِكَ. أعْتَرفُ لَكَ أيُّها الرَّبُّ إلَهى مِنْ كُلِّ قَلْبى، وأُمجِّدُ اسْمَكَ إلَى الأبدِ. لأنَّ رَحْمتَكَ عَظيمَةٌ عَلَىَّ، وقَدْ نَجَّيتَ نَفْسى مِنَ الجَحيمِ السُّفلىِّ.",
+              "en": "Guide me, O Lord, in Your way, and I shall walk in Your truth: let my heart rejoice, that I may fear Your name. I will confess You, O Lord my God, with all my heart; and I will glorify Your name forever. For Your mercy is great toward me; and You have delivered my soul from the lowest Hades."
+            },
+            {
+              "type": "psalm",
+              "ar": "اللَّهُمَّ إنَّ مُخالِفى النّاموسِ قَدْ قاموا عَلَىَّ، ومَجْمعُ الأعِزّاءِ طَلبوا نَفْسى، ولَمْ يَسْبقوا أنْ يَجْعَلوكَ أمامهمْ، وأنْتَ أيُّها الرَّبُّ الإلهُ أنْتَ رَؤوفٌ ورَحيمٌ، أنْتَ طَويلُ الرّوحِ وكَثيرُ الرَّحْمةِ وصادِقٌ. انْظُر إلَىَّ وارْحَمْنى. اَعْطِ عِزَّةً لِعبْدِكَ، وخَلِّص ابْنِ أمَتكَ، اصْنَع مَعى آيةً صالحَةً لِيرَى ذَلكَ مُبْغِضىَّ فَيخْزوْا. لأنَّكَ أنْتَ يا رَبُّ أعنْتَنى وعزَّيتَنى. هَلِّلُيلويا.",
+              "en": "O God, transgressors have risen up against me, and an assembly of violent men have sought my soul; and have not, at first, set You before them. But You, O Lord God, are compassionate and merciful, long‑suffering, and abundant in mercy and true. Look down upon me, and have mercy on me: give strength to Your servant, and save the son of Your handmaid. Establish with me a sign for good; and let those who hate me see and be ashamed; because You, O Lord, have helped me, and comforted me. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-11",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز90: السّاكِنُ فى عَوْنِ العَلىِّ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 90,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "السّاكِنُ فى عَوْنِ العَلىِّ، يَسْتَريحُ فى ظِلِّ إلهِ السَّماءِ. يَقولُ للرَّبِّ أنْتَ هُوَ ناصِرى ومَلْجَأى، إلَهى فأتَّكِلُ عَليهِ. لأنَّهُ يُنجّيكَ مِنْ فَخِّ الصَّيّادِ، ومِنَ الوَباءِ الخَطِرِ. فى وَسَطِ مَنْكبيْهِ يُظلِّلُكَ، وتَحْتَ جَناحَيهِ تَعْتَصمُ، عَدْلهُ يُحيطُ بِكَ كالسِّلاح. فَلا تَخْشَى مِنْ خَوْفِ اللَّيْلِ ولا مِنْ سَهْمٍ يَطيرُ في النَّهار، ولا مِنْ أمْرٍ يسْلكُ في الظُّلمَةِ، ولا مِنْ سَقطَةِ وشَيْطانِ الظَّهيرَةِ. يَسْقطُ عَنْ يَساركَ أُلوفٌ وعَنْ يَمينكَ رِبْواتٌ، وأمّا أنْتَ فَلا يقْتَربُونَ إليْكَ، بَلْ بِعَيْنيْكَ تُعايِنُ ومُجازاةُ الخُطاةِ تُبْصرُ.",
+              "en": "He who dwells in the help of the Most High, shall rest under the shelter of the God of heaven. He shall say to the Lord, \"You are my defender and my refuge: my God; I will hope in Him.\" For He shall deliver you from the snare of the hunter, and from troublesome matter. He shall overshadow you in the midst of His shoulders, and you shall hope under His wings: His truth shall encompass you as a shield. You shall not be afraid of the terror of the night; nor of an arrow flying in the day; nor of a matter walking in darkness; nor of calamity and demon of noon‑day. A thousand shall fall at your left hand, and ten thousand at your right hand; but they shall not be able to come near you. Only with your eyes shall you observe, and see the reward of sinners."
+            },
+            {
+              "type": "psalm",
+              "ar": "لأنَّكَ أنْتَ يا رَبُّ رَجائى، جَعلْتَ العَلىَّ مَلْجأَكَ فلا تُصيبكَ الشُّرورُ، ولا تدْنو ضَرْبةً مِنْ مَسْكنِكَ. لأنَّهُ يوصى مَلائِكتَهُ بِكَ. ليَحْفظونكَ فى جَميعِ طُرقكَ. وعَلَى أيْديهِمْ يحْمِلونَكَ، لئَلاّ تَعْثُر بحَجَرٍ رِجْلُكَ. تَطأُ الأفْعَى ومَلِكَ الحيّات، وتَسْحقُ الأسَدَ والتِّنّينَ. لأنَّهُ تَعلَّقَ بى فَأنجّيه، أُرفِّعُهُ لأنَّهُ عَرفَ اسْمى. يدْعونى فأسْتجيب لَهُ، مَعهُ أَنا فى الشِّدَّة، أنْقِذهُ وأمَجِّدهُ ومِنْ طولِ الأيّامِ أشْبِعُهُ، وأُريهِ خَلاصى. هَلِّلُيلويا.",
+              "en": "For You, O Lord, are my hope. You have made the Most High your refuge. No evil things shall come upon you, and no plague shall draw near to your dwelling. For He shall give his angels charge concerning you, to keep you in all your ways. They shall bear you up on their hands, lest you stumble Your foot against a stone. You shall tread on the serpent and basilisk: and You shall trample on the lion and dragon. For he has hoped in Me, and I shall deliver him: I shall protect him, because he has known My name. He shall beseech Me, and I shall hear him: I am with him in affliction; and I shall deliver him, and glorify him. I shall satisfy him with length of days, and show him My salvation. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-12",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز116: سَبِّحوا الرَّبَّ يا جَميعَ الأممِ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 116,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "سَبِّحوا الرَّبَّ يا جَميعَ الأممِ، ولتُبارِكهُ كافَّةُ الشُّعوبِ، لأنَّ رَحْمَتَهُ قَدْ قَويَتْ عَليْنا، وحَقُّ الرَّبِّ يَدومُ إلَى الأبَدِ. هَلِّلُيلويا.",
+              "en": "Praise the Lord, all you nations: let all the peoples praise Him. For His mercy has been established upon us, and the truth of the Lord endures forever. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-13",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز117: اعْتَرفوا للرَّبِّ لأنَّهُ صالِحُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 117,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "اعْتَرفوا للرَّبِّ لأنَّهُ صالِحُ وأنَّ إلَى الأبَدِ رَحْمَتَهُ. لِيَقُلْ بَيْتُ إسْرائيلَ أنَّهُ صالِحٌ وأنَّ إلَى الأبَدِ رَحْمَتَهُ. لِيَقُلْ بَيْتُ هَرونَ أنَّهُ صالِحٌ وأنَّ إلَى الأبَدِ رَحْمَتَهُ. لِيَقُلْ أتْقِياءُ الرَّبِّ أنَّهُ صالِحٌ وأنَّ إلَى الأبَدِ رَحْمَتَهُ.",
+              "en": "Give thanks to the Lord; for He is good: for His mercy endures forever. Let now the house of Israel say that He is good: for His mercy endures forever. Let the house of Aaron say that He is good: for His mercy endures forever. Let now all who fear the Lord say that He is good: for His mercy endures forever."
+            },
+            {
+              "type": "psalm",
+              "ar": "فى ضيقَتى صَرَخْتُ إلَى الرَّبِّ، فاسْتَجابَ لى واخْرجَنى إلَى الرَّحْبِ. الرَّبُّ عَوْنى فَلا أخْشَى، ماذا يَصْنعُ بى الإنْسانُ؟ الرَّبُّ لى مُعينٌ، وأنا أرَى بأعْدائى. الإتِّكالُ عَلَى الرَّبِّ خَيْرٌ مِنَ الإتِّكالِ عَلَى البَشَرِ. الرَّجاءُ بالرَّبِّ خَيْرٌ مِنَ الرَّجاءِ بالرُّؤَساءِ.",
+              "en": "I called on the Lord in my affliction: and He answered me, and brought me into a broad place. The Lord is my helper; and I shall not fear what man will do to me. The Lord is my helper; and I shall look down upon my own enemies. It is better to trust in the Lord than to trust in man. It is better to hope in the Lord, than to hope in princes."
+            },
+            {
+              "type": "psalm",
+              "ar": "كُلُّ الأممِ أَحاطوا بى، وباسْمِ الرَّبِّ انْتَقَمتُ مِنْهُمْ. أَحاطوا بى احْتِياطًا واكْتَنَفونى وباسْمِ الرَّبِّ قَهَرْتُهُمْ. أَحاطوا بي مِثْلَ النَّحْلِ حَولَ الشَّهْدِ، والْتَهَبوا كَنارٍ فى شَوْكٍ، باسْمِ الرَّبِّ انْتَقمْتُ مِنْهُم. دُفِعْت لأَسْقُطَ والرَّبّ عَضدَنى. قُوَّتى وتَسْبِحَتى هُوَ الرَّبُّ، وقَدْ صارَ لى خَلاصاً. صَوْتُ التَّهْليلِ والخَلاصِ فى مَساكِنِ الأبْرارِ، يَمينُ الرَّبِّ صَنَعَتْ قُوَّةً، يَمينُ الرَّبِّ رَفَعَتْنى، يَمينُ الرَّبِّ صَنَعَتْ قُوَّةً فَلَنْ أَموت بَعْدَ، بَلْ أحْيا وأُحَدِّثُ بأعْمالِ الرَّبِّ، تأْديبًا أدَّبَنى الرَّبُّ. وإلَى الموْتِ لَمْ يُسلِمنى.",
+              "en": "All the nations surrounded me: and in the name of the Lord I drove them away. They surrounded me and went around me: and in the name of the Lord I drove them away. They surrounded me as bees around a honeycomb, and they burst as fire among thorns: and in the name of the Lord I drove them away. I was pushed, that I might fall: but the Lord helped me. My strength and my praise is the Lord, and He has become unto me a salvation. The voice of exultation and salvation is in the dwellings of the righteous: the right hand of the Lord has wrought mightily. The right hand of the Lord has exalted me: the right hand of the Lord has wrought powerfully. I shall not die, but live, and recount the works of the Lord. With chastisement the Lord has chastened me: and has not given me up to death."
+            },
+            {
+              "type": "psalm",
+              "ar": "افْتَحوا لى أبْوابَ البِرِّ، لِكَىْ أدْخُلَ فيها وأعْتَرف للرَّبِّ. هَذا هُوَ بابُ الرَّبِّ، والصِّدّيقونَ يَدْخُلونَ فيهِ. أعْتَرفُ لَكَ يارَبُّ، لأنَّكَ اسْتَجَبْتَ لى وكُنتَ لى مُخلِّصًا. الحَجَرُ الَّذى رَذَلهُ البَنّاؤونَ، هَذا صارَ رَأْسًا للزّاوِيةِ. مِنْ قِبَلِ الرَّبِّ كانَ هَذا وهُوَ عَجيبٌ فى أعْيُننا.",
+              "en": "Open to me the gates of righteousness: that I will go into them, and praise the Lord. This is the gate of the Lord: the righteous shall enter into it. I will praise You, O Lord, because You have answered me, and have become unto me a salvation. The stone which the builders rejected has become the head of the corner. This has been done by the Lord; and it is wonderful in our eyes."
+            },
+            {
+              "type": "psalm",
+              "ar": "هَذا هُوَ اليَوْمُ الَّذى صَنَعَهُ الرَّبُّ، فَلْنَبْتَهجُ ونَفْرَحُ فيهِ. يا رَبُّ خَلِّصْنا، يارَبُّ سَهِّلْ سُبُلَنا، مُبارَكٌ الآتى باسْمِ الرَّبِّ، بارَكْناكُم مِنْ بَيْتِ الرَّبِّ، اللَّهُ الرَّبّ أضاءَ عَلَيْنا. رَتِّبوا عيداً بِمَوْكِبٍ حَتَّى قُرونِ المذْبَحِ، أنْتَ هُوَ إلَهى فأشْكُركَ، إلَهى أنْتَ فَأَرْفَعكَ. أعْتَرفُ لَكَ يا رَبُّ، لأنَّكَ اسْتَجَبتَ لى وصِرْتَ لى مُخلِّصًا. اشْكُروا الرَّبَّ فإنَّه صالحٌ وأنَّ إلَى الأبَدِ رَحْمتُهُ. هَلِّلُيلويا.",
+              "en": "This is the day which the Lord has made: let us rejoice and be glad in it. O Lord, save us: O Lord, ease our ways. Blessed is He who comes in the name of the Lord: we have blessed you from the house of the Lord. God the Lord has shined upon us: ordain a feast with those that reach the horns of the altar. You are my God, and I will give thanks to You: You are my God, and I will exalt You. I will give thanks to You, O Lord, for You have heard me, and have become unto me a salvation. Give thanks to the Lord; for He is good: for His mercy endures forever. Alleluia"
+            }
+          ]
+        },
+        {
+          "id": "midnight1-14",
+          "kind": "psalm",
+          "title": {
+            "ar": "مز118: طوباهُمْ الذينَ بلا عَيْبٍ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "psalmNumber": 118,
+          "paragraphs": [
+            {
+              "type": "psalm",
+              "ar": "(1) طوباهُمْ الذينَ بلا عَيْبٍ فى الطّريقِ، السّالكونَ فى ناموسِ الرّبِّ. طوباهُمْ الذينَ يَحفظونَ شهاداتِهِ، ومنْ كُلِّ قُلوبِهِم يَطلبونَهُ. لأنَّ صانِعى الإثمَ لم يَهْوَوْا أن يَسلكوا فى سُبُلِهِ. أنتَ أمَرتَ أن تُحفَظَ وَصاياكَ جِداً، فيا ليْتَ طُرُقى تَستقيمُ إلى حفظِ حُقوقِكَ. حينئذٍ لا أخزَى إذا تَطلّعتُ إلى جَميعِ وَصاياكَ. أشْكرُكَ يا رَبُّ باستقامَةِ قَلبى، إذ عَرفتُ أحْكام عَدلِكَ. حقوقُكَ أحفظُ، فلا تَرفُضنى إلى الغايَةِ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Blessed are the blameless in the way, who walk in the law of the Lord. Blessed are they who search out His testimonies: seeking Him with their whole heart. For they who work iniquity have not desired to walk in His ways. You have commanded that Your commandments be diligently kept. O that my ways were directed to keep Your ordinances! Then I shall not be ashamed, when I look on all Your commandments. I will give thanks to You, O Lord, with uprightness of my heart, when I have learned the judgments of Your righteousness. I will keep Your ordinances: do not exceedingly forsake me! Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(2) بماذا يُقَوِّمُ الشّابُ طَريقَهُ؟ بحِفظِهِ أقْوالِكَ. من كُلِّ قَلبى طَلبتُكَ، فلا تُبعِدْنى عن وَصاياكَ. أخْفَيتُ أقوالَكَ فى قَلبى لِكَى لا أُخْطِئُ إليكَ. مُباركٌ أنتَ يا رَبُّ، عَلّمنى حُقوقكَ. بشفَتَىَّ أخْبرتُ بكُلِّ أحْكامِ فَمكَ، وفَرحتُ بطَريقِ شِهاداتِكَ كما بكُلِّ غِنَى. فى وَصايَاكَ أتَأمّلُ، وأتَفَهَّمُ فى طُرقِكَ. بفَرائضِكَ ألْهَجُ، ولا أنْسى كلامكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Wherewith shall a young man straighten his way? by keeping Your words. With my whole heart I have sought You: do not cast me away from Your commandments. I have hidden Your words in my heart, that I might not sin against You. Blessed are You, O Lord: teach me Your ordinances. With my lips I have declared all the judgments of Your mouth. I have delighted in the way of Your testimonies, as much as in all richness. I shall speak of Your commandments, and consider Your ways. I will meditate on Your ordinances, and I shall not forget Your words. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(3) كافِئْ عَبدَكَ فأحيا، وأحفظُ أقوالَكَ. اكشِفْ عن عَينَىَّ فاُبصرُ عَجائبَ ناموسِكَ. غَريبٌ أنا فى الأرضِ، فلا تُخْفِ عَنى وَصاياكَ. اشْتاقتْ نَفسى إلى اشْتهاءِ أحْكامِكَ فى كُلِّ حينٍ. إنّكَ انتَهرتَ المُتكبّرينَ المَلاعينَ، الذينَ حادوا عن وَصاياكَ. انزَعْ عنى العارَ والخزْىَ، فإنّى لشهاداتِكَ ابْتَغيْتُ. جَلسَ الرّؤساءُ وتَقَاوَلوا علىَّ، أما عَبدُكَ فكانَ يَهتمُّ بحُقوقِكَ لأنَّ شهاداتِكَ هى دَرسى، وحُقوقَكَ هى مَشورَتى. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Render a reward to Your servant: so I shall live, and keep Your words. Unveil my eyes, and I shall perceive wondrous things out of Your law. I am a stranger upon the earth: do not hide Your commandments from me. My soul has longed to desire Your judgments at all times. You have rebuked the proud: cursed are those who turn aside from Your commandments. Remove from me the reproach and the contempt; for I have sought out Your testimonies. For princes sat and spoke against me: but Your servant was meditating on Your ordinances. For Your testimonies are my meditation, and Your ordinances are my counsels. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(4) لَصقتْ بالترابِ نَفْسى، فاحْينى كَكلِمَتِكَ. أخْبرتُ بطُرقِكَ، فاسْتَجِبْ لى. عَلّمنى حُقوقَكَ، وطَريق عَدلِكَ فَهّمنى، فألْهجُ فى عَجائِبِكَ. ذَبلتْ نَفْسى من الحُزن فثَبّتنى فى أقوالكَ، طَريق الظّلم ابعدْ عَنّى، وبناموسِكَ ارْحَمنى. إنّى اختَرتُ طريقَ الحقِّ، وأحْكامكَ لم أنْس. لَصقتُ بشِهاداتكَ يا رَبُّ فلا تُخزِنى. فى طَريق وَصاياكَ سَعيتُ عندما وَسعتَ قَلبى. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "My soul has cleaved to the ground; revive me according to Your word. I declared Your ways, and You heard me: teach me Your ordinances. Instruct me in Your ordinances, and make known to me the way of Your righteousness; and I will meditate on Your wondrous works. My soul has slumbered from sorrow; strengthen me with Your words. Remove from me the way of iniquity; and be merciful to me by Your law. I have chosen the way of truth; and have not forgotten Your judgments. I have cleaved to Your testimonies, O Lord; do not put me to shame. I ran the way of Your commandments, when You enlarged my heart. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(5) ضَعْ لى يا رَبُّ ناموساً فى طَريقِ حُقوقِكَ، فأتبعهُ كُلّ حينٍ. فَهّمنى فأبحثُ عن ناموسِكَ، وأحفظهُ بكُلّ قَلبى. اهْدنى فى سَبيلِ وَصاياكَ، فإنّى إيّاها هَوَيتُ. املْ قَلبى إلى شِهاداتِكَ لا إلى الظّلْمِ. ارْدُدْ عَينىَّ لئلا تُعايِنا الأباطيلَ، وفى سُبُلِكَ احْيِنى. ثَبّتْ قَولكَ لعبدِكَ فى خَوفِكَ، وانْزَعْ عنّى العارَ الذى حُذِّرتُ مِنه فإنّ أحْكامَكَ حُلوةُ، ها قد اشْتهيتُ وَصاياكَ فاحيْنى بعدلِكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Set before me, O Lord, a law in the way of Your ordinances, and I will seek it out every time. Give me understanding, and I shall search out Your law, and shall keep it with my whole heart. Guide me in the path of Your commandments; for in this I have delighted. Incline my heart to Your testimonies, and not to covetousness. Turn away my eyes that I may not behold vanity: revive me in Your ways. Set Your word with Your servant in Your fear. Take away from me the reproach which I have feared: for Your judgments are sweet. Behold, I have desired Your commandments: revive me in Your righteousness. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(6) لتأتِ علىَّ رَحمتُكَ يا رَبُّ، وخَلاصُكَ كقَولِكَ فأجيبُ مُعَيِّرِىَّ بكلمةٍ. لأنى اتّكلتُ على أقوالِكَ. لا تَنْزع من فَمى قولَ الحَقِّ، لأنّى تَوكّلتُ على أحْكامِكَ. وأحفظُ شَريعَتَكَ فى كُلِّ حينٍ، وإلى الأبَدِ وإلى مَدَى الدّهرِ. كُنتُ أسْلكُ فى السِّعَة، لأنّى لوَصياكَ ابتَغيْتُ. وتَكلمّتُ بشهادتِكَ قُدّامَ المُلوكِ ولم أخْز، ولَهَجْتُ بوَصاياكَ التى أحبَبْتُها جداً. ورَفعتُ يَدىّ إلى وَصاياكَ التى وَدَدتُها جداً، وتَأمّلتُ فرائضَكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Let Your mercy come upon me, O Lord; and Your salvation, according to Your word. So I shall answer with a word those who reproach me: for I have trusted in Your words. Do not take the word of truth exceedingly out of my mouth; for I have hoped in Your judgments. And I will keep Your law every time, forever and ever. I walked also at large: for I sought out Your commandments. And I spoke of Your testimonies before the kings, and was not ashamed. And I meditated on Your commandments, those which I loved exceedingly. And I lifted up my hands up to Your commandments which I exceedingly loved; and I meditated upon Your ordinances. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(7) اذكُرْ لعبدِكَ كلامَكَ الذى جَعلتنى عليهِ أتّكل. هذا الذى عَزّانى فى مَذلّتى، لأنّ قَولَكَ أحيانى. إن المُتكبرين تَجاوَزوا النّاموسَ إلى الغايَةِ، أما أنا فعَنْ ناموسِكَ لم أمِلْ. تَذكّرتُ أحْكامَكَ يا رَبُّ منذُ الدّهرِ فتَعزّيتُ. الكآبةُ مَلكتْنى من أجلِ الخُطاةِ الذينَ تَركوا ناموسَكَ. حُقوقُكَ كانتْ لى مَزاميرَ فى مَوضعِ غُربَتى. ذَكَرتُ فى الليلِ اسْمَكَ يا رَبُّ وحَفَظتُ شَريعتَكَ، هذا صارَ لى لأنّى طَلبتُ حُقوقَكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Remember Your words to Your servant, in which You have made me hope. This has comforted me in my affliction: for Your word is that which has revived me. The proud have transgressed exceedingly; but I did not incline away from Your law. I remembered Your judgments from the beginning, O Lord; and was comforted. Despair took hold of me, because of the sinners who forsook Your law. Your ordinances were songs for me in the place of my sojourning. I remembered Your name, O Lord, in the night, and kept Your law. This came unto me, because I sought Your ordinances. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(8) نَصيبى أنتَ يا رَبُّ، فقلتُ أنْ أحفظَ وَصاياكَ. تَرضَّيْتُ وَجهَكَ بكُلِّ قَلبى، فارْحَمنى كقَولِكَ. تَفكّرتُ فى طُرُقكَ، فرَدَدْتُ قَدمىَّ إلى شِهاداتكَ. أسْرَعتُ ولم أتَوانْ عن حفظِ وَصاياكَ. رباطاتُ الخُطاة الْتَفّت علىَّ، أما شَريعَتُكَ فلم أنْسها. فى نِصفِ الليلِ نهَضتُ لأشْكرُكَ على أحْكامِ عَدلِكَ. شريكٌ أنا لكُلّ الذينَ يَخافونَكَ وللحافِظين وَصاياكَ. من رَحمَتِكَ يا رَبُّ امتَلأتْ الأرْضُ، فعَلّمنى عَدْلَكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "You are my portion, O Lord: I said that I would keep Your commandments. I entreated Your face with my whole heart: have mercy on me according to Your word, for I meditated on Your ways, and turned my feet to Your testimonies. I prepared myself, and was not troubled, to keep Your commandments. The bonds of sinners entrapped me: but I did not forget Your law. At midnight I usually arise, to give thanks to You for the judgments of Your righteousness. I am the companion of all who fear You, and of all who keep Your commandments. O Lord, the earth is filled of Your mercy: teach me Your ordinances. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(9) خَيراً صَنعتَ مع عَبدِكَ، يا رَبُّ حَسَب قَولِكَ. صَلاحاً وأدَباً ومَعرفةً عَلّمنى، لأنى قد صَدّقتُ وَصاياكَ. قَبل أن أذلل أنا تَكاسَلتُ، والآن حَفظتُ كلامكَ. صالحٌ أنتَ يا رَبُّ، فبصَلاحِكَ عَلّمنى حُقوقكَ. كَثُرَ علىَّ ظُلمُ المُتكبّرينَ، وأنا بكُلّ قَلبى أبْحَثُ عن وَصاياكَ. تجبن مثل اللبن قلوبَهُم، وأنا لَهَجْتُ بناموسِكَ: خَيرٌ لى أنّكَ أذللتَنى حتى أتَعلّمُ حُقوقَكَ. ناموسُ فَمِكَ خَيرٌ لى من ألوفِ ذَهبٍ وفِضَّةٍ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "You have done good with Your servant, O Lord, according to Your word. Teach me kindness, and instruction, and knowledge: for I have believed Your commandments. Before I was humbled, I became lazy; therefore I have kept Your word. Sweet are You, O Lord; and in Your goodness teach me Your ordinances. The injustice of the proud has been multiplied against me: but I shall search out Your commandments with all my heart. Their heart has been curdled like milk; but I have meditated on Your law. It is good for me that You have humbled me; that I might learn Your ordinances. The law of Your mouth is better to me than thousands of gold and silver. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(10) يَداكَ صَنعَتانى وجَبَلتانى. فهّمنى فأتَعلّمُ وَصاياكَ. الذينَ يَخافونَكَ يُبصرونَنى ويَفرَحونَ، لأنى بكلامِكَ وَثقتُ. قد عَلِمتُ يا رَبُّ أن أحْكامَكَ عادلَةٌ، وبحقٍ أذْلَلتنى. فلتأتِ علىَّ رَحمتُكَ لتُعزّينى، نَظير قَولِكَ لعَبدِكَ. لتَأتنى رَأفتُكَ فأحْيا، لأنّ ناموسَكَ هو دَرسى. ليَخْزَ المُتكبِّرون لأنَهم خالَفوا الشَّرعَ علىَّ ظُلماً. وأنا كنتُ مُثابراً على وَصاياكَ. ليَرجع إلىَّ الذينَ يتّقونَكَ ويَعرفونَ عجائبَكَ. ولَيصِر قَلبى بلا عَيْب فى عَدلكَ لكىْ لا أخزَى. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Your hands have made me, and fashioned me: instruct me, that I will learn Your commandments. They who fear You shall see me and rejoice: for I have hoped in Your words. I know, O Lord, that Your judgments are righteousness, and that You truly have humbled me. Let, Your mercy come upon me to comfort me, according to Your word to Your servant. Let Your compassion come to me, that I shall live: for Your law is my meditation. Let the proud be ashamed: for they transgressed against me unjustly: but I shall be continually in Your commandments. Let those who fear You, and those who know Your wonders, turn to me. Let my heart be blameless in Your ordinances, that I may not be ashamed. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(11) تاقَتْ نَفْسى إلى خَلاصِكَ وعلى كلامِكَ تَوكّلتُ. كَلَّتْ عَيناىَ من النَظرِ إلى أقوالكَ، قائلتين: متى تُعزّينى؟! صِرتُ مِثلَ زُقٍ فى جَليدٍ، ولحُقوقِكَ لم أنْسَ. كم هىَ أيّامُ عَبْدِكَ؟ متى تُجرِى لى حُكماً على الذينَ يَضطهدونَنى؟ تَكلّمَ معى مُخالفو النّاموس بِكَلامِ هَذَيانٍ، ولكنْ ليسَ كناموسِكَ يا رَبُّ. لأنَّ كُلَّ وَصاياكَ هىَ حَقٌ، وبظُلمٍ طَردونى فأعنّى. كادوا يفْنونَنى من الأرضِ، أما أنا فلمْ أتْرُكْ وَصاياكَ. حَسَب رَحمَتكَ أحْينى فأحفَظُ شِهادات فَمكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "My soul has fainted for Your salvation: and I have hoped in Your words. My eyes failed in waiting for Your word, saying, “When will You comfort me?” I have become as a bottle in the frost: but I have not forgotten Your ordinances. How many are the days of Your servant? When will You execute judgment for me on those who persecute me? Transgressors told me idle words; but not according to Your law, O Lord. For all Your commandments are truth; they persecuted me unjustly; help me. They nearly destroyed me upon the earth; but I did not forsake Your commandments. Revive me according to Your mercy; so I shall keep the testimonies of Your mouth. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(12) يا رَبُّ كلمَتُكَ دائمَةٌ فى السّمواتِ إلى الأبَدِ، وإلى جيلٍ فجيلٍ حَقّكَ، أسّسْتَ الأرضَ فهىَ ثابتةٌ بأمْرِك، والنّهارُ أيضاً ثابتٌ، لأنّ كُلَّ الأشْياءِ مُتعبّدَةٌ لكَ، ولو لم تَكنْ شَريعَتُكَ تلاوَتى لهَلَكتُ حينئذٍ فى مَذلّتى. إلى الدّهرِ لا أنسى وَصاياكَ، لأنّكَ بها أحْيَيْتَنى يا رَبُّ. لكَ أنا فخَلّصْنى يا رَبُّ، لأنى لوَصياكَ طَلبْتُ، إيّاىَ اِنتَظرَ الخُطاةُ ليُهلكونى، ولشهاداتكَ فَهمتُ. لكُلِّ تَمامٍ رأيْتُ مُنتَهَى، أما وَصاياَك فواسِعةٌ جداً. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Your word, O Lord, abides in the heavens forever. Your truth endures from generation to generation; You have founded the earth, and it abides by Your command. The day also abides; for all things are Your servants. Were it not that Your law was my meditation, I would have perished in my humility. I shall never forget Your ordinances; for with them You have revived me. I am Yours, save me; for I have sought out Your ordinances. The sinners have waited for me to destroy me; but I understood Your testimonies. I have seen an end of every perfection; but Your commandments are very broad. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(13) مَحبوبٌ هوَ اسْمِكَ يا رَبّ فهو طول النّهارِ تِلاوتى. عَلّمْتَنى وَصاياكَ أفضَلُ من أعْدائى، لأنها ثابتَةٌ إلى الأبَدِ. أكثَر من الذين يُعلّمونَنى فَهمتُ، لأنّ شِهاداتكَ هى دَرسى. أكثَر من الشّيوخِ فَهمتُ، لأنى طَلبتُ وَصاياكَ. من كُلّ طريقٍ خبيثٍ مَنَعْتُ رِجْلَىَّ، لكىْ أحفظُ كلامكَ. عن أحْكامكَ لم أحِدْ، لأنّكَ وَضعتَ لى ناموساً. إنّ كلماتكَ حُلوَة فى حَلْقى، أفضَلُ من العَسَلِ والشّهدِ فى فَمى. من وَصاياكَ تَفطّنتُ، فلهذا أبْغَضتُ كُلَّ طُرُقِ الظّلمِ لأنّكَ وَضعتَ لى ناموساً. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "How beloved is Your name, O Lord! It is my meditation the whole day. You have instructed me more than my enemies in Your commandments; for they are mine forever. I have more understanding than all who teach me; for Your testimonies are my meditation. I understood more than the aged; because I sought out Your commandments. I have kept back my feet from every evil way, that I might keep Your words. I have not declined from Your judgments; for You have set a law for me. How sweet are Your words to my throat, more so than honey and honey comb in my mouth! I gain understanding from Your commandments: therefore I have hated every way of unrighteousness, for You have set a law for me. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(14) مِصباحٌ لرجلىَّ كَلامُكَ ونورٌ لسَبيلى. حَلّفتُ فأقَمتُ على حفظ أحْكامِ عَدلِكَ. تَذلّلْتُ جِداً إلى الغَايَةِ يا رَبُّ احْينى كقَولِكَ. تَعهُّداتُ فَمى بَارِكْها يا رَبُّ، وأحْكامَكَ عَلّمنى. نَفسى فى يَديْكَ كُلَّ حينٍ، وناموسَكَ لم أنْسَ. أخْفَى لى الخُطاةُ فَخاً، ولم أضِلُّ عن وَصاياكَ. وَرثتُ شهاداتكَ إلى الأبَدِ، لأنَّها بَهْجَةُ قَلبى. عَطَّفتُ قَلبى لأصْنَع بِرَّكَ إلى الأبَد، من أجلِ المُكافأةِ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Your law is a lamp to my feet, and a light to my paths. I have sworn and determined to keep the judgments of Your righteousness. I have been greatly humbled, revive me, O Lord, according to Your word. Bless, O Lord, the promises of my mouth, and teach me Your judgments. My soul is continually in Your hands; and I have not forgotten Your law. The sinners hid a snare for me; and I did not stray from Your commandments. I have inherited Your testimonies forever; for they are the joy of my heart. I have inclined my heart to perform Your righteousness forever, for the sake of a reward. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(15) لمتُجاوزى النّاموس أبغَضتُ، ولناموسِكَ أحبَبتُ، لأنّكَ أنتَ مُعينى وناصِرى، وعلى كلامِك تَوكّلتُ. ابْعِدوا عَنّى أيّها الأشْرارُ فأفحَصُ عن وَصايا إلَهى. عَضّدنى حَسَب قَولِك فأحْيا ولا تُخَيِّبْ رَجائى. اعِنّى فأخْلُص، وأدرِسُ فى وَصاياكَ كُلَّ حينٍ. رَذلتُ سائرَ الذينَ حادوا عن وَصاياكَ لأنّ فِكرَهُم ظُلمٌ. عُصاةً حَسَبتَ سائرَ خُطاة الأرضِ، فلهذا أحبَبتُ شِهاداتكَ فى كُلِّ حينٍ. سَمِّر خَوفَكَ فى لَحْمى، لأنى من أحْكامِكَ جَزعتُ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "I have hated transgressors; and I have loved Your law. You are my helper and my supporter; I have hoped in Your word. Turn away from me, you evil-doers; for I shall search out the commandments of my God. Uphold me according to Your word, and I shall live; and do not make me ashamed of my hope. Help me, and I shall be saved; and I shall meditate on Your ordinances continually. You have brought to nought all who turn away from Your ordinances; for their thought is an iniquity. I have reckoned all the sinners of the earth as transgressors; therefore I have loved Your testimonies at all times. Nail Your fear to my flesh; for I feared Your judgments. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(16) قد أجْريتَ حُكماً وعَدلاً، فلا تُسَلّمنى إلى الذينَ يَظلمونَنى. كُنْ لعَبدِكَ كفيلاً فى الخَيْرِ لِئلا يَجوزُ علىَّ المُتكبّرونَ. عَيناىَ قد ذَبلتا مِن إنتظارِ خَلاصِكَ وقَول عَدلكَ. اصنَعْ مع عَبدكَ حسبَ رَحمتكَ، وحُقوقكَ عَلّمنى. عَبدُكَ أنا فَهّمنى فأعْرِف شِهاداتكَ. إنّه وَقتٌ يُعمَلُ فيهِ للرّبِّ، لأنّهم قد نَقَضوا ناموسَكَ. لأجْل هذا أحْبَبتُ وَصاياكَ أفضَل من الذّهَبِ والجَوهرِ. لأجْل هذا بإزاءِ كُلّ وَصاياكَ تَقَوَّمْتُ، وكُلّ طَريق ظلمٍ أبغَضتُ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "I have done judgment and justice; do not deliver me to the hands of those who injure me. Accept Your servant unto You for good: do not let the proud say falsehood against me. My eyes have failed for Your salvation, and for the word of Your righteousness. Deal with Your servant according to Your mercy, and teach me Your ordinances. I am Your servant; instruct me, and I will know Your testimonies. It is the time to work for the Lord: they have utterly broken Your law. Therefore I have loved Your commandments more than gold and topaz. Therefore I stood for all Your commandments: I have hated every unjust way. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(17) عَجيبَةٌ هى شِهاداتكَ، لذلك حَفَظّتْها نَفْسى. إعلانُ أقوالِكَ يُنيرُ لى، ويُفَهِّم الأطْفال الصّغار. فَتحْتُ فَمى واجتَذَبتُ لى روحاً، لأنى لوَصاياكَ اشْتَقتُ. انظُرْ إلىَّ وارْحَمنى، كرَحمتكَ للذينَ يُحبّونَ اسْمكَ. قَوِّمْ خَطواتى كقَوْلكَ، فلا يَتسلّط علىَّ أىُّ إثمٍ. انقِذنى من ظُلمِ النّاسِ فأحفظُ وَصاياكَ. اضِئ بوجهِكَ على عَبدِكَ وعَلّمنى حُقوقكَ. غاصَتْ عَيناىَ فى مَجارى المِياهِ، لأنهم لم يَحفظوا ناموسِكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Your testimonies are wonderful: therefore my soul has kept them. The manifestation of Your words shall enlighten, and instruct the small children. I opened my mouth, and drew a spirit unto me: for I earnestly longed for Your commandments. Look upon me and have mercy on me, after the manner of those who love Your name. Make straight my steps according to Your word: and let not any iniquity have dominion over me. Deliver me from the false accusation of men: so I shall keep Your commandments. Let Your face shine upon Your servant: and teach me Your ordinances. My eyes have been bathed in the streams of waters, because they did not keep Your law. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(18) عادلٌ أنتَ يا رَبّ، وقضاؤكَ مُستقيمٌ. أوْصَيْتَ كثيراً بالعَدْلِ والحَقِ، اللذَيْنِ هُما شِهاداتكَ. غيرَةُ بَيْتِكَ أكلَتْنى لأنّ أعْدائى نَسوا وصاياك. مُمحَصٌ قَولكَ جداً، وعَبدكَ أحَبَّهُ. صَغيرٌ أنا ومَرذولٌ وحُقوقكَ لم أنْسَ. عَدلُكَ حقٌ هو إلى الأبَدِ، وكلامُكَ حقٌ هو. ضيقٌ وشدّةٌ أدْركانى، ووَصاياكَ هى دَرْسى. عادلةٌ هى شِهاداتكَ إلى الأبَدِ، فَهّمنى فأحْيا. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Righteous are You, O Lord, and upright are Your judgments. You have commanded justice and truth exceedingly, which are Your testimonies. The zeal has eaten me up: because my enemies have forgotten Your commandments. Your word has been very fully tried; and Your servant loves it. I am young and despised: yet I have not forgotten Your ordinances. Your righteousness is an everlasting righteousness, and Your word is truth. Afflictions and distresses found me: but Your commandments are my meditation. Your testimonies are righteousness forever: instruct me, and I shall live. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(19) صَرخْتُ من كُلّ قَلبى فاسْتَجبْ لى يا رَبّ، إنى أبْتَغى حُقوقَكَ. صَرخْتُ إليكَ فخَلّصنى، لأحفَظُ شِهاداتكَ. تَقدّمتُ قَبلَ الصبحِ وصَرخْتُ وعلى كلامِكَ تَوكّلتُ. سَبقتْ عَيْناىَ وَقت السَّحَر لألْهَجُ فى جَميعِ أقوالِكَ. فاسْمَعْ صَوتى يا رَبّ كرَحمتِكَ، وبحسبِ أحكامِكَ احْيِنى. اقْتَربَ بالإثمِ الذينَ يَطردونَنى، وعن ناموسِكَ ابتَعَدوا. قَريبٌ أنتَ يا رَبُّ وكُلّ وَصاياكَ حقٌ هىَ. مُنذُ البِدْءِ عَرفتُ من شِهاداتكَ أنّكَ إلى الدّهرِ أسَّسْتَها. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "I cried with my whole heart; hear me, O Lord: I shall search out Your ordinances. I cried up to You; save me, and I shall keep Your testimonies. I hastened to arise before the time, and cried: and I hoped in Your word. My eyes hastened to awake before the dawn, that I might meditate on Your words. Hear my voice, O Lord, according to Your mercy; revive me according to Your judgments. They have drawn near who persecuted me in iniquity; and they are far removed from Your law. You are near, O Lord; and all Your commandments are truth. Since the beginning I knew from Your testimonies, that You had founded them forever. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(20) انْظُرْ إلى مَذلّتى وانْقذْنى فإنّى لم أنْسَ ناموسَك. احْكم لى فى دَعواىَ ونَجّنى، من أجل كلامِكَ أحْينى. بَعيدٌ هو الخَلاصُ عن الخُطاةِ لأنّهم لم يَطلُبوا حُقوقِكَ. رَأفتُكَ كثيرَةٌ جداً يا رَبُّ، حَسب أحْكامِكَ احْيِنى. كثيرون هم الذينَ يَضطهِدونَنى ويُحزِنونَنى، وعن شِهاداتِكَ لم أجْنحْ. رأيْتُ الذينَ لا يَفهَمونَ فاكتَأبْتُ لأنّهم لأقْوالِكَ لم يَحفظوا. انظُرْ يا رَبُّ فإنى أحْبَبتُ وَصاياكَ، برَحمتِكَ يا رَبّ احْيِنى. بدءُ كلامِكَ حَقٌ وإلى الأبدِ كُلّ أحْكامِ عَدلكَ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Look upon my humiliation, and save me: for I have not forgotten Your law. Plead my cause, and redeem me: revive me for the sake of Your word. Salvation is far from sinners: for they have not searched out Your ordinances. Your mercies, O Lord, are many: revive me according to Your judgments. Many are they who persecute me and distress me: but I did not turn away from Your testimonies. I beheld foolish men, and I suffered; for they did not keep Your words. Behold, O Lord, I have loved Your commandments: revive me in Your mercy. The beginning of Your words is truth; and all judgments of Your righteousness are forever. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(21) الرّؤساءُ اضطهَدونى بلا سَبَبٍ، ومن أقوالِكَ جَزعَ قَلبى. أبتَهجُ أنا بكلامِكَ، كمن وَجَدَ غَنائمَ كثيرةٍ. أبْغَضّتُ الظّلمَ ورَذَلتُهُ، أما ناموسكَ فأحْبَبتُهُ. سَبْعُ مَرّاتٍ فى النّهارِ سَبّحتُكَ على أحْكام عَدلكَ. فليكنْ سَلاٌمٌ عَظيمٌ للذينَ يُحبّون اسْمك، وليسَ لهمْ شَكٌ. تَوَقّعتُ خَلاصَكَ يا رَبُّ، ووَصاياكَ حَفظتُها. حَفظتْ نَفسى شِهاداتِكَ وأحْبَبْتَها جداً. حَفظتُ وَصاياكَ وشِهاداتكَ، وكُلّ طُرقى أمامكَ يا رَبُّ. (ذوكصاصى فيلا نيثروبى ... المجدُ لَكَ يا مُحبّ البَشَر).",
+              "en": "Princes persecuted me without a cause, my heart was afraid of Your words. I will exult because of Your words, as one who has found a great treasure. I hated and abhorred unrighteousness; but I loved Your law. Seven times a day I have praised You because of the judgments of Your righteousness. Let great peace be for those who love Your law: and there is no stumbling in them. I waited for Your salvation, O Lord, and have loved Your commandments. My soul has kept Your testimonies, and loved them exceedingly. I have kept Your commandments and Your testimonies; and all my ways are before You, O Lord. Glory to You, the Lover of mankind."
+            },
+            {
+              "type": "psalm",
+              "ar": "(22) فَلْيَدْنُ تَوسُّلى قُدّامكَ يا رَبُّ، كقَولكَ فَهِّمنى. فَلْتدخلْ طُلبتى إلى حَضرتِكَ يا رَبُّ، ككَلمتِكَ أحْيِنى. تَفيضُ شفتاىَ السبح، إذا ما عَلّمتَنى حُقوقكَ. لسانى يُجيبُ بأقوالِكَ، لأنّ جَميع وَصياكَ عادلّةٌ. لتَكنْ يَدكَ لخَلاصى لأنّى اشْتَهيتُ وَصاياكَ. اشْتقتُ إلى خَلاصِكَ يا رَبُّ، وناموسكَ هو تِلاوَتى. تَحيا نَفسى وتُسبّحُكَ. وأحْكامُكَ تُعينَنى. ضَللتُ مِثل الخَروفِ الضّالِ، فاطْلُبْ عَبدَكَ فإنّى لوَصاياكَ لم أنْسْ. هَلِّلُيلويا.",
+              "en": "Let my supplication come near before You; give me understanding according to Your word. Let my petition come before You, revive me according to Your word. Let my lips flow with praise, when You have taught me Your ordinances. Let my tongue speak of Your words; for all Your commandments are righteous. Let Your hand be for saving me; for I have desired Your commandments. I have longed for Your salvation, O Lord; and Your law is my meditation. My soul shall live and praise You; and Your judgments shall help me. I have gone astray like a lost sheep; seek Your servant; for I have not forgotten Your commandments."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-15",
+          "kind": "gospel",
+          "title": {
+            "ar": "الإنجيل ( متى 25 : 1 – 13 )",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "rubric",
+              "ar": "ذوكصاصى أو ثيؤس إيمون فصلٌ مِن بشارة معلمنا مار متى البشير والتلميذ الطاهر بركاته علينا آمين.",
+              "en": "Glory be to our God. Holy. Holy. Holy. A reading from the Holy Gospel according to our teacher, St. Matthew, may his blessings be with us all. Amen."
+            },
+            {
+              "type": "prayer",
+              "ar": "حِينئذٍ يُشبهُ مَلكوت السّموات عَشرُ عَذارَى أخَذنَ مَصابيحَهُنَّ وخَرجْنَ لاسْتقبالِ العَريس. خَمسٌ مِنهُنَّ كُنَّ جاهِلاتٍ، وخَمسٌ حَكيماتٌ. فأخَذَت الجاَهلاتُ مَصابيحهنَّ ولم يَأخُذنَ مَعهُنَّ زَيْتاً. وأما الحَكيماتُ فأخَذْنَ زيْتاً فى آنيَتِهِنَّ مع مَصابيحِهِنَّ. ولما أبطَأ العريسُ نَعسْنَ كُلّهنَّ ونِمْنَ. ولما انتَصفَ الليلُ صارَ صُراخٌ: هوذا العريسُ قد أقبَلَ فقُمنَ واخْرُجنَ للقائِهِ. حينئذٍ قامتْ أولئكَ العَذارَى جميعاً وزَيَّنَّ مَصابيحَهُنَّ. فقالتْ الجَاهلاتُ للحَكيمات: اعْطينا من زَيتكنَّ فإنّ مصابيحنا تَنطفئُ. فأجابَتْ الحَكيماتُ قائلاتٍ: لعلّهُ لا يَكفينا وإيّاكُنَّ، فاذْهَبنَ بالحَرى إلى الباعَةِ وابتَعنَ لكُنَّ. فلما ذَهبنَ ليَبتعْنَ جاء العريسُ، والمُستعداتُ دَخلنَ معهُ إلى العُرس، وأغلقَ الباب. أخيراً جاءَتْ بَقيّةُ العذارَى أيضاً قائلاتٍ: رَبَّنا رَبَّنا افتَحْ لنا. أما هو فأجابَ وقالَ: الحقُّ أقولُ لكنَّ إنى لا أعْرفكنَّ. فاسْهروا إذن لأنكم لا تَعرفونَ اليومَ ولا السّاعَة التى يأتى فيها ابنُ الإنسانُ. والمجْدُ للَّهِ دائِماً.",
+              "en": "Then the kingdom of heaven shall be likened to ten virgins, who took their lamps, and went forth to meet the bridegroom. And five of them were wise, and five were foolish. Those who were foolish took their lamps, and took no oil with them: But the wise took oil in their vessels with their lamps. While the bridegroom was delayed, they all slumbered and slept. And at midnight there was a cry made, \"Behold, the bridegroom is coming; go out to meet him.\" Then all those virgins arose, and trimmed their lamps. And the foolish said unto the wise, \"Give us of your oil; for our lamps are going out.\" But the wise answered, saying, \"No; lest there should not be enough for us and you: but go rather to those who sell, and buy for yourselves.\" And while they went to buy, the bridegroom came; and those who were ready went in with him to the marriage: and the door was shut. Afterward the other virgins came also, saying, \"Lord, Lord, open to us.\" But he answered and said, \"Verily I say unto you, I do not know you.\" Watch therefore, for you know neither the day nor the hour in which the Son of Man is coming."
+            },
+            {
+              "type": "prayer",
+              "ar": "** تين أووأوشت إمموك أوبيخرستوس نيم بيك يوت إن أغاثوس نيم بى إبنفما إثؤواب جى أك (إى) أكسوتى ممون ناى نان.",
+              "en": null,
+              "missing": [
+                "en"
+              ]
+            },
+            {
+              "type": "prayer",
+              "ar": "نَسْجُدُ لَكَ أيُّها المَسيح مَعَ أبيكَ الصالِح والروح القُدُس لأنَّك (أتيتَ) وخَلَّصْتَنا ارحَمْنا **",
+              "en": "We worship You O Christ with Your Good Father and the Holy Spirit, for You have come and saved us."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-16",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ الأولَى",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "ها هوذا العَريسُ يَأتى فى نصفِ الليلِ، طوبَى للعبدِ الذى يَجدهُ مُستيقظاً. أما الذى يَجدهُ مُتغافلاً فإنّهُ غَير مُسْتحقٍ المُضىّ معهُ. فانْظُرى يا نَفسى لِئلا تَثقلى نَوماً فتُلقى خارجَ المَلكوتِ. بل اسْهرى واصْرُخى قائلةً: قدّوسٌ قدّوسٌ قدّوسٌ أنتَ يا اللهُ، من أجلِ والدَة الإلَه ارْحَمنا. (ذُوكصَابترى كى إيّو كى أجيو إبنفماتى).",
+              "en": "(1) Behold, the Bridegroom is coming at midnight, blessed is the servant whom He finds watching. But he whom He finds sleeping is unworthy of going with Him. Therefore, take heed, O my soul, that you may not fall into deep sleep, and then be cast out of the Kingdom. But watch and cry out saying \"Holy, Holy, Holy are You, O God; for the sake of the Theotokos, have mercy on us.\""
+            }
+          ]
+        },
+        {
+          "id": "midnight1-17",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ الثانِيَةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "تَفهّمى يا نَفْسى ذلكَ اليوم الرّهيب واستيقِظى واضيئى مِصباحَكِ بزَيْتِ البَهجَةِ لأنّكِ لا تَعلمينَ متى يأتى نَحوكِ الصّوتُ القائِل: ها هوذا العَريسُ قد أقْبَلَ. فانظُرى يا نَفسى لا تَنعَسى، لئلا تَقفى خارجاً قارعَةً مِثل الخَمسْ العَذارَى الجَاهلاتِ. بل اسهَرى مُتضرّعة لكىْ تَلتقى المسيح الرّبّ بدهنٍ دسمٍ، ويُنعمُ عَليكِ بعُرسِ مَجدهِ الإلَهى الحقيقىّ. (كى نين كى أ إى كى إسطوس إى أوناسطون إى أونون آمين).",
+              "en": "(2) O my soul, be mindful of that awesome day, and wake up and light your lamp with the oil of joy, for you do not know when the voice will call upon you saying: \"Behold, the Bridegroom is coming.\" So, take heed, my soul, not to fall asleep, lest you stand outside knocking like the five foolish virgins. But watch, entreating that you may meet Christ the Lord with rich oil, and He may grant you the wedding of His true and heavenly glory. Now and forever and unto the ages of all ages, Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-18",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ الثالِثَةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "أنتِ هىَ سورُ خَلاصِنا يا والدَةَ الإلَهِ العَذراءُ الحصْنُ المَنيعُ غَيَر المُنثلم. ابْطِلى مَشورَة المُعاندينَ. وحُزنُ عَبيدكِ رُدّيهِ إلى فَرحٍ. وحَصّنى مَدينتنا، وعن مُلوكنا حارِبى. وتَشفَّعى عن سَلامةِ العالَم. لأنكِ أنتِ هىَ رَجاؤنا يا والدَةَ الإلَهِ. (كى نين كى أ إى كى إسطوس إى أوناسطون إى أونون آمين).",
+              "en": "(3) You are the rampart of our salvation, O Theotokos the Virgin, the mighty and impregnable fortress. Abolish the counsel of the adversaries, and transform the sorrow of your servants into joy. Fortify our city, defend our governors, and intercede for the peace of the world; for you are our hope, O Theotokos. Now and forever and unto the ages of all ages, Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-19",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ الرابِعَةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "أيُّها الملِكُ السَّمائيُّ المعَزّى، روحُ الحَقِّ الحاضِرُ فى كُلِّ مَكانٍ والمالئ الكلّ، كَنْز الصالحات ومُعْطى الحَياة، هَلمَّ تَفَضَّلْ وحُلَّ فينا وطَهِّرنا مِنْ كلِّ دَنَسٍ أيُّها الصّالحُ وخلِّصْ نُفوسَنا. (ذُوكصَابترى كى إيّو كى أجيو إبنفماتى).",
+              "en": "(4) O Heavenly King, the Comforter, the Spirit of truth, who is present in all places and fills all, the treasury of good things and the Life-Giver, graciously come, and dwell in us and purify us from all defilement, O Good One, and save our souls."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-20",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ الخامِسَةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "كَما كُنْتَ مَعَ تَلاميذِكَ أيُّها المخَلِّصُ وأعْطَيتَهمُ السَّلام، هَلمَّ أيْضاً كُنْ مَعنا وامْنحْنا سَلامَكَ وخَلِّصْنا ونَجِّ نُفوسَنا. (كى نين كى أ إى كى إسطوس إى أوناسطون إى أونون آمين).",
+              "en": "(5) Just as You were with Your disciples, O Savior, and gave them peace, graciously come also and be with us, and grant us Your peace, and save us, and deliver our souls. Now and forever and unto the ages of all ages, Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-21",
+          "kind": "litanies",
+          "title": {
+            "ar": "القِطْعَةُ السادِسَةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "إذا ما وقَفْنا فى هَيْكلِكَ المقَدَّسِ نُحْسَبُ كالقِيامِ فى السَّماءِ، يا والدةَ الإلَه أنتِ هِىَ بابُ السَّماء إفْتَحى لَنا بابَ الرَّحْمَة.",
+              "en": "(6) Whenever we stand in Your holy sanctuary, we are considered standing in heaven. O Theotokos, you are the gate of heaven, open for us the gate of mercy."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-22",
+          "kind": "kyrie_41",
+          "title": {
+            "ar": "( كيريي إيليسُون ) يَارَبُّ ارْحَمْ (41  مرة ).",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , يَارَبُّ ارْحَمْ.",
+              "en": "Kyrie eleison, Kyrie eleison, Lord have mercy."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , ارْحَمْنَا يا الله.",
+              "en": "Kyrie eleison, Kyrie eleison, have mercy on us, O God."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , اسْمَعْنَا و ارْحَمْنَا.",
+              "en": "Kyrie eleison, Kyrie eleison, hear us and have mercy on us."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , يَارَبُّ ارْحَمْ.",
+              "en": "Kyrie eleison, Kyrie eleison, Lord have mercy."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , ارْحَمْنَا يا الله.",
+              "en": "Kyrie eleison, Kyrie eleison, have mercy on us, O God."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , اسْمَعْنَا و ارْحَمْنَا.",
+              "en": "Kyrie eleison, Kyrie eleison, hear us and have mercy on us."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , يَارَبُّ ارْحَمْ.",
+              "en": "Kyrie eleison, Kyrie eleison, Lord have mercy."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , ارْحَمْنَا يا الله.",
+              "en": "Kyrie eleison, Kyrie eleison, have mercy on us, O God."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , اسْمَعْنَا و ارْحَمْنَا.",
+              "en": "Kyrie eleison, Kyrie eleison, hear us and have mercy on us."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , يَارَبُّ ارْحَمْ.",
+              "en": "Kyrie eleison, Kyrie eleison, Lord have mercy."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , ارْحَمْنَا يا الله.",
+              "en": "Kyrie eleison, Kyrie eleison, have mercy on us, O God."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , اسْمَعْنَا و ارْحَمْنَا.",
+              "en": "Kyrie eleison, Kyrie eleison, hear us and have mercy on us. Holy Holy Holy. Lord of hosts. Heaven and earth are full of Your glory and honor. Have mercy on us, O God the Father, the Pantocrator. O Holy Trinity, have mercy on us."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون , كيريي إيليسُون.",
+              "en": "Kyrie eleison, Kyrie eleison, Kyrie eleison."
+            },
+            {
+              "type": "prayer",
+              "ar": "كيريي إيليسُون , كيريي إيليسُون.",
+              "en": "Kyrie eleison, Kyrie eleison."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-23",
+          "kind": "holy_holy_holy",
+          "title": {
+            "ar": "قُدّوسٌ قُدّوسٌ قُدّوسٌ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "قُدّوسٌ قُدّوسٌ قُدّوسٌ رَبُّ الصَّباؤوتِ. السَّماءُ والأرْضُ مَمْلوءتانِ مِنْ مَجْدِكَ وكَرامَتكَ. ارْحَمْنا يا اللَّهُ الآبُ ضابِطُ الكُلِّ، أيُّها الثّالوثُ القُدّوسُ ارْحَمْنا. أيُّها الرَّبُّ إلهُ القُوّاتِ كُنْ مَعَنا، لأنَّهُ لَيسَ لَنا مُعينٌ فى شَدائِدنا وضيقاتِنا سِواكَ. حلّ واغْفِرْ واصْفَحْ لَنا يا اللَّهُ عَنْ سَيِّئاتِنا الَّتى صَنَعْناها بإرادَتِنا والَّتى صَنَعْناها بغَيرِ إرادَتنا، الَّتى فَعلْناها بمَعرِفةٍ والَّتى فَعلْناها بغَير مَعْرِفةٍ، الخَفيَّة والظاهِرة، يا رَبُّ اغْفِرها لَنا مِنْ أجْلِ اسْمِكَ القُدّوسِ الَّذى دُعى عَليْنا. كَرحْمتِكَ يا رَبُّ وليس كَخَطايانا.",
+              "en": "Holy Holy Holy. Lord of hosts. Heaven and earth are full of Your glory and honor. Have mercy on us, O God the Father, the Pantocrator. O Holy Trinity, have mercy on us. O Lord, God of hosts, be with us. For we have no helper in our hardships and tribulations but You. Absolve, forgive, and remit, O God, our transgressions; those which we have committed willingly and those we have committed unwillingly, those which we have committed knowingly and those which we have committed unknowingly, the hidden and manifest, O Lord forgive us, for the sake of Your Holy name which is called upon us."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-24",
+          "kind": "lords_prayer",
+          "title": {
+            "ar": "الصَّلاةُ الرَّبَّانيةُ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "اللَّهُم اجْعلنا مُستحِقين أنْ نقولَ بِشكرٍ:",
+              "en": "Make us worthy to pray thankfully:"
+            },
+            {
+              "type": "prayer",
+              "ar": "أبانا الذي في السَّمَواتِ، لِيتَقدس اسْمكَ. ليأتِ مَلكوتُكَ. لتَكن مَشيئَتُكَ، كما في السّماءِ كَذلك على الأرْضِ. خُبزَنا الذي للغدِ اعطِنا اليومَ. واغفِر لنا ذنوبَنا كما نغْفر نحنُ أيضًا للمذنبينَ إلينا. ولا تُدخِلنا في تَجرِبةٍ. لكن نجّنا مِنْ الشّريرِ. بالمسيحِ يسوعُ ربِّنا، لأنَّ لَكَ المُلكَ والقوةَ والمجدَ إلى الأبدِ. آمين.",
+              "en": "Our Father Who art in heaven; hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil, in Christ Jesus our Lord. For Thine is the kingdom, the power and the glory, forever. Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-25",
+          "kind": "absolution",
+          "title": {
+            "ar": "التحليل",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "أيّها السّيدُ الرَّبُّ يَسوع المَسيح ابْن الله الحَىُّ الأزَلِىُّ، انِرْ عُقولَنا لنَفهم أقوالكَ المُحْيِيَّةَ، وانهضْنا من ظُلمَةِ الخَطيّةِ القاتلة للنّفس، واجْعلنا أهلاً أن نكونَ مُستقيمينَ فى عَملِ الخَيرِ. وفى وَقتِ مَجيئِكَ لتَدين العالم فلْنَستحقّ سَماع ذلك الصّوت المّمْلوء فَرحاً القائلُ: تَعالوا إلىَّ يا مُباركى أبى رِثوا المُلكَ المعدّ لكم من قبلِ إنشاءِ العالم. نعَم يا رَبّ سَهّل لنا أن نكونَ فى تلك السّاعةِ بغيرِ خوفٍ ولا اضطرابٍ ولا سقوطٍ فى الدّينونةِ. ولا تُجازِنا من أجلِ كَثرةِ آثامِنا، لأنّكَ وحدكَ المُتحنّنُ، الطّويلُ الأناةِ، الكثيرُ الرّحمةِ. بشَفاعةِ سيّدتنا كُلنا والدَةُ الإلَهِ القدّيسةُ مَريم وشَفاعَة جَميع مصافَ قدّيسيكَ. آمين.",
+              "en": "O Lord and Master, Jesus Christ, the Living and Eternal Son of God, enlighten our minds to understand Your life-giving words. Raise us up from the darkness of sin which ruins the soul. Make us worthy to become upright in good deeds. And at the time of Your coming to judge the world, make us worthy of hearing that voice full of joy saying, \"Come to Me you blessed of My Father, inherit the Kingdom prepared for you before the foundation of the world.\" Yes, Lord, grant us in that Hour to be without fear, anxiety or condemnation; and do not judge us according to our many iniquities. For You alone are compassionate, longsuffering and exceedingly merciful. We ask this, through the intercession of our Lady the Theotokos, Saint Mary, and the intercession of all the choir of Your saints. Amen."
+            }
+          ]
+        },
+        {
+          "id": "midnight1-26",
+          "kind": "conclusion",
+          "title": {
+            "ar": "طِلْبَةٌ تُقَال آخِرَ كُل ساعَةٍ",
+            "en": null
+          },
+          "sourceId": "orsozoxi-app",
+          "paragraphs": [
+            {
+              "type": "prayer",
+              "ar": "ارْحَمْنا يا اللَّهُ ثمَّ ارْحَمْنا، يا مَنْ فى كلِّ وقْتٍ وكلِّ ساعَةٍ، فى السَّماءِ وعلَى الأرْضِ، مَسْجودٌ لَهُ ومُمجَّدٌ، المسيحُ إلَهنا الصّالحُ، الطَّويلُ الرّوحِ الكثيرُ الرَّحْمةِ الجَزيلُ التَّحنُّنِ، الَّذى يُحبُّ الصِّدّيقيَن ويَرْحمُ الخُطاةَ الَّذينَ أوَّلهُم أَنا. الَّذى لا يَشاءُ مَوْتَ الخاطِئِ مِثل ما يَرجعُ ويَحْيا.",
+              "en": "Have mercy on us, O God, and have mercy on us, who, at all times and in every hour, in heaven and on earth, is worshipped and glorified, Christ our God, the good, the long suffering, the abundant in mercy, and the great in compassion, who loves the righteous and has mercy on the sinners of whom I am chief; who does not wish the death of the sinner but rather that he returns and lives, who calls all to salvation for the promise of the blessings to come."
+            },
+            {
+              "type": "prayer",
+              "ar": "الدّاعى الكُلَّ إلَى الخَلاصِ لأجْلِ الموْعدِ بالخَيْراتِ المنْتَظرةِ. يا رَبُّ اقْبَل مِنّا فى هَذهِ السّاعةِ وكُلِّ ساعَةٍ طلباتِنا. سَهِّلْ حَياتَنا، وارشِدْنا إلَى العَمَلِ بوَصاياكَ. قَدِّسْ أرْواحَنا. طهِّرْ أجْسامَنا.  قَوِّمْ أفْكارَنا. نَقِّ نِيّاتِنا. اشْفِ أمْراضَنا واغْفِرْ خَطايانا. ونَجِّنا مِنْ كلِّ حُزنٍ رَدئٍ ووَجَعِ قَلْبٍ، أحِطْنا بمَلائِكتِكَ القدّيسينَ لكىْ نَكونَ بمُعَسْكَرهِم مَحْفوظينَ ومُرْشَدينَ، لنَصِلَ إلَى إتِّحاد الإيمانِ وإلَى مَعْرفةِ مَجْدِكَ غَيرِ المحْسوسِ وغَيْر المحْدود، فإنَّكَ مُبارَكٌ إلَى الأبَدِ. آمين.",
+              "en": "Have mercy on us, O God, and have mercy on us, who, at all times and in every hour, in heaven and on earth, is worshipped and glorified, Christ our God, the good, the long suffering, the abundant in mercy, and the great in compassion, who loves the righteous and has mercy on the sinners of whom I am chief; who does not wish the death of the sinner but rather that he returns and lives, who calls all to salvation for the promise of the blessings to come. Lord receive from us our prayers in this hour and in every hour. Ease our life and guide us to fulfill Your commandments. Sanctify our spirits. Cleanse our bodies. Conduct our thoughts. Purify our intentions. Heal our diseases. Forgive our sins. Deliver us from every evil grief and distress of heart. Surround us by Your holy angels, that, by their camp, we may be guarded and guided, and attain the unity of faith, and the knowledge of Your imperceptible and infinite glory. For You are blessed forever. Amen."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
