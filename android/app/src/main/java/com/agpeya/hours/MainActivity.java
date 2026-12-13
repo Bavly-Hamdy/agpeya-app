@@ -1,5 +1,6 @@
 package com.agpeya.hours;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebSettings;
@@ -16,6 +17,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // بلجن فحص التوقيع لازم يتسجل قبل ما الجسر يقوم.
+        registerPlugin(AppSignaturePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         hideSystemBars();
@@ -26,7 +29,27 @@ public class MainActivity extends BridgeActivity {
             webView.setHorizontalScrollBarEnabled(false);
             webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
             hardenWebView(webView);
+            applySystemFontScale(webView);
         }
+    }
+
+    /**
+     * تكبير خط النظام: أندرويد بيسمح للمستخدم يكبّر الخط من إعدادات الجهاز.
+     * الـWebView مش بياخد الإعداد ده لوحده، فبنمرّره كـtextZoom عشان اللي بيحتاج
+     * خط أكبر يلاقيه في التطبيق زي أي تطبيق تاني. عندنا حد أقصى وأدنى عشان
+     * التصميم ما يتكسّرش على الإعدادات المتطرفة.
+     */
+    private void applySystemFontScale(WebView webView) {
+        float scale = getResources().getConfiguration().fontScale;
+        float clamped = Math.max(0.85f, Math.min(1.6f, scale));
+        webView.getSettings().setTextZoom(Math.round(clamped * 100f));
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView != null) applySystemFontScale(webView);
     }
 
     /**

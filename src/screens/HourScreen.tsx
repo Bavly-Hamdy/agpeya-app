@@ -717,6 +717,7 @@ export function HourScreen({
           <CloseIcon size={14} />
         </button>
       ) : null}
+      {prayerMode ? <div className="prayer-fade" aria-hidden="true" /> : null}
       {prayerMode && prayerDim ? <div className="prayer-dim" aria-hidden="true" /> : null}
       {prayerMode ? (
         <button

@@ -6,11 +6,13 @@ import { CrossDivider } from '../components/CrossDivider';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
+import { useIntegrity } from '../hooks/useIntegrity';
 
 export function AboutScreen() {
   const t = useT();
   const { language } = useSettings();
   const { sources, coverage } = meta;
+  const integrity = useIntegrity();
 
   return (
     <div className="screen screen--about">
@@ -134,6 +136,21 @@ export function AboutScreen() {
           bilingual: hours.reduce((sum, hour) => sum + (coverage[hour.id]?.bilingualParagraphs ?? 0), 0),
         })}
       </p>
+
+      <section className="group">
+        <span className="group__label">{t('integrityTitle')}</span>
+        <p className={integrity === 'mismatch' ? 'about-text about-text--warn' : 'about-text about-text--muted'}>
+          {integrity === 'verified'
+            ? t('integrityVerified')
+            : integrity === 'mismatch'
+              ? t('integrityMismatch')
+              : integrity === 'web'
+                ? t('integrityWeb')
+                : integrity === 'unavailable'
+                  ? t('integrityUnavailable')
+                  : t('integrityChecking')}
+        </p>
+      </section>
 
       <p className="settings__meta">
         {t('appVersionLabel')}: {displayDigits(APP_VERSION_NAME, language)} ({formatNumber(APP_VERSION_CODE, language)}) ·{' '}

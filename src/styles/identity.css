@@ -867,7 +867,19 @@ html[data-theme='dark'] .reader-section__title {
 
 /* مساحة تحت النص عشان شريط السرعات ما يغطّيش آخر سطر. */
 .is-prayer .reader {
-  padding-bottom: calc(var(--s-10, 40px) + 48px);
+  padding-bottom: calc(var(--safe-bottom, 0px) + 132px);
+}
+
+/* تلاشي في آخر الشاشة: النص بيدخل في لون الورق ويختفي قبل شريط السرعات،
+   فمفيش سطر بيتغطّى في أي موضع سكرول (وتحت طبقة الإضاءة الهادية عشان يفضل متسق). */
+.prayer-fade {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: 132px;
+  z-index: 48;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--paper) 52%, rgba(0, 0, 0, 0) 100%);
 }
 
 /* ------------------------------------------------------------------ 10. sheets */

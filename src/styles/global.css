@@ -1791,6 +1791,12 @@ html[lang='en'] .reader-section__title {
   color: var(--ink-3);
 }
 
+/* تحذير التوقيع: نفس حجم النص، لون تحذيري، من غير زخرفة. */
+.about-text--warn {
+  color: var(--danger-ink, #a32020);
+  font-weight: 600;
+}
+
 .section-heading {
   margin-top: var(--s-8);
   padding-bottom: var(--s-2);

@@ -15,6 +15,7 @@ const entries = {
   normalize: 'src/core/search/normalize.ts',
   plan: 'src/core/plan/plan.ts',
   highlight: 'src/core/search/highlight.ts',
+  cert: 'src/core/integrity/cert.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -25,6 +26,7 @@ const clock = await import(path.join(out, 'clock.mjs'));
 const normalize = await import(path.join(out, 'normalize.mjs'));
 const plan = await import(path.join(out, 'plan.mjs'));
 const highlight = await import(path.join(out, 'highlight.mjs'));
+const cert = await import(path.join(out, 'cert.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -92,6 +94,16 @@ test('التظليل بيحافظ على النص كما هو', () => {
 });
 test('التظليل مابيلمسش حاجة لو الاستعلام فاضي', () => {
   assert.deepEqual(highlight.highlightParts('نص', ' '), [{ text: 'نص', hit: false }]);
+});
+
+test('التوقيع المتوقع بيتقبل بأي حالة حروف', () => {
+  assert.equal(cert.isExpectedCertificate(cert.RELEASE_CERT_SHA256.toUpperCase()), true);
+  assert.equal(cert.isExpectedCertificate('  ' + cert.RELEASE_CERT_SHA256 + '  '), true);
+});
+test('توقيع تاني بيترفض', () => {
+  assert.equal(cert.isExpectedCertificate('00'.repeat(32)), false);
+  assert.equal(cert.isExpectedCertificate(''), false);
+  assert.equal(cert.isExpectedCertificate(null), false);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
