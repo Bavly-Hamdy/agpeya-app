@@ -11,6 +11,7 @@ import { PlanTeaser } from '../components/PlanTeaser';
 import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
 import { WeekSummary } from '../components/WeekSummary';
+import { HourNudge } from '../components/HourNudge';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
 
@@ -105,6 +106,7 @@ export function HomeScreen() {
       <DayRule />
       <TodayTeaser />
       <WeekSummary />
+      <HourNudge />
 
       {!hourReminders ? (
         <button type="button" className="continue" onClick={() => navigate({ name: 'settings' })}>

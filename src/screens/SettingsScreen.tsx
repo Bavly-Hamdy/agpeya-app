@@ -64,6 +64,7 @@ export function SettingsScreen({
     themeMode,
     fontStep,
     headingStep,
+    hourNudge,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -79,6 +80,7 @@ export function SettingsScreen({
     increaseFontStep,
     decreaseFontStep,
     setHeadingStep,
+    setHourNudge,
     setVerseTime,
     setKeepAwake,
     setHourReminders,
@@ -297,6 +299,15 @@ export function SettingsScreen({
               onChange={(value) => setHeadingStep(Number(value))}
               ariaLabel={t('a11yHeadingSize')}
             />
+          </div>
+        </div>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('hourNudgeLabel')}</span>
+            <span className="row__hint">{t('hourNudgeHint')}</span>
+          </div>
+          <div className="row__control">
+            <Toggle checked={hourNudge} onChange={setHourNudge} label={t('hourNudgeLabel')} />
           </div>
         </div>
         <div className="row">

@@ -1625,3 +1625,27 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   font-size: var(--fs-caption);
   color: var(--gold-ink);
 }
+
+/* تنبيه هادي: سطر واحد، من غير لون تحذيري ولا حركة. */
+.hour-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--s-2);
+  padding: 0 var(--s-4);
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  text-align: start;
+}
+
+.hour-nudge__go {
+  flex: none;
+  color: var(--gold-ink);
+  text-decoration: underline;
+}

@@ -41,6 +41,8 @@ export interface Settings {
   fontStep: number;
   /** حجم العناوين لوحده، من غير ما يتحرّك نص الصلاة. */
   headingStep: number;
+  /** تنبيه هادي جوه التطبيق لو ساعة اليوم عدّت من غير قراءة. مقفول افتراضيًا. */
+  hourNudge: boolean;
   /** وقت إشعار «آية اليوم» بصيغة HH:MM، أو null لو الإشعار مقفول. */
   verseTime: string | null;
   /** تذكير مواعيد الساعة: مفعّل أو مقفول. */
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   themeMode: 'system',
   fontStep: DEFAULT_FONT_STEP,
   headingStep: DEFAULT_HEADING_STEP,
+  hourNudge: false,
   verseTime: null,
   hourReminders: false,
   hourReminderOffset: 0,
@@ -119,6 +122,7 @@ export function parseSettings(raw: string | null): Settings {
   const fontStep = typeof parsed.fontStep === 'number' ? clampFontStep(parsed.fontStep) : DEFAULT_FONT_STEP;
   const headingStep =
     typeof parsed.headingStep === 'number' ? clampHeadingStep(parsed.headingStep) : DEFAULT_HEADING_STEP;
+  const hourNudge = typeof parsed.hourNudge === 'boolean' ? parsed.hourNudge : false;
   const verseTime = parseTimeOfDay(parsed.verseTime);
   const hourReminders = parsed.hourReminders === true;
   const hourReminderOffset = HOUR_REMINDER_OFFSETS.includes(parsed.hourReminderOffset as HourReminderOffset)
@@ -152,6 +156,7 @@ export function parseSettings(raw: string | null): Settings {
     themeMode,
     fontStep,
     headingStep,
+    hourNudge,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -171,6 +176,7 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.themeMode === b.themeMode &&
     a.fontStep === b.fontStep &&
     a.headingStep === b.headingStep &&
+    a.hourNudge === b.hourNudge &&
     a.verseTime === b.verseTime &&
     a.hourReminders === b.hourReminders &&
     a.hourReminderOffset === b.hourReminderOffset &&
@@ -238,6 +244,10 @@ export class SettingsStore {
 
   setHeadingStep = (headingStep: number): void => {
     this.update({ ...this.state, headingStep: clampHeadingStep(headingStep) });
+  };
+
+  setHourNudge = (hourNudge: boolean): void => {
+    this.update({ ...this.state, hourNudge });
   };
 
   setVerseTime = (verseTime: string | null): void => {
