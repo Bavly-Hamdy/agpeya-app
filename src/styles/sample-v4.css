@@ -797,6 +797,22 @@ html[data-theme='dark'] .fasts__card .progress--hairline .progress__fill {
   color: var(--ink-3);
 }
 
+.fasts__break {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.fasts__break-label {
+  color: var(--gold-ink);
+  margin-inline-end: 6px;
+}
+
+html[data-theme='dark'] .fasts__break-label {
+  color: var(--gold-bright);
+}
+
 .fasts__note {
   margin-top: var(--s-5);
   font-family: var(--font-ui);

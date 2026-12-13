@@ -29,3 +29,16 @@ export function seasonKey(name: string): string {
 export function isSeasonalFast(name: string | null | undefined): name is string {
   return typeof name === 'string' && SEASONAL_FASTS.includes(name);
 }
+
+/** أنواع المناسبات اللي بتتحسب «عيد» في التطبيق (إفطار صوم أو مناسبة). */
+export const FEAST_TYPES: ReadonlySet<string> = new Set([
+  'feast',
+  'majorFeast',
+  'lordlyFeast',
+  'minorFeast',
+]);
+
+/** هل اليوم ده فيه عيد؟ */
+export function isFeastDay(day: { ce?: [string, string][] }): boolean {
+  return (day.ce ?? []).some(([, type]) => FEAST_TYPES.has(type));
+}

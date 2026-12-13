@@ -8,7 +8,8 @@
  */
 import { FASTS } from '../liturgy/labels';
 import type { LiturgyDay, Localized } from '../liturgy';
-import { SEASONAL_FASTS, seasonKey } from '../liturgy/fasts';
+import { CELEBRATIONS } from '../liturgy/labels';
+import { SEASONAL_FASTS, FEAST_TYPES, seasonKey } from '../liturgy/fasts';
 import { daysBetween, shiftISO } from '../dates/iso';
 import { paramounLength } from '../today/upcoming';
 
@@ -98,4 +99,32 @@ export function fastsForScreen(runs: readonly FastRun[], upcomingCount = 3): Fas
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, upcomingCount);
   return [...active, ...upcoming];
+}
+
+export interface FastBreak {
+  /** يوم الإفطار (أول عيد بعد آخر يوم في الصوم). */
+  date: string;
+  label: Localized;
+}
+
+/**
+ * إفطار الصوم: أول عيد بعد آخر يوم فيه. صوم الميلاد بيفطر عيد الميلاد،
+ * والغطاس بيفطر عيد الغطاس… ولو مفيش عيد بعده (زي صوم يونان) بيرجع null
+ * لأن الصوم ببساطة بينتهي ومفيش يوم إفطار.
+ */
+export function fastBreak(days: readonly LiturgyDay[], run: FastRun): FastBreak | null {
+  const after = days
+    .filter((day) => daysBetween(run.end, day.d) > 0)
+    .sort((a, b) => a.d.localeCompare(b.d));
+  for (const day of after) {
+    const feast = (day.ce ?? []).find(([, type]) => FEAST_TYPES.has(type));
+    if (feast) {
+      return {
+        date: day.d,
+        label: CELEBRATIONS[feast[0]] ?? { ar: feast[0], en: feast[0] },
+      };
+    }
+    if (daysBetween(run.end, day.d) > 7) break;
+  }
+  return null;
 }

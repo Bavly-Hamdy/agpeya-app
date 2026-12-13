@@ -276,6 +276,7 @@ const ar = {
   fastsStartsIn: 'باقي {n} يوم على بدايته',
   fastsLeft: 'باقي {n} يوم',
   fastsDates: 'من {from} لـ {to}',
+  fastsBreakLabel: 'بيفطر',
   fastsProgress: 'تقدّم الصوم',
   fastsNote: 'الأصوام الأسبوعية (الأربع والجمعة) مش في العدّاد لأنها بتتكرر كل أسبوع. كل ده من تقويم التطبيق على جهازك.',
 
@@ -882,6 +883,7 @@ const en: Record<StringKey, string> = {
   fastsStartsIn: 'Starts in {n} days',
   fastsLeft: '{n} days left',
   fastsDates: '{from} to {to}',
+  fastsBreakLabel: 'Breaks on',
   fastsProgress: 'Fast progress',
   fastsNote: 'Weekly Wednesday and Friday fasts are not counted here because they repeat every week. All of this comes from the app calendar on your device.',
 

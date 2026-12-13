@@ -15,11 +15,8 @@
  */
 import { CELEBRATIONS, FASTS } from '../liturgy';
 import type { LiturgyDay, Localized } from '../liturgy';
-import { SEASONAL_FASTS } from '../liturgy/fasts';
+import { FEAST_TYPES, SEASONAL_FASTS } from '../liturgy/fasts';
 import { daysBetween, shiftISO, weekdayOf } from '../dates/iso';
-
-/** أنواع المناسبات اللي بتتحسب «عيد» في السؤال ده. */
-const FEAST_TYPES = new Set(['feast', 'majorFeast', 'lordlyFeast', 'minorFeast']);
 
 export interface Observance {
   kind: 'fast' | 'feast';

@@ -535,6 +535,22 @@ test('الصوم الكبير سلسلة واحدة حتى لو الجمعة ا�
   assert.ok(!runs.some((run) => run.key === 'Good Friday'));
 });
 
+test('إفطار الصوم: أول عيد بعد آخر يوم فيه', () => {
+  const cal = [
+    dayRow('2027-01-05', 'Advent Fast'),
+    dayRow('2027-01-06', 'Advent Fast'),
+    { ...dayRow('2027-01-07', null), ce: [['Nativity Feast', 'feast']] },
+    dayRow('2027-02-24', 'Fast of Nineveh'),
+    dayRow('2027-02-25', null),
+  ];
+  const runs = fasts.fastRuns(cal, '2026-12-13');
+  const advent = runs.find((run) => run.key === 'Advent Fast');
+  const breakDay = fasts.fastBreak(cal, advent);
+  assert.equal(breakDay.date, '2027-01-07');
+  const nineveh = runs.find((run) => run.key === 'Fast of Nineveh');
+  assert.equal(fasts.fastBreak(cal, nineveh), null);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

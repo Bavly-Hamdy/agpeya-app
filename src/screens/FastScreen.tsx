@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
-import { fastRuns, fastsForScreen } from '../core/fasts/progress';
+import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import type { LiturgyDay } from '../core/liturgy';
 import { loadLiturgyYear } from '../core/liturgy';
 import { AppHeader } from '../components/AppHeader';
@@ -66,6 +66,7 @@ export function FastScreen() {
 
       {runs.map((run) => {
         const active = run.state === 'active';
+        const breakDay = fastBreak(calendar, run);
         const ratio = active && run.dayNumber !== null ? run.dayNumber / run.days : 0;
         return (
           <section className="fasts__card" key={`${run.key}-${run.start}`}>
@@ -89,6 +90,12 @@ export function FastScreen() {
                 <p className="fasts__left">
                   {t('fastsLeft', { n: formatNumber(run.remaining ?? 0, language) })}
                 </p>
+                {breakDay ? (
+                  <p className="fasts__break">
+                    <span className="fasts__break-label">{t('fastsBreakLabel')}</span>
+                    {localizedText(breakDay.label, language)} · {formatDate(breakDay.date, language)}
+                  </p>
+                ) : null}
               </>
             ) : active ? (
               <p className="fasts__left">{t('fastsLoading')}</p>
