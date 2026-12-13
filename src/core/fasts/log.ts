@@ -92,3 +92,12 @@ export function fastLogStreaks(state: FastLogState, todayISO: string): FastLogSt
   }
   return { longest, current };
 }
+
+/** مقارنة عدد أيام الصوم المتسجلة بين شهرين: فرق موجب = أكتر، سالب = أقل. */
+export function compareLogged(
+  current: number,
+  previous: number,
+): { delta: number; dir: 'up' | 'down' | 'same' } {
+  const delta = current - previous;
+  return { delta, dir: delta > 0 ? 'up' : delta < 0 ? 'down' : 'same' };
+}

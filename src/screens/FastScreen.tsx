@@ -3,7 +3,7 @@ import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
-import { countLogged, fastLogStreaks, isLogged } from '../core/fasts/log';
+import { compareLogged, countLogged, fastLogStreaks, isLogged } from '../core/fasts/log';
 import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
@@ -90,6 +90,29 @@ export function FastScreen() {
     [calendar, monthView, today, marks, loggedDays],
   );
   const monthSummary = fastMonthSummary(monthCells);
+  // مقارنة بالشهر اللي قبله: نفس الحساب، بس على الشهر السابق.
+  const previousMonthView = previousMonth(monthView.year, monthView.month);
+  const previousMonthCells = useMemo(
+    () =>
+      fastMonth(
+        calendar,
+        previousMonthView.year,
+        previousMonthView.month,
+        isoDate(today),
+        marks,
+        loggedDays,
+      ),
+    [calendar, previousMonthView.year, previousMonthView.month, today, marks, loggedDays],
+  );
+  const previousMonthLogged = fastMonthSummary(previousMonthCells).logged;
+  const monthCompare = compareLogged(monthSummary.logged, previousMonthLogged);
+  const previousMonthName = useMemo(
+    () =>
+      new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(
+        new Date(previousMonthView.year, previousMonthView.month - 1, 1),
+      ),
+    [previousMonthView, language],
+  );
   const selectedLine = useMemo(() => {
     if (!selectedDay) return null;
     const mark = marks.get(selectedDay);
@@ -329,6 +352,21 @@ export function FastScreen() {
                 n: formatNumber(monthSummary.logged, language),
                 fast: formatNumber(monthSummary.fast, language),
               })}
+            </p>
+          ) : null}
+          {monthCompare.dir !== 'same' || monthSummary.logged > 0 ? (
+            <p className="fasts__month-compare">
+              {monthCompare.dir === 'up'
+                ? t('fastsMonthCompareUp', {
+                    month: previousMonthName,
+                    n: formatNumber(monthCompare.delta, language),
+                  })
+                : monthCompare.dir === 'down'
+                  ? t('fastsMonthCompareDown', {
+                      month: previousMonthName,
+                      n: formatNumber(-monthCompare.delta, language),
+                    })
+                  : t('fastsMonthCompareSame', { month: previousMonthName })}
             </p>
           ) : null}
           <button

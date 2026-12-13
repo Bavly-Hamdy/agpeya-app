@@ -734,6 +734,14 @@ test('سجل الصوم: أطول سلسلة والسلسلة الحالية', (
   assert.equal(sameDay.current, 1);
 });
 
+
+test('سجل الصوم: مقارنة الشهر باللي قبله', () => {
+  assert.deepEqual(fastLog.compareLogged(12, 8), { delta: 4, dir: 'up' });
+  assert.deepEqual(fastLog.compareLogged(5, 9), { delta: -4, dir: 'down' });
+  assert.deepEqual(fastLog.compareLogged(7, 7), { delta: 0, dir: 'same' });
+  assert.deepEqual(fastLog.compareLogged(0, 0), { delta: 0, dir: 'same' });
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);
