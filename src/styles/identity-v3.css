@@ -2853,10 +2853,38 @@ html[data-theme='dark'] .tasbeha__num--zero {
  * ١٧. الرئيسية «هادية»: بلوكات أقل، والشاشة تتنفس
  * ========================================================================== */
 
-/* مدار اليوم وكروت الأدوات مكانهم الشاشات بتاعتهم والشريط السفلي. */
-.screen--home .dayrule,
+/* مدار اليوم رجع للرئيسية بسطر رفيع بين كارت الساعة وكارت الطقس.
+   كروت الأدوات مكانها الشريط السفلي. */
 .screen--home .quick {
   display: none;
+}
+
+.screen--home .dayrule {
+  margin-top: var(--s-3);
+  padding: var(--s-2) 0 0;
+}
+
+.screen--home .dayrule__track {
+  height: 34px;
+}
+
+.screen--home .dayrule__axis,
+.screen--home .dayrule__tick {
+  top: 13px;
+}
+
+.screen--home .dayrule__tick {
+  height: 5px;
+  opacity: 0.7;
+}
+
+.screen--home .dayrule__num {
+  top: 20px;
+}
+
+.screen--home .dayrule__marker {
+  top: 5px;
+  height: 10px;
 }
 
 /* أيقونتين فوق بس: البحث والإعدادات. «عن التطبيق» موجود جوه الإعدادات. */
