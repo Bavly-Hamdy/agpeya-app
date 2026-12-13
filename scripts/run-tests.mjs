@@ -1,0 +1,87 @@
+/**
+ * اختبارات الوحدة للمنطق النقي: مواعيد الساعات، تطبيع البحث، ومنطق خطة الورد.
+ * بتشتغل بـ node مباشرة: بتحوّل ملفات TypeScript بـ esbuild لمجلد مؤقت،
+ * وبعدين بتستوردها وتختبرها. مفيش مكتبة اختبار خارجية.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'agpeya-tests-'));
+const entries = {
+  clock: 'src/core/agpeya/clock.ts',
+  normalize: 'src/core/search/normalize.ts',
+  plan: 'src/core/plan/plan.ts',
+};
+
+for (const [name, file] of Object.entries(entries)) {
+  execFileSync('npx', ['esbuild', file, '--format=esm', '--bundle', `--outfile=${path.join(out, name + '.mjs')}`, '--log-level=error'], { stdio: 'inherit' });
+}
+
+const clock = await import(path.join(out, 'clock.mjs'));
+const normalize = await import(path.join(out, 'normalize.mjs'));
+const plan = await import(path.join(out, 'plan.mjs'));
+
+let passed = 0;
+const failures = [];
+function test(name, fn) {
+  try { fn(); passed += 1; } catch (error) { failures.push(name + ': ' + error.message); }
+}
+
+test('clockMinutes 6:00 ص = 360', () => assert.equal(clock.clockMinutes({ ar: '٦:٠٠ ص', en: '6:00 AM' }), 360));
+test('12:00 ص = 0', () => assert.equal(clock.clockMinutes({ ar: '١٢:٠٠ ص', en: '12:00 AM' }), 0));
+test('12:00 م = 720', () => assert.equal(clock.clockMinutes({ ar: '١٢:٠٠ م', en: '12:00 PM' }), 720));
+test('9:00 م = 1260', () => assert.equal(clock.clockMinutes({ ar: '٩:٠٠ م', en: '9:00 PM' }), 1260));
+test('نص فاضي = null', () => assert.equal(clock.clockMinutes({ ar: '', en: null }), null));
+test('nowMinutes 3:45 = 225', () => assert.equal(clock.nowMinutes(new Date(2026, 0, 1, 3, 45)), 225));
+
+test('التشكيل بيتشال', () => assert.equal(normalize.normalizeArabic('الرَّحْمَة'), 'الرحمه'));
+test('الهمزات بتتوحد', () => assert.equal(normalize.normalizeArabic('أبانا إلهنا آمن'), 'ابانا الهنا امن'));
+test('ألف مقصورة = ياء', () => assert.equal(normalize.normalizeArabic('هدى'), 'هدي'));
+test('تاء مربوطة = هاء', () => assert.equal(normalize.normalizeArabic('توبة'), 'توبه'));
+test('الشدّة بتتشال', () => assert.ok(!normalize.normalizeArabic('مجّد').includes('ّ')));
+test('الترقيم بيتحول مسافة', () => assert.equal(normalize.normalizeArabic('يا رب، ارحمنا.'), 'يا رب ارحمنا'));
+test('الشكل الفضفاض بيشيل كل ألف زايدة', () => assert.equal(normalize.loose('السماوات'), normalize.loose('السموات')));
+test('الشكل الفضفاض بيسيب القصير', () => assert.equal(normalize.loose('ابا'), 'ابا'));
+test('المرادفات بتتوسع', () => assert.ok(normalize.expand('خطي').includes('ذنب')));
+test('كلمة بدون مرادفات ترجع نفسها', () => assert.deepEqual(normalize.expand('صليب'), ['صليب']));
+test('البتر بيشيل «ال» واللاحقة', () => assert.equal(normalize.stem('الرحمه'), 'رحم'));
+test('الكلمات الوظيفية بتتشال', () => assert.equal(normalize.tokenize('من في على').length, 0));
+test('أبانا الذي في السماوات', () => assert.deepEqual(normalize.tokenize('أبانا الذي في السماوات'), ['ابا', 'سماو']));
+
+test('5 دقايق = مزمور وإنجيل بس', () => {
+  assert.deepEqual(plan.pickSections({ id: 'prime', sectionCount: 12, psalmAndGospel: [1, 2, 3, 4, 5] }, 5, undefined), [1, 2, 3, 4]);
+});
+test('10 دقايق = عدد أقسام محسوب', () => {
+  assert.equal(plan.pickSections({ id: 'prime', sectionCount: 20, psalmAndGospel: [1, 2] }, 10, undefined).length, plan.sectionsForMinutes(10));
+});
+test('sectionsForMinutes مابيرجعش صفر', () => assert.ok(plan.sectionsForMinutes(0) >= 1));
+test('توزيع الأيام بيحترم العدد', () => assert.equal(plan.suggestWeekdays([0, 0, 3], 3).length, 3));
+test('مفيش يوم مكرر', () => {
+  const days = plan.suggestWeekdays([1, 1, 1], 4);
+  assert.equal(new Set(days).size, days.length);
+});
+test('markDone بيعلّم ويسجل', () => {
+  const state = { settings: plan.DEFAULT_PLAN_SETTINGS, week: [{ date: '2026-12-13', hourId: 'prime', sectionIndexes: [0, 1], minutes: 10, done: false, mode: 'full' }], log: [] };
+  const next = plan.markDone(state, '2026-12-13');
+  assert.equal(next.week[0].done, true);
+  assert.equal(next.log.length, 1);
+});
+test('settleWeek بينقل الفايت للسجل', () => {
+  const state = { settings: plan.DEFAULT_PLAN_SETTINGS, week: [{ date: '2026-12-10', hourId: 'prime', sectionIndexes: [0], minutes: 10, done: false, mode: 'full' }], log: [] };
+  const next = plan.settleWeek(state, new Date(2026, 11, 13));
+  assert.equal(next.week.length, 0);
+  assert.equal(next.log.length, 1);
+});
+test('settleWeek مابيلمسش النهاردة', () => {
+  const state = { settings: plan.DEFAULT_PLAN_SETTINGS, week: [{ date: '2026-12-13', hourId: 'prime', sectionIndexes: [0], minutes: 10, done: false, mode: 'full' }], log: [] };
+  assert.equal(plan.settleWeek(state, new Date(2026, 11, 13)).week.length, 1);
+});
+
+console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
+if (failures.length) {
+  for (const failure of failures) console.error('FAIL ' + failure);
+  process.exit(1);
+}

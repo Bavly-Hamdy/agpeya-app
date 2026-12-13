@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "cap open android",
-    "cap:ios": "cap open ios"
+    "cap:ios": "cap open ios",
+    "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "@capacitor-community/media": "^9.1.0",
