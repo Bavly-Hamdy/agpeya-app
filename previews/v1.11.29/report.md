@@ -36,9 +36,9 @@
 
 | الصورة | المقاس | blob sha |
 |---|---|---|
-| `fasts_month_393.png` | ٣٩٣×٢١٠٠ — الوضع العادي | `BLOB1` |
-| `fasts_month_320.png` | ٣٢٠×٢٤٠٠ — أضيق شاشة | `BLOB2` |
-| `fasts_month_dark.png` | ٣٩٣×٢١٠٠ — الوضع الليلي | `BLOB3` |
+| `fasts_month_393.png` | ٣٩٣×٢١٠٠ — الوضع العادي | `8de684a19a9705cf779c775bc2268f59ab7e17ad` |
+| `fasts_month_320.png` | ٣٢٠×٢٤٠٠ — أضيق شاشة | `556670afe685ac0b30a4d9995fb815d4b6f70cb0` |
+| `fasts_month_dark.png` | ٣٩٣×٢١٠٠ — الوضع الليلي | `006fe48c7c8a9ada27b34024808f0d469e0d879f` |
 
 ## الاختبارات
 
