@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Toggle } from './Toggle';
 import { useT } from '../hooks/useT';
 import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
-import { runSync, setSyncEnabled, syncState } from '../core/sync/service';
+import { deleteServerCopy, runSync, setSyncEnabled, syncState } from '../core/sync/service';
 import { syncFetcher, syncSession } from '../platform/sync';
 
 /** تخزين متزامن بسيط فوق localStorage — نفس أسلوب المخازن التانية في التطبيق. */
@@ -35,6 +35,7 @@ export function SyncSection() {
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
 
@@ -75,6 +76,22 @@ export function SyncSection() {
       return;
     }
     setStatus(outcome.status === 'signed-out' ? t('syncNeedsSignIn') : t('syncDone'));
+  };
+
+  const removeServerCopy = async () => {
+    setConfirmingDelete(false);
+    setBusy(true);
+    const outcome = await deleteServerCopy({
+      config: FIREBASE_CONFIG,
+      uid: session.uid,
+      token: session.token,
+      storage,
+      fetcher: syncFetcher,
+    });
+    setBusy(false);
+    if (outcome.status === 'done') setStatus(outcome.errors > 0 ? t('syncFailed', { n: String(outcome.errors) }) : t('syncDeleteDone'));
+    else if (outcome.status === 'signed-out') setStatus(t('syncNeedsSignIn'));
+    refresh();
   };
 
   return (
@@ -127,6 +144,30 @@ export function SyncSection() {
               </button>
             </div>
           </div>
+          {state.signedIn ? (
+            <div className="row row--stacked">
+              <div className="row__main">
+                <span className="row__label">{t('syncDelete')}</span>
+                <span className="row__hint">{t('syncDeleteHint')}</span>
+              </div>
+              <div className="row__control backup__actions">
+                {confirmingDelete ? (
+                  <>
+                    <button type="button" className="btn btn--danger" onClick={() => void removeServerCopy()}>
+                      {t('syncDeleteConfirm')}
+                    </button>
+                    <button type="button" className="btn" onClick={() => setConfirmingDelete(false)}>
+                      {t('cancel')}
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="btn" onClick={() => setConfirmingDelete(true)} disabled={busy}>
+                    {t('syncDelete')}
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : null}
           {status ? (
             <p className="row__hint" role="status">
               {status}

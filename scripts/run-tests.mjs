@@ -1383,6 +1383,59 @@ test('خدمة: الميزة مش متاحة → unavailable', async () => {
   assert.equal(out.status, 'unavailable');
 });
 
+test('مزامنة: مسح مستند بيستخدم DELETE على نفس المسار', async () => {
+  const seen = [];
+  const fetcher = async (url, init) => {
+    seen.push({ url, method: init.method });
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  await syncFirestore.deleteRecord(fakeConfig, 'uid1', 'tok', 'agpeya.fastlog.v1', fetcher);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].method, 'DELETE');
+  assert.equal(seen[0].url, syncFirestore.documentUrl(fakeConfig, 'uid1', 'agpeya.fastlog.v1'));
+});
+test('مزامنة: مسح مستند مش موجود (٤٠٤) بيعتبر نجاح', async () => {
+  const fetcher = async () => ({ ok: false, status: 404, json: async () => ({}) });
+  await syncFirestore.deleteRecord(fakeConfig, 'uid1', 'tok', 'k', fetcher);
+});
+test('خدمة: مسح نسخة السيرفر بيمسح كل المفاتيح وبيبلّغ بالعدد', async () => {
+  const seen = [];
+  const fetcher = async (url, init) => {
+    seen.push({ url, method: init.method });
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  const out = await syncService.deleteServerCopy({
+    config: fakeConfig,
+    uid: 'u',
+    token: 't',
+    storage: memStorage({ 'agpeya.sync.on.v1': 'on' }),
+    fetcher,
+  });
+  assert.equal(out.status, 'done');
+  assert.equal(out.errors, 0);
+  assert.equal(out.deleted, syncRecords.SYNC_KEYS.length);
+  assert.ok(seen.every((call) => call.method === 'DELETE'));
+});
+test('خدمة: مسح نسخة السيرفر من غير تسجيل دخول مبيبعش أي طلب', async () => {
+  let calls = 0;
+  const fetcher = async () => { calls += 1; return { ok: true, status: 200, json: async () => ({}) }; };
+  const out = await syncService.deleteServerCopy({ config: fakeConfig, uid: null, token: null, storage: memStorage({}), fetcher });
+  assert.equal(out.status, 'signed-out');
+  assert.equal(calls, 0);
+});
+test('خدمة: مفتاح فشل في المسح مش بيوقف الباقي', async () => {
+  let n = 0;
+  const fetcher = async () => {
+    n += 1;
+    if (n === 2) return { ok: false, status: 500, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  const out = await syncService.deleteServerCopy({ config: fakeConfig, uid: 'u', token: 't', storage: memStorage({ 'agpeya.sync.on.v1': 'on' }), fetcher });
+  assert.equal(out.status, 'done');
+  assert.equal(out.errors, 1);
+  assert.equal(out.deleted, syncRecords.SYNC_KEYS.length - 1);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

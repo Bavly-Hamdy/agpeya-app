@@ -9,7 +9,9 @@ import type { FirebaseConfig } from './config';
 import { isSyncConfigured } from './config';
 import { syncOnce } from './sync';
 import type { SyncResult } from './sync';
+import { deleteRecord } from './firestore';
 import type { FetchLike } from './firestore';
+import { SYNC_KEYS } from './records';
 
 /** مفتاح واحد بس بيقول هل المستخدم شغّل المزامنة بنفسه. */
 export const SYNC_ENABLED_KEY = 'agpeya.sync.on.v1';
@@ -79,4 +81,41 @@ export async function runSync(deps: RunSyncDeps): Promise<RunSyncOutcome> {
     now: deps.now,
   });
   return { status: 'done', result };
+}
+
+export interface DeleteServerDeps {
+  config: FirebaseConfig | null;
+  uid: string | null;
+  token: string | null;
+  storage: { getItem(key: string): string | null };
+  fetcher: FetchLike;
+}
+
+export type DeleteServerOutcome =
+  | { status: 'unavailable'; deleted: 0; errors: 0 }
+  | { status: 'signed-out'; deleted: 0; errors: 0 }
+  | { status: 'done'; deleted: number; errors: number };
+
+/**
+ * بيمسح نسخة السيرفر بس. بيانات الجهاز ما بتتلمسش خالص — المستخدم ممكن
+ * يمسح اللي مرفوع ويفضل شغال عادي، والمزامنة الجاية ترفع تاني.
+ */
+export async function deleteServerCopy(deps: DeleteServerDeps): Promise<DeleteServerOutcome> {
+  const state = syncState(deps.storage, !!deps.token, deps.config);
+  if (!state.available) return { status: 'unavailable', deleted: 0, errors: 0 };
+  if (!state.signedIn || !deps.token || !deps.uid || !deps.config) {
+    return { status: 'signed-out', deleted: 0, errors: 0 };
+  }
+  let deleted = 0;
+  let errors = 0;
+  for (const key of SYNC_KEYS) {
+    try {
+      await deleteRecord(deps.config, deps.uid, deps.token, key, deps.fetcher);
+      deleted += 1;
+    } catch {
+      // مفتاح واحد فشل مش بيوقف الباقي.
+      errors += 1;
+    }
+  }
+  return { status: 'done', deleted, errors };
 }

@@ -95,3 +95,19 @@ export async function pushRecords(
   });
   if (!response.ok) throw new Error(`push ${key}: HTTP ${response.status}`);
 }
+
+/** بيمسح مستند مفتاح واحد من السيرفر. ٤٠٤ = أصلًا مش موجود، وده نجاح. */
+export async function deleteRecord(
+  config: FirebaseConfig,
+  uid: string,
+  token: string,
+  key: string,
+  fetcher: FetchLike,
+): Promise<void> {
+  const response = await fetcher(documentUrl(config, uid, key), {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+  if (response.status === 404) return;
+  if (!response.ok) throw new Error(`delete ${key}: HTTP ${response.status}`);
+}
