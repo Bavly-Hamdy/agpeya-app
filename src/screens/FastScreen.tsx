@@ -22,6 +22,8 @@ import { copyText, shareText } from '../platform/textShare';
 import { readTextFile, saveBackupFile, saveBinaryFile } from '../platform/backupFile';
 import { APP_VERSION_NAME } from '../core/version';
 import { renderLogPdf } from '../platform/logPdf';
+import { renderDayCard } from '../platform/dayCard';
+import { shareImage } from '../platform/share';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -41,6 +43,7 @@ export function FastScreen() {
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const logFileRef = useRef<HTMLInputElement | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [dayShareStatus, setDayShareStatus] = useState<string | null>(null);
   const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
   const fastGoals = useSyncExternalStore(subscribeFastGoals, getFastGoals, getFastGoals);
   const [monthView, setMonthView] = useState(() => {
@@ -211,6 +214,44 @@ export function FastScreen() {
     if (result === 'unsupported' || result === 'failed') {
       const copied = await copyText(text);
       if (copied) setShared(run.start);
+    }
+  };
+
+  // مشاركة يوم واحد كصورة: التاريخ وحالته، بنفس هوية التطبيق.
+  const shareDayCard = async () => {
+    if (!selectedDay) return;
+    setDayShareStatus(t('fastsDayCardWorking'));
+    try {
+      const mark = marks.get(selectedDay);
+      const fasting = Boolean(mark && (mark.seasonal || mark.weekly));
+      const run = mark?.seasonal ? everyRun.find((item) => item.key === mark.seasonal) : null;
+      const detail = mark?.seasonal
+        ? run
+          ? localizedText(run.label, language)
+          : mark.seasonal
+        : mark?.weekly
+          ? t('fastsDayCardWeekly')
+          : mark?.feast
+            ? t('fastsDayCardFeast')
+            : t('fastsDayCardNoFast');
+      const weekday = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+        weekday: 'long',
+      }).format(new Date(selectedDay));
+      const blob = await renderDayCard({
+        date: formatDate(selectedDay, language),
+        weekday,
+        title: fasting ? t('fastsDayCardFast') : t('fastsDayCardFree'),
+        detail,
+        logged: isLogged(fastLog, selectedDay),
+        loggedLabel: t('fastsDayCardLogged'),
+        header: t('fastsDayCardHeader'),
+        appName: t('fastsPdfFooter'),
+        language,
+      });
+      const result = await shareImage(blob, `agpeya-day-${selectedDay}.png`, t('fastsDayCardHeader'));
+      setDayShareStatus(result === 'failed' ? t('fastsDayCardFailed') : t('fastsDayCardDone'));
+    } catch {
+      setDayShareStatus(t('fastsDayCardFailed'));
     }
   };
 
@@ -559,15 +600,28 @@ export function FastScreen() {
             )}
           </div>
           {selectedLine ? <p className="fasts__month-day">{selectedLine}</p> : null}
-          {selectedLoggable ? (
-            <button
-              type="button"
-              className="fasts__log-toggle"
-              onClick={() => selectedDay && toggleFastLogDay(selectedDay, todayISO)}
-            >
-              {selectedLogged ? t('fastsUnmarkDay') : t('fastsMarkDay')}
-            </button>
+          {selectedDay ? (
+            <div className="fasts__day-actions">
+              {selectedLoggable ? (
+                <button
+                  type="button"
+                  className="fasts__log-toggle"
+                  onClick={() => selectedDay && toggleFastLogDay(selectedDay, todayISO)}
+                >
+                  {selectedLogged ? t('fastsUnmarkDay') : t('fastsMarkDay')}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="fasts__log-toggle fasts__day-share"
+                onClick={() => void shareDayCard()}
+              >
+                <ShareIcon size={15} />
+                <span>{t('fastsDayCardShare')}</span>
+              </button>
+            </div>
           ) : null}
+          {dayShareStatus ? <p className="fasts__export-status">{dayShareStatus}</p> : null}
           <p className="fasts__month-note">
             {t('fastsMonthSummary', {
               fast: formatNumber(monthSummary.fast, language),

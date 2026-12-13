@@ -971,6 +971,22 @@ html[data-theme='dark'] .fasts__break--log {
   cursor: pointer;
 }
 
+.fasts__day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.fasts__day-actions .fasts__log-toggle {
+  margin-top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+}
+
 html[data-theme='dark'] .fasts__log-toggle {
   border-color: var(--gold-bright);
   color: var(--gold-bright);
