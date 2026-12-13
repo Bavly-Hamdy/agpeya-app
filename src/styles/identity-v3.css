@@ -1464,6 +1464,8 @@ html[data-theme='dark'] .dayrule {
 
 .reader-toolbar__count {
   min-width: 1.9rem;
+  /* عدّاد الصفحة أرقام عربي-هندي، و١١px بتخلي ٥ تتقري ٠ — فبنكبّره لـ١٣px. */
+  font-size: 13px;
 }
 
 /* مساحة أضيق على الجوانب: الشريط كله يدخل في سطر واحد على شاشة ٤١٢. */
@@ -2210,12 +2212,17 @@ html[data-theme='dark'] .screen--prayers .hour-row {
   margin-inline: 0;
 }
 
+/* الترويسة بتاخد مسافتها من --pad، فلازم --pad يساوي مسافة الورق بالظبط.
+   قبل كده الشاشة كانت ١٦px والترويسة ٢٠px، فالترويسة كانت بتطلع ٤px بره
+   الشاشة من كل ناحية والصفحة كانت بتتكسب سكرول أفقي ٨px. */
 .screen--reader {
-  padding-inline: 16px;
+  --pad: 16px;
+  padding-inline: var(--pad);
 }
 
 @media (min-width: 600px) {
   .screen--reader {
+    --pad: var(--gutter);
     padding-inline: var(--pad);
   }
 
