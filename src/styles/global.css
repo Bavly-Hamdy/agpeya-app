@@ -2579,15 +2579,6 @@ html[lang='en'] .today__coptic {
   color: var(--ink-3);
 }
 
-.verse__more {
-  margin-top: var(--s-2);
-  padding: 0;
-  color: var(--accent);
-  font-size: var(--fs-label);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .verse__ref {
   margin-top: var(--s-2);
   font-size: var(--fs-caption);
@@ -2612,8 +2603,26 @@ html[lang='en'] .today__coptic {
 .verse__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--s-4);
   margin-top: var(--s-3);
+}
+
+/* المشاركة أيقونة في آخر الصف: الكارت ما يتحمّلش أربع كلمات صغيرة. */
+.verse__share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  background: transparent;
+}
+
+.verse__share:hover {
+  background: var(--paper-2);
 }
 
 .verse__status {

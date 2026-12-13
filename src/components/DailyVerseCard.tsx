@@ -110,13 +110,6 @@ export function DailyVerseCard() {
           >
             «{displayDigits(excerpt, language)}»
           </p>
-          <button
-            type="button"
-            className="link-btn verse__more"
-            onClick={() => navigate({ name: 'hour', hourId: verse.hourId, section: verse.sectionIndex })}
-          >
-            {t('verseReadFull')}
-          </button>
           {text.missingEnglish ? <p className="verse__note">{t('verseNoEnglish')}</p> : null}
 
           <div className="verse__actions">
@@ -127,12 +120,17 @@ export function DailyVerseCard() {
             >
               {t('verseOpen')}
             </button>
-            <button type="button" className="link-btn link-btn--tap" onClick={() => setShareOpen(true)}>
-              <ShareIcon size={14} />
-              {t('verseShare')}
-            </button>
             <button type="button" className="link-btn link-btn--tap" onClick={saveLine}>
               {saved ? t('a11yLineSaved') : t('verseSave')}
+            </button>
+            <button
+              type="button"
+              className="verse__share"
+              aria-label={t('verseShare')}
+              title={t('verseShare')}
+              onClick={() => setShareOpen(true)}
+            >
+              <ShareIcon size={15} />
             </button>
           </div>
           {status ? (

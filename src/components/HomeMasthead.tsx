@@ -81,6 +81,28 @@ export function HomeMasthead() {
   const window = current ? `${clockOf(current.hour)} – ${clockOf(current.next)}` : '';
   const nextName = current ? localizedText(current.next.name, language) : '';
 
+  /**
+   * الوقت الباقي بالساعات والدقايق لما يعدّي الساعة: «فاضل ٥٠٣ دقيقة» رقم
+   * غريب على الشاشة، واللي بعده بيقول ساعتين و٢٣ دقيقة.
+   */
+  const leftLabel = (() => {
+    if (!current) return '';
+    const left = current.minutesLeft;
+    const hoursLeft = Math.floor(left / 60);
+    const minsLeft = left % 60;
+    if (hoursLeft === 0) {
+      return t('nowHourLeftTo', { n: formatNumber(left, language), name: nextName });
+    }
+    if (minsLeft === 0) {
+      return t('nowHourLeftToHoursOnly', { h: formatNumber(hoursLeft, language), name: nextName });
+    }
+    return t('nowHourLeftToHours', {
+      h: formatNumber(hoursLeft, language),
+      m: formatNumber(minsLeft, language),
+      name: nextName,
+    });
+  })();
+
   return (
     <header className="masthead">
       <div className="masthead__top">
@@ -123,9 +145,7 @@ export function HomeMasthead() {
             label={t('progressLabel', { pct: Math.round(current.ratio * 100) })}
           />
           <div className="nowcard__foot">
-            <span className="nowcard__hint">
-              {t('nowHourLeftTo', { n: formatNumber(current.minutesLeft, language), name: nextName })}
-            </span>
+            <span className="nowcard__hint">{leftLabel}</span>
             <button
               type="button"
               className="nowcard__go"

@@ -19,6 +19,11 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- أشرطة النظام شفافة: التطبيق ملء الشاشة والصفحة بترسم تحت الشريط،
+             فلو الشريط طلع لحظة (immersive مؤقت) بيبان لون الصفحة مش شريط أسود. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:colorAccent">#5B1622</item>
         <item name="colorControlActivated">#5B1622</item>
         <item name="colorControlHighlight">#33D9C08A</item>
@@ -30,5 +35,8 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
