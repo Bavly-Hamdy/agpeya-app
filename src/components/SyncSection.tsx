@@ -34,6 +34,21 @@ const storage = {
 
 const mark = (value: boolean): string => (value ? '✓' : '✗');
 
+/** تفكيك توكن فايربيز: وقت الانتهاء ومعرّف المستخدم — للتشخيص بس. */
+function tokenInfo(token: string | null): { exp: string; uid: string } {
+  if (!token) return { exp: 'none', uid: '—' };
+  try {
+    const part = token.split('.')[1] ?? '';
+    const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as Record<string, unknown>;
+    const exp = typeof json.exp === 'number' ? json.exp * 1000 : 0;
+    const left = Math.round((exp - Date.now()) / 60000);
+    const uid = typeof json.user_id === 'string' ? json.user_id : typeof json.sub === 'string' ? json.sub : '—';
+    return { exp: exp ? (left >= 0 ? `in ${left}m` : `expired ${-left}m`) : 'none', uid };
+  } catch {
+    return { exp: 'unreadable', uid: '—' };
+  }
+}
+
 /** حجم النص المحفوظ بالبايت — للتشخيص بس. */
 function sizeOf(raw: string | null): string {
   if (raw === null) return '0B';
@@ -51,9 +66,17 @@ export function SyncSection() {
   const [tick, setTick] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   /** تشخيص مؤقت: بند «آخر خطوة» و«آخر خطأ» تحت القسم لحد ما السبب يتأكد. */
-  const [diag, setDiag] = useState<{ step: string; requests: number; error: string; local: string; keys: string } | null>(
-    null,
-  );
+  const [diag, setDiag] = useState<{
+    step: string;
+    requests: number;
+    error: string;
+    local: string;
+    keys: string;
+    token: string;
+    uid: string;
+    refreshed: string;
+    path: string;
+  } | null>(null);
 
   if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
 
@@ -106,12 +129,17 @@ export function SyncSection() {
       now: Date.now(),
     });
     setBusy(false);
+    const info = tokenInfo(token);
     setDiag({
       step: outcome.status,
       requests,
       error: outcome.status === 'done' ? (outcome.result.errors[0] ?? '—') : '—',
       local,
       keys: String(outcome.status === 'done' ? outcome.result.keys : 0),
+      token: info.exp,
+      uid: info.uid === '—' ? '—' : `${info.uid.slice(0, 8)}…`,
+      refreshed: token && live.token && token !== live.token ? 'yes' : live.token ? 'no' : 'none',
+      path: `users/${info.uid === '—' ? '<uid>' : info.uid}/data/<key>`,
     });
     refresh();
     if (outcome.status === 'done') {
@@ -173,9 +201,9 @@ export function SyncSection() {
   const diagText = diag
     ? `config ${mark(isSyncConfigured(FIREBASE_CONFIG))} · toggle ${mark(state.enabled)} · signed ${mark(
         state.signedIn,
-      )} · token ${mark(!!session.token)} · step ${diag.step} · req ${diag.requests} · synced ${diag.keys}${
-        diag.error !== '—' ? ` · err ${diag.error}` : ''
-      }\n${diag.local}`
+      )} · token ${mark(!!session.token)} (${diag.token}, refreshed ${diag.refreshed}) · uid ${diag.uid} · step ${
+        diag.step
+      } · req ${diag.requests} · synced ${diag.keys}${diag.error !== '—' ? ` · err ${diag.error}` : ''}\n${diag.local}\npath ${diag.path}`
     : '';
 
   return (
