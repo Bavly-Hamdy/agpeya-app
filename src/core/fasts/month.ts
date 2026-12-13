@@ -21,6 +21,8 @@ export interface FastMonthDay {
   seasonal: string | null;
   /** النهاردة؟ */
   today: boolean;
+  /** صاحبه سجّل إنه صام اليوم ده؟ (سجل شخصي على الجهاز، مش من التقويم) */
+  logged: boolean;
 }
 
 export interface FastMark {
@@ -125,11 +127,12 @@ export function fastMonth(
   month: number,
   todayISO: string,
   marks?: Map<string, FastMark>,
+  logged?: ReadonlySet<string>,
 ): FastMonthDay[] {
   const byDate = new Map(days.map((day) => [day.d, day]));
   const cells: FastMonthDay[] = [];
   for (let i = 0; i < firstWeekday(year, month); i += 1) {
-    cells.push({ date: null, day: null, fast: false, seasonal: null, today: false });
+    cells.push({ date: null, day: null, fast: false, seasonal: null, today: false, logged: false });
   }
   const total = daysInMonth(year, month);
   for (let day = 1; day <= total; day += 1) {
@@ -149,21 +152,28 @@ export function fastMonth(
       fast,
       seasonal: seasonal && SEASONAL_FASTS.includes(seasonal) ? seasonal : null,
       today: iso === todayISO,
+      logged: Boolean(logged?.has(iso)),
     });
   }
   return cells;
 }
 
 /** كام يوم صوم في الشهر، وكام منهم موسمي. */
-export function fastMonthSummary(cells: readonly FastMonthDay[]): { fast: number; seasonal: number } {
+export function fastMonthSummary(cells: readonly FastMonthDay[]): {
+  fast: number;
+  seasonal: number;
+  logged: number;
+} {
   let fast = 0;
   let seasonal = 0;
+  let logged = 0;
   for (const cell of cells) {
     if (!cell.fast) continue;
     fast += 1;
     if (cell.seasonal) seasonal += 1;
+    if (cell.logged) logged += 1;
   }
-  return { fast, seasonal };
+  return { fast, seasonal, logged };
 }
 
 /** الشهر اللي بعده (١٢ → يناير السنة اللي بعدها). */

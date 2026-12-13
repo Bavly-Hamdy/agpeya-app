@@ -16,8 +16,8 @@ export interface FastYearMonth {
   month: number;
   /** خانات الشهر كاملة (مع خانات الأول الفاضية) — نفس شكل شبكة الشهر. */
   cells: FastMonthDay[];
-  /** كام يوم صوم في الشهر، وكام منهم موسمي. */
-  summary: { fast: number; seasonal: number };
+  /** كام يوم صوم في الشهر، وكام منهم موسمي، وكام منهم صاحبه سجّل إنه صامه. */
+  summary: { fast: number; seasonal: number; logged: number };
   /** الشهر فيه صوم موسمي؟ (بيتلوّن اسمه في الخريطة). */
   seasonal: boolean;
   /** الشهر فيه النهاردة؟ */
@@ -27,8 +27,8 @@ export interface FastYearMonth {
 export interface FastYearMap {
   year: number;
   months: FastYearMonth[];
-  /** إجمالي أيام الصوم في السنة، ومنهم الموسمي. */
-  summary: { fast: number; seasonal: number };
+  /** إجمالي أيام الصوم في السنة، ومنهم الموسمي، ومنهم اللي اتسجل. */
+  summary: { fast: number; seasonal: number; logged: number };
   /** عدد الشهور اللي فيهم صوم موسمي. */
   seasonalMonths: number;
 }
@@ -42,17 +42,20 @@ export function fastYearMap(
   year: number,
   todayISO: string,
   marks?: Map<string, FastMark>,
+  logged?: ReadonlySet<string>,
 ): FastYearMap {
   const months: FastYearMonth[] = [];
   let fast = 0;
   let seasonalDays = 0;
+  let loggedDays = 0;
   let seasonalMonths = 0;
   for (let month = 1; month <= 12; month += 1) {
-    const cells = fastMonth(days, year, month, todayISO, marks);
+    const cells = fastMonth(days, year, month, todayISO, marks, logged);
     const summary = fastMonthSummary(cells);
     const hasSeasonal = summary.seasonal > 0;
     fast += summary.fast;
     seasonalDays += summary.seasonal;
+    loggedDays += summary.logged;
     if (hasSeasonal) seasonalMonths += 1;
     months.push({
       year,
@@ -63,7 +66,7 @@ export function fastYearMap(
       current: cells.some((cell) => cell.today),
     });
   }
-  return { year, months, summary: { fast, seasonal: seasonalDays }, seasonalMonths };
+  return { year, months, summary: { fast, seasonal: seasonalDays, logged: loggedDays }, seasonalMonths };
 }
 
 /** السنة دي في التقويم المحمّل؟ (أول وآخر يوم منها موجودين) */

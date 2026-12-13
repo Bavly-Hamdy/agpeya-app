@@ -901,6 +901,26 @@ html[data-theme='dark'] .fasts__month-nav {
   font-weight: 600;
 }
 
+.fasts__month-cell--logged {
+  position: relative;
+}
+
+.fasts__month-cell--logged::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background-color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__month-cell--logged::after {
+  background-color: var(--gold-bright);
+}
+
 .fasts__month-cell--today {
   outline: 1.5px solid var(--gold-ink);
   outline-offset: -1.5px;
@@ -1062,6 +1082,25 @@ html[data-theme='dark'] .fasts__year-cell--empty {
 
 html[data-theme='dark'] .fasts__year-cell--fast {
   background-color: rgba(230, 200, 143, 0.42);
+}
+
+.fasts__year-cell--logged {
+  background-color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__year-cell--logged {
+  background-color: var(--gold-bright);
+}
+
+.fasts__year-logged {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__year-logged {
+  color: var(--gold-bright);
 }
 
 .fasts__year-cell--today {

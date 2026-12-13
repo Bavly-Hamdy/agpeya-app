@@ -687,6 +687,39 @@ test('سجل الصوم: تسجيل وشيل ومستقبل مرفوض', () => {
   assert.equal(fastLog.countLogged(state, '2026-11-01', '2026-11-30'), 0);
 });
 
+
+test('السجل على الخريطة: الشبكة بتعلّم المتسجل والملخص بيعدّه', () => {
+  const runs = fasts.fastRuns(REAL_DAYS, '2026-12-13');
+  const marks = fastMonth.fastMarks(REAL_DAYS, runs);
+  const december = fastMonth.fastMonth(REAL_DAYS, 2026, 12, '2026-12-13', marks);
+  const fastDays = december.filter((cell) => cell.fast).map((cell) => cell.date);
+  assert.ok(fastDays.length > 0);
+  const logged = new Set([fastDays[0], fastDays[1], '2026-12-02']); // آخر يوم مش صوم
+  const withLog = fastMonth.fastMonth(REAL_DAYS, 2026, 12, '2026-12-13', marks, logged);
+  assert.equal(withLog.filter((cell) => cell.logged).length, 2); // الصوم المتسجل بس
+  assert.equal(fastMonth.fastMonthSummary(withLog).logged, 2);
+  // من غير السجل، مفيش خانات متعلمة
+  assert.equal(december.filter((cell) => cell.logged).length, 0);
+});
+
+test('السجل على الخريطة: ملخص السنة بيعدّ المتسجل في كل الشهور', () => {
+  const runs = fasts.fastRuns(REAL_DAYS, '2026-12-13');
+  const marks = fastMonth.fastMarks(REAL_DAYS, runs);
+  const map = fastYear.fastYearMap(REAL_DAYS, 2026, '2026-12-13', marks);
+  const picked = [];
+  for (const month of map.months) {
+    for (const cell of month.cells) {
+      if (cell.fast && cell.date && picked.length < 5) picked.push(cell.date);
+    }
+  }
+  const logged = new Set([...picked, '2026-05-01']); // يوم مش صوم ما بيتعدّش
+  const withLog = fastYear.fastYearMap(REAL_DAYS, 2026, '2026-12-13', marks, logged);
+  assert.equal(withLog.summary.logged, 5);
+  assert.equal(withLog.summary.fast, map.summary.fast); // الصوم نفسه ما اتغيرش
+  const total = withLog.months.reduce((sum, month) => sum + month.summary.logged, 0);
+  assert.equal(total, withLog.summary.logged);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

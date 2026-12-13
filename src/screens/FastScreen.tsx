@@ -82,9 +82,11 @@ export function FastScreen() {
   // السنة الجاية بس — وإلا أول السنة يطلع ناقص.
   const everyRun = useMemo(() => fastRuns(calendar, isoDate(today)), [calendar, today]);
   const marks = useMemo(() => fastMarks(calendar, everyRun), [calendar, everyRun]);
+  // السجل الشخصي كـSet عشان الخريطة والشبكة يعلّموا الأيام اللي صاحبها سجّلها.
+  const loggedDays = useMemo(() => new Set(fastLog.days), [fastLog]);
   const monthCells = useMemo(
-    () => fastMonth(calendar, monthView.year, monthView.month, isoDate(today), marks),
-    [calendar, monthView, today, marks],
+    () => fastMonth(calendar, monthView.year, monthView.month, isoDate(today), marks, loggedDays),
+    [calendar, monthView, today, marks, loggedDays],
   );
   const monthSummary = fastMonthSummary(monthCells);
   const selectedLine = useMemo(() => {
@@ -120,8 +122,8 @@ export function FastScreen() {
   const yearMap = useMemo(() => {
     const year = today.getFullYear();
     if (!yearCovered(calendar, year)) return null;
-    return fastYearMap(calendar, year, isoDate(today), marks);
-  }, [calendar, today, marks]);
+    return fastYearMap(calendar, year, isoDate(today), marks, loggedDays);
+  }, [calendar, today, marks, loggedDays]);
   const monthShort = useMemo(() => {
     const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { month: 'short' });
     return Array.from({ length: 12 }, (_, index) => format.format(new Date(2024, index, 1)));
@@ -290,6 +292,7 @@ export function FastScreen() {
                     'fasts__month-cell',
                     cell.fast ? 'fasts__month-cell--fast' : '',
                     cell.today ? 'fasts__month-cell--today' : '',
+                    cell.logged ? 'fasts__month-cell--logged' : '',
                     selectedDay === cell.date ? 'fasts__month-cell--picked' : '',
                   ]
                     .filter(Boolean)
@@ -351,6 +354,7 @@ export function FastScreen() {
                         className={[
                           'fasts__year-cell',
                           cell.fast ? 'fasts__year-cell--fast' : '',
+                          cell.logged && cell.fast ? 'fasts__year-cell--logged' : '',
                           cell.today ? 'fasts__year-cell--today' : '',
                         ]
                           .filter(Boolean)
@@ -370,6 +374,15 @@ export function FastScreen() {
               months: formatNumber(yearMap.seasonalMonths, language),
             })}
           </p>
+          {yearMap.summary.logged > 0 ? (
+            <p className="fasts__year-logged">
+              {t('fastsYearLogged', {
+                n: formatNumber(yearMap.summary.logged, language),
+                fast: formatNumber(yearMap.summary.fast, language),
+                year: formatNumber(yearMap.year, language),
+              })}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
