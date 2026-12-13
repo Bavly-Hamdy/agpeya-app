@@ -44,6 +44,10 @@ export function FastScreen() {
     };
   }, [today]);
 
+  // التقويم بيوصل على مرحلتين: سنة النهاردة الأول، وبعدها اللي بعدها. طول الصوم
+  // مش معروف غير لما السنتين يوصلوا — قبل كده بنقول اليوم الكام بس، عشان ما
+  // نكتبش طول صوم ناقص على الشاشة.
+  const complete = calendar.length > 400;
   const runs = useMemo(
     () => fastsForScreen(fastRuns(calendar, isoDate(today))),
     [calendar, today],
@@ -69,21 +73,25 @@ export function FastScreen() {
               <h2 className="fasts__name">{localizedText(run.label, language)}</h2>
               <p className="fasts__badge">
                 {active
-                  ? t('fastsDayOf', {
-                      n: formatNumber(run.dayNumber ?? 0, language),
-                      total: formatNumber(run.days, language),
-                    })
+                  ? complete
+                    ? t('fastsDayOf', {
+                        n: formatNumber(run.dayNumber ?? 0, language),
+                        total: formatNumber(run.days, language),
+                      })
+                    : t('fastsDayOnly', { n: formatNumber(run.dayNumber ?? 0, language) })
                   : t('fastsStartsIn', { n: formatNumber(run.daysUntil ?? 0, language) })}
               </p>
             </div>
 
-            {active ? (
+            {active && complete ? (
               <>
                 <ProgressBar value={ratio} className="progress--hairline" label={t('fastsProgress')} />
                 <p className="fasts__left">
                   {t('fastsLeft', { n: formatNumber(run.remaining ?? 0, language) })}
                 </p>
               </>
+            ) : active ? (
+              <p className="fasts__left">{t('fastsLoading')}</p>
             ) : (
               <p className="fasts__left">
                 {t('fastsDates', { from: formatDate(run.start, language), to: formatDate(run.end, language) })}

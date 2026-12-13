@@ -503,6 +503,38 @@ test('شاشة الأصوام: الشغال الأول وبعده الجاي', (
   assert.deepEqual(upcoming.slice(0, 1), ['2026-12-07']);
 });
 
+test('البرامون بياخد بدايته من يوم العيد زي شاشة «الجاي»', () => {
+  // البيانات بتحط البرامون ٣ أيام (١٦–١٨ يناير)، والعيد ١٩ يناير ٢٠٢٧ (تلات).
+  const paramoun = [
+    dayRow('2027-01-16', 'Theophany Paramoun'),
+    dayRow('2027-01-17', 'Theophany Paramoun'),
+    dayRow('2027-01-18', 'Theophany Paramoun'),
+    { ...dayRow('2027-01-19', null), ce: [['Epiphany', 'lordlyFeast']] },
+  ];
+  const runs = fasts.fastRuns(paramoun, '2026-12-13');
+  const run = runs.find((item) => item.key === 'Theophany Paramoun');
+  assert.equal(run.start, '2027-01-18');
+  assert.equal(run.end, '2027-01-18');
+  assert.equal(run.days, 1);
+  assert.equal(run.daysUntil, 36);
+});
+
+test('الصوم الكبير سلسلة واحدة حتى لو الجمعة العظيمة جوّاه', () => {
+  const lent = [
+    dayRow('2027-03-08', 'Great Lent'),
+    dayRow('2027-03-09', 'Great Lent'),
+    dayRow('2027-03-10', 'Good Friday'),
+    dayRow('2027-03-11', 'Great Lent'),
+  ];
+  const runs = fasts.fastRuns(lent, '2027-03-01');
+  const big = runs.filter((run) => run.key === 'Great Lent');
+  assert.equal(big.length, 1);
+  assert.equal(big[0].start, '2027-03-08');
+  assert.equal(big[0].end, '2027-03-11');
+  assert.equal(big[0].days, 4);
+  assert.ok(!runs.some((run) => run.key === 'Good Friday'));
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

@@ -8,6 +8,7 @@
  */
 import { FASTS } from '../liturgy/labels';
 import type { LiturgyDay, Localized } from '../liturgy';
+import { paramounLength } from '../today/upcoming';
 
 /** الأصوام الموسمية اللي ليها بداية ونهاية. */
 export const SEASONAL_FASTS: readonly string[] = [
@@ -47,6 +48,20 @@ function daysBetween(fromISO: string, toISO: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
+/**
+ * «الجمعة العظيمة» جوّه الصوم الكبير مش صوم لوحده: بنحسبها من أيام الصوم
+ * الكبير عشان الصوم يطلع سلسلة واحدة (٥٥ يوم) مش قطعتين.
+ */
+function seasonKey(name: string): string {
+  return name === 'Good Friday' ? 'Great Lent' : name;
+}
+
+function shiftISO(iso: string, deltaDays: number): string {
+  const time = Date.parse(`${iso}T00:00:00Z`);
+  if (!Number.isFinite(time)) return iso;
+  return new Date(time + deltaDays * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** بيجمّع أيام الصوم المتتالية اللي بنفس الاسم في «صوم» واحد. */
 export function fastRuns(days: readonly LiturgyDay[], todayISO: string): FastRun[] {
   const sorted = [...days]
@@ -55,14 +70,29 @@ export function fastRuns(days: readonly LiturgyDay[], todayISO: string): FastRun
 
   const runs: { key: string; start: string; end: string; count: number }[] = [];
   for (const day of sorted) {
-    const key = day.f;
-    if (!key || !SEASONAL_FASTS.includes(key)) continue;
+    const name = day.f;
+    if (!name || !SEASONAL_FASTS.includes(name)) continue;
+    const key = seasonKey(name);
     const last = runs[runs.length - 1];
     if (last && last.key === key && daysBetween(last.end, day.d) === 1) {
       last.end = day.d;
       last.count += 1;
     } else {
       runs.push({ key, start: day.d, end: day.d, count: 1 });
+    }
+  }
+
+  // البرامون: البيانات بتحطه ٣ أيام دايمًا، والطقس إنه يوم قبل العيد، ويومين لو
+  // العيد يوم حد، وتلاتة لو العيد يوم الاتنين. بنحسب بدايته من يوم العيد نفسه —
+  // نفس القاعدة اللي شاشة «الجاي» بتستخدمها، عشان الشاشتين ما يتناقضوش.
+  for (const run of runs) {
+    if (!run.key.endsWith('Paramoun')) continue;
+    const feast = shiftISO(run.end, 1);
+    const length = paramounLength(feast);
+    const start = shiftISO(feast, -length);
+    if (start > run.start) {
+      run.count -= daysBetween(run.start, start);
+      run.start = start;
     }
   }
 
@@ -92,7 +122,7 @@ export function fastRuns(days: readonly LiturgyDay[], todayISO: string): FastRun
  * اللي يهم الشاشة: الصوم الشغال دلوقتي (لو فيه)، وبعده أقرب صومين جايين.
  * الصوم الشغال بياخد الأولوية دايمًا.
  */
-export function fastsForScreen(runs: readonly FastRun[], upcomingCount = 2): FastRun[] {
+export function fastsForScreen(runs: readonly FastRun[], upcomingCount = 3): FastRun[] {
   const active = runs.filter((run) => run.state === 'active');
   const upcoming = runs
     .filter((run) => run.state === 'upcoming')
