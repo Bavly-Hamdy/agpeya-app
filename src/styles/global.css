@@ -2693,9 +2693,15 @@ html[data-theme='dark'] .search__mark {
 
 .share__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-2);
   padding: var(--s-3) var(--pad) calc(var(--s-4) + var(--safe-bottom));
   border-top: var(--hairline) solid var(--rule-2);
+}
+
+/* أزرار المشاركة بتتقاسم العرض بالتساوي، ولو ضاقت الشاشة بتنزل سطر تحتيها بالكامل. */
+.share__actions .btn {
+  flex: 1 1 auto;
 }
 
 /* ------------------------------------------------------------- 21. المفضلة */

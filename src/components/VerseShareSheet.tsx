@@ -7,6 +7,7 @@ import { renderVerseImage, shareImage, downloadBlob, VERSE_FORMATS } from '../pl
 import { useSettings } from '../state/AppState';
 import type { VerseImageInput, VerseImageFormat } from '../platform/share';
 import { saveImageToGallery, shareImageFile } from '../platform/gallery';
+import { copyText } from '../platform/textShare';
 
 type SheetState =
   | { status: 'loading' }
@@ -104,6 +105,17 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
     setStatus(t('shareSaveFailed'));
   };
 
+  // مشاركة الكلام نفسه: ناس كتير بتحب تلصق النص في واتساب أو ملاحظاتها بدل
+  // صورة. النسخ بيشتغل من غير أي شبكة.
+  const copy = async () => {
+    if (!input) return;
+    const text = [input.text.trim(), input.reference ? `— ${input.reference}` : '']
+      .filter(Boolean)
+      .join('\n\n');
+    const ok = await copyText(text);
+    setStatus(ok ? t('shareCopied') : t('shareFailed'));
+  };
+
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={t('shareTitle')}>
       <div className="sheet__panel share" ref={panelRef} tabIndex={-1}>
@@ -161,6 +173,9 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
               </button>
             </>
           ) : null}
+          <button type="button" className="btn" onClick={() => void copy()}>
+            {t('shareCopyText')}
+          </button>
           <button type="button" className="btn" onClick={onClose}>
             {t('close')}
           </button>

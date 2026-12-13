@@ -250,6 +250,9 @@ export function PlanScreen() {
       </section>
 
       <footer className="today__notes">
+        <button type="button" className="btn plan__year" onClick={() => navigate({ name: 'year' })}>
+          {t('yearOpen')}
+        </button>
         <p>{t('planLogNote', { n: readingDaysThisYear(reading.events, today.getFullYear()) })}</p>
         <p>{t('planAdjustNote')}</p>
       </footer>

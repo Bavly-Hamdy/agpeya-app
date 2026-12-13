@@ -19,6 +19,7 @@ const entries = {
   notes: 'src/core/marks/exportNotes.ts',
   heading: 'src/core/settings/headingScale.ts',
   weekly: 'src/core/plan/weekly.ts',
+  yearly: 'src/core/plan/yearly.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -33,6 +34,7 @@ const cert = await import(path.join(out, 'cert.mjs'));
 const notes = await import(path.join(out, 'notes.mjs'));
 const heading = await import(path.join(out, 'heading.mjs'));
 const weekly = await import(path.join(out, 'weekly.mjs'));
+const yearly = await import(path.join(out, 'yearly.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -161,6 +163,65 @@ test('ملخص الأسبوع بيسيب الأيام القديمة بره ال
   const summary = weekly.summarizeWeek(state, new Date(2026, 11, 13));
   assert.equal(summary.days, 0);
   assert.equal(summary.sections, 0);
+});
+
+test('ملخص السنة بيعدّ الشهور كلها ١٢', () => {
+  const summary = yearly.summarizeYear([], [], new Date(2026, 11, 13));
+  assert.equal(summary.months.length, 12);
+  assert.equal(summary.months[1].days.length, 28);
+  assert.equal(summary.months[11].days.length, 31);
+});
+test('اليوم بيتحسب مرة واحدة مهما كان فيه أقسام', () => {
+  const at = new Date(2026, 11, 13, 9, 0).toISOString();
+  const summary = yearly.summarizeYear([
+    { hourId: 'prime', sectionIndex: 0, at },
+    { hourId: 'prime', sectionIndex: 1, at },
+    { hourId: 'vespers', sectionIndex: 0, at },
+  ], [], new Date(2026, 11, 13));
+  assert.equal(summary.daysRead, 1);
+  assert.equal(summary.months[11].daysRead, 1);
+  assert.equal(summary.months[11].days[12].read, true);
+});
+test('أطول سلسلة = ٣ أيام ورا بعض', () => {
+  const day = (d) => ({ hourId: 'prime', sectionIndex: 0, at: new Date(2026, 11, d, 8, 0).toISOString() });
+  const summary = yearly.summarizeYear([day(1), day(2), day(3), day(7)], [], new Date(2026, 11, 13));
+  assert.equal(summary.longestStreak, 3);
+  assert.equal(summary.daysRead, 4);
+});
+test('السلسلة الحالية بتقف عند النهاردة', () => {
+  const day = (d) => ({ hourId: 'prime', sectionIndex: 0, at: new Date(2026, 11, d, 8, 0).toISOString() });
+  const summary = yearly.summarizeYear([day(12), day(13)], [], new Date(2026, 11, 13));
+  assert.equal(summary.currentStreak, 2);
+});
+test('النهاردة لسه ما اتقريتش = السلسلة بتتحسب لحد إمبارح', () => {
+  const day = (d) => ({ hourId: 'prime', sectionIndex: 0, at: new Date(2026, 11, d, 8, 0).toISOString() });
+  assert.equal(yearly.summarizeYear([day(11), day(12)], [], new Date(2026, 11, 13)).currentStreak, 2);
+  assert.equal(yearly.summarizeYear([day(10)], [], new Date(2026, 11, 13)).currentStreak, 0);
+});
+test('أقوى شهر = الشهر اللي فيه أكتر أيام', () => {
+  const day = (m, d) => ({ hourId: 'prime', sectionIndex: 0, at: new Date(2026, m, d, 8, 0).toISOString() });
+  const summary = yearly.summarizeYear([day(2, 1), day(2, 2), day(2, 3), day(5, 1)], [], new Date(2026, 11, 13));
+  assert.equal(summary.bestMonth, 2);
+});
+test('سجل الخطة بيتحسب مع أحداث القارئ', () => {
+  const summary = yearly.summarizeYear([], [{ date: '2026-03-04', done: true }, { date: '2026-03-05', done: false }], new Date(2026, 11, 13));
+  assert.equal(summary.daysRead, 1);
+  assert.equal(summary.months[2].daysRead, 1);
+});
+test('سنة فاضية: صفر وnull من غير كسر', () => {
+  const summary = yearly.summarizeYear([], [], new Date(2026, 11, 13));
+  assert.equal(summary.daysRead, 0);
+  assert.equal(summary.bestMonth, null);
+  assert.equal(summary.longestStreak, 0);
+  assert.equal(summary.currentStreak, 0);
+});
+test('أحداث سنة تانية مابتتحسبش', () => {
+  const summary = yearly.summarizeYear(
+    [{ hourId: 'prime', sectionIndex: 0, at: new Date(2025, 11, 13, 8, 0).toISOString() }],
+    [{ date: '2024-01-01', done: true }],
+    new Date(2026, 11, 13),
+  );
+  assert.equal(summary.daysRead, 0);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

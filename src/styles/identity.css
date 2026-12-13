@@ -1649,3 +1649,71 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
   color: var(--gold-ink);
   text-decoration: underline;
 }
+
+/* شاشة سنة القراءة: شريط ٣١ مربّع لكل شهر، المليان = يوم فيه قراءة. */
+.year__value {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-s);
+  color: var(--ink);
+}
+
+.year__months {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+}
+
+.year__month {
+  display: grid;
+  gap: 6px;
+}
+
+.year__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+}
+
+.year__name {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.year__count {
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+.year__days {
+  display: grid;
+  grid-template-columns: repeat(31, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.year__day {
+  aspect-ratio: 1 / 1;
+  border-radius: 2px;
+  background: var(--rule-2);
+  opacity: 0.55;
+}
+
+.year__day.is-on {
+  background: var(--gold);
+  opacity: 1;
+}
+
+.year__day.is-blank {
+  background: none;
+}
+
+.year__day.is-today {
+  outline: 1px solid var(--gold-ink);
+  outline-offset: 1px;
+}
+
+.plan__year {
+  margin: 0 0 var(--s-3);
+}
