@@ -20,6 +20,8 @@ const entries = {
   heading: 'src/core/settings/headingScale.ts',
   weekly: 'src/core/plan/weekly.ts',
   yearly: 'src/core/plan/yearly.ts',
+  markfilter: 'src/core/marks/filter.ts',
+  backup: 'src/core/backup/backup.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -35,6 +37,8 @@ const notes = await import(path.join(out, 'notes.mjs'));
 const heading = await import(path.join(out, 'heading.mjs'));
 const weekly = await import(path.join(out, 'weekly.mjs'));
 const yearly = await import(path.join(out, 'yearly.mjs'));
+const markfilter = await import(path.join(out, 'markfilter.mjs'));
+const backup = await import(path.join(out, 'backup.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -222,6 +226,54 @@ test('أحداث سنة تانية مابتتحسبش', () => {
     new Date(2026, 11, 13),
   );
   assert.equal(summary.daysRead, 0);
+});
+
+const fieldsOf = (quote, note, hourName, sectionTitle) => ({ quote, note, hourName, sectionTitle });
+
+test('البحث في التحديدات بيلاقي الكلمة من غير تشكيل', () => {
+  assert.equal(markfilter.markMatches('الرحمه', fieldsOf('اَلرَّحْمَةُ وَالسَّلَامُ', '', 'صلاة باكر', 'المزمور')), true);
+});
+test('البحث في التحديدات بيلاقي الملاحظة', () => {
+  assert.equal(markfilter.markMatches('توبه', fieldsOf('نص', 'ملاحظة عن التوبة', 'صلاة باكر', '')), true);
+});
+test('البحث بيلاقي اسم الساعة', () => {
+  assert.equal(markfilter.markMatches('الغروب', fieldsOf('نص', '', 'صلاة الغروب', '')), true);
+});
+test('كلمة مش موجودة مابتطابقش', () => {
+  assert.equal(markfilter.markMatches('صليب', fieldsOf('نص عادي', 'ملاحظة', 'صلاة باكر', 'المزمور')), false);
+});
+test('بحث فاضي بيرجّع كل حاجة', () => {
+  const items = [1, 2, 3];
+  assert.deepEqual(markfilter.filterMarks(items, '   ', () => fieldsOf('', '', '', '')), items);
+});
+test('فلتر التحديدات بيرجّع المطابق بس', () => {
+  const items = [
+    { id: 'a', ...fieldsOf('يارب ارحمني', '', 'صلاة باكر', '') },
+    { id: 'b', ...fieldsOf('قدوس قدوس', 'ملاحظة', 'صلاة الغروب', '') },
+  ];
+  assert.deepEqual(markfilter.filterMarks(items, 'قدوس', (item) => item).map((item) => item.id), ['b']);
+});
+
+test('النسخة الاحتياطية بترجع زي ما طلعت', async () => {
+  const store = new Map([
+    ['agpeya.marks.v1', JSON.stringify([{ id: 'm1', quote: 'نص', note: 'ملاحظة' }])],
+    ['agpeya.tasbeha.v1', JSON.stringify({ count: 33, cycles: 2 })],
+  ]);
+  const storage = {
+    getItem: async (key) => (store.has(key) ? store.get(key) : null),
+    setItem: async (key, value) => { store.set(key, value); },
+  };
+  const { text, summary } = await backup.createBackup(storage, '1.11.15', 56);
+  assert.equal(summary.marks, 1);
+  const parsed = backup.parseBackup(text);
+  assert.equal(parsed.status, 'ok');
+  assert.equal(parsed.keys['agpeya.marks.v1'], store.get('agpeya.marks.v1'));
+  assert.equal(parsed.summary.notes, 1);
+});
+test('ملف غريب بيترفض كله مش نصه', () => {
+  assert.equal(backup.parseBackup('{"format":"other","keys":{}}').status, 'wrong-format');
+  assert.equal(backup.parseBackup('مش JSON').status, 'unreadable');
+  assert.equal(backup.parseBackup('{"format":"agpeya.backup.v1","keys":{}}').status, 'empty');
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

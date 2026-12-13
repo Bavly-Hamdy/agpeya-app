@@ -1717,3 +1717,17 @@ html[data-theme='dark'] .toggle.is-on .toggle__knob {
 .plan__year {
   margin: 0 0 var(--s-3);
 }
+
+/* البحث في التحديدات: نفس خط البحث بتاع الشاشة العامة، بمسافة أصغر. */
+.favorites__search {
+  margin-top: var(--s-3);
+  font-size: var(--fs-body);
+}
+
+.favorites__nomatch {
+  padding: var(--s-4) 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  list-style: none;
+}

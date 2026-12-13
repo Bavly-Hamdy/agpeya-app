@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { HOUR_IDS, displayDigits, formatDate, formatNumber, getHourSummary, localizedText } from '../core';
 import { shorten } from '../core/today/verse';
 import { MAX_MARKS } from '../core/marks/store';
+import { filterMarks } from '../core/marks/filter';
 import type { Mark } from '../core/marks/store';
 import { AppHeader } from '../components/AppHeader';
 import { NoteSheet } from '../components/NoteSheet';
@@ -29,6 +30,8 @@ export function FavoritesScreen() {
   const [shareName, setShareName] = useState('agpeya-mark.png');
   // قايمة «⋯» لكل سطر: بتفتح زراير المشاركة النصية والمسح بعيد عن الأزرار الأساسية.
   const [moreOpen, setMoreOpen] = useState<string | null>(null);
+  // البحث بين التحديدات والملاحظات: القايمة بتكبر مع الوقت، والبحث بيوصل للسطر على طول.
+  const [query, setQuery] = useState('');
 
   // ترتيب الكتاب: الساعة زي ما هي في الأجبية، وبعدها القسم والفقرة.
   // التحديد الجديد بيروح مكانه في الصلاة، مش فوق القايمة.
@@ -43,6 +46,19 @@ export function FavoritesScreen() {
       }),
     [marks],
   );
+
+  const visible = useMemo(() => {
+    const nameOf = (hourId: Mark['hourId']) => {
+      const summary = getHourSummary(hourId);
+      return summary ? localizedText(summary.name, language) : '';
+    };
+    return filterMarks(ordered, query, (mark) => ({
+      quote: mark.quote,
+      note: mark.note ?? '',
+      hourName: nameOf(mark.hourId),
+      sectionTitle: mark.sectionTitle[language] ?? mark.sectionTitle.ar ?? '',
+    }));
+  }, [ordered, query, language]);
 
   const countLabel =
     marks.length === 1
@@ -64,6 +80,32 @@ export function FavoritesScreen() {
 
       <p className="favorites__lead">{t('marksLead')}</p>
 
+      {marks.length > 1 ? (
+        <input
+          className="search__field favorites__search"
+          type="search"
+          inputMode="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder={t('marksSearchPlaceholder')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label={t('marksSearchPlaceholder')}
+        />
+      ) : null}
+
+      {query.trim() && marks.length > 0 ? (
+        <p className="search__meta" role="status">
+          {visible.length === 0
+            ? t('marksSearchNoMatch')
+            : t('marksSearchResults', {
+                n: formatNumber(visible.length, language),
+                total: formatNumber(marks.length, language),
+              })}
+        </p>
+      ) : null}
+
       {status ? (
         <p className="favorites__status" role="status">
           {status}
@@ -79,7 +121,7 @@ export function FavoritesScreen() {
         </div>
       ) : (
         <ul className="favorites">
-          {ordered.map((mark) => {
+          {visible.map((mark) => {
             const summary = getHourSummary(mark.hourId);
             const hourName = summary ? localizedText(summary.name, language) : '';
             const sectionTitle = mark.sectionTitle[language] ?? mark.sectionTitle.ar ?? '';
