@@ -41,6 +41,9 @@ export function DayScreen() {
   const [activeLine, setActiveLine] = useState({ sectionIndex: 0, paragraphIndex: 0 });
   const [status, setStatus] = useState<string | null>(null);
   const [restoredTitle, setRestoredTitle] = useState<string | null>(null);
+  /** كام ساعة من الثمان متعروضة في الصفحة دلوقتي. الباقي بيتعرض وإنت نازل. */
+  const [mounted, setMounted] = useState(1);
+  const moreRef = useRef<HTMLDivElement | null>(null);
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
   const offsetsRef = useRef<number[]>([]);
@@ -49,6 +52,7 @@ export function DayScreen() {
   useEffect(() => {
     let alive = true;
     setState({ status: 'loading' });
+    setMounted(1);
     Promise.all(HOUR_IDS.map((id: HourId) => loadHour(id)))
       .then((hours) => {
         if (alive) setState({ status: 'ready', hours });
@@ -120,6 +124,12 @@ export function DayScreen() {
     restoredRef.current = true;
     const saved = Math.min(dayRead.index, entries.length - 1);
     setActive(saved);
+    // لازم الساعة اللي فيها موضع القراءة تكون متعروضة قبل ما ننزل عليها.
+    const savedHourId = entries[saved]?.hour.id;
+    const savedHourIndex = savedHourId
+      ? state.hours.findIndex((hour) => hour.id === savedHourId)
+      : 0;
+    setMounted((current) => Math.max(current, savedHourIndex + 1));
     let cancelled = false;
     const apply = () => {
       if (cancelled) return;
@@ -177,6 +187,56 @@ export function DayScreen() {
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [state, computeActive, measure, save, entries.length, currentLine]);
+
+  // تحميل تدريجي: الساعة اللي بعدها بتتعرض لما تقرب من آخر الصفحة،
+  // عشان شاشة ورد اليوم ما تبنيش الثمان ساعات مرة واحدة في DOM.
+  useEffect(() => {
+    if (state.status !== 'ready' || mounted >= state.hours.length) return;
+    const node = moreRef.current;
+    if (!node) {
+      setMounted(state.hours.length);
+      return;
+    }
+    // بنقيس المسافة بنفسنا بدل ما نعتمد على IntersectionObserver لوحده،
+    // لأن بعض نسخ الويب فيو القديمة بتبلّغ متأخر أو ما بتبلّغش خالص.
+    const near = () => node.getBoundingClientRect().top - window.innerHeight < 900;
+    const bump = () => {
+      if (!near()) return;
+      setMounted((current) => Math.min(current + 1, state.hours.length));
+    };
+    const onScroll = () => bump();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const timer = window.setInterval(bump, 400);
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (items) => {
+          if (items.some((item) => item.isIntersecting)) bump();
+        },
+        { rootMargin: '900px 0px' },
+      );
+      observer.observe(node);
+    }
+    bump();
+    // شبكة أمان: لو المستخدم واقف مكانه، الساعات الباقية بتتبني واحدة واحدة
+    // على مهله بعد أول رسم، فالشاشة بتفتح بسرعة وما بتتعلقش في النص.
+    const idle = window.setTimeout(() => {
+      setMounted((current) => Math.min(current + 1, state.hours.length));
+    }, 700);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearInterval(timer);
+      window.clearTimeout(idle);
+      if (observer) observer.disconnect();
+    };
+  }, [state, mounted]);
+
+  // كل ما ساعة جديدة تتعرض، الأطوال بتتغيّر فلازم نقيس تاني.
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const timer = window.setTimeout(measure, 60);
+    return () => window.clearTimeout(timer);
+  }, [mounted, state, measure]);
 
   useEffect(() => {
     if (!restoredTitle) return;
@@ -284,7 +344,7 @@ export function DayScreen() {
             >
               {t('dayCopyAll')}
             </button>
-            {state.hours.map((hour) => {
+            {state.hours.slice(0, mounted).map((hour) => {
               const firstGlobal = entries.find((entry) => entry.hour.id === hour.id)?.global ?? 0;
               return (
                 <section className="day-hour" key={hour.id} aria-labelledby={`day-hour-${hour.id}`}>
@@ -318,6 +378,9 @@ export function DayScreen() {
                 </section>
               );
             })}
+            {mounted < state.hours.length ? (
+              <div className="day__more" ref={moreRef} aria-hidden="true" />
+            ) : null}
           </div>
 
           <footer className="reader-end">

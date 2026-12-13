@@ -666,3 +666,8 @@
   font-family: var(--font-ui);
   font-size: var(--fs-label);
 }
+
+/* ورد اليوم كامل: نقطة التحميل التدريجي للساعة اللي بعدها. */
+.day__more {
+  height: 1px;
+}
