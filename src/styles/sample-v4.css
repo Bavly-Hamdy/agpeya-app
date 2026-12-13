@@ -783,7 +783,8 @@ html[data-theme='dark'] .fasts__name {
 
 .fasts__badge {
   font-family: var(--font-ui);
-  font-size: var(--fs-caption);
+  /* ١٣px مش ١١: الأرقام العربي-هندي ٤ و٣ بيتلخبطوا تحت الـ١٣. */
+  font-size: 13px;
   color: var(--gold-ink);
 }
 

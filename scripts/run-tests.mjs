@@ -902,6 +902,24 @@ test('هدف الصوم الشخصي', () => {
   assert.equal(fastGoal.goalProgress(0, 3).target, 1);
 });
 
+test('طول كل صوم = التواريخ المعروضة', () => {
+  // نفس قاعدة المستخدم: (النهاية − البداية + ١) لازم يساوي العدد المعروض،
+  // واليوم الحالي + الباقي لازم يساوي نفس العدد.
+  const span = (from, to) =>
+    Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+  for (const today of ['2026-12-13', '2027-03-01', '2027-08-20', '2028-01-03']) {
+    const runs = fasts.fastRuns(CAL, today);
+    for (const run of runs) {
+      const expected = span(run.start, run.end) + 1;
+      assert.equal(run.days, expected, `${run.key} ${run.start}..${run.end}`);
+      if (run.state === 'active') {
+        assert.equal((run.dayNumber ?? 0) + (run.remaining ?? 0), run.days, `${run.key} اليوم + الباقي`);
+        assert.ok(run.days >= 1);
+      }
+    }
+  }
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

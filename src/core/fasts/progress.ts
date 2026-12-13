@@ -154,14 +154,17 @@ export function fastRuns(days: readonly LiturgyDay[], todayISO: string): FastRun
     const active = startedBefore && endsAfter;
     const upcoming = daysBetween(todayISO, run.start) > 0;
     const dayNumber = active ? daysBetween(run.start, todayISO) + 1 : null;
+    // طول الصوم من التواريخ المعروضة نفسها، عشان الرقم ما يختلفش عن السطر اللي
+    // تحته لو القواعد الطقسية حرّكت البداية أو النهاية.
+    const length = daysBetween(run.start, run.end) + 1;
     return {
       key: run.key,
       label: FASTS[run.key] ?? { ar: run.key, en: run.key },
       start: run.start,
       end: run.end,
-      days: run.count,
+      days: length,
       dayNumber,
-      remaining: active && dayNumber !== null ? run.count - dayNumber : null,
+      remaining: active && dayNumber !== null ? length - dayNumber : null,
       daysUntil: upcoming ? daysBetween(todayISO, run.start) : null,
       state: active ? 'active' : upcoming ? 'upcoming' : 'past',
     };
