@@ -3,7 +3,7 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
-**آخر نسخة: 1.11.10** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.11.10/agpeya-1.11.10.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.11.10) · [ملاحظات الإصدار](releases/v1.11.10.md)
+**آخر نسخة: 1.11.11** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.11.11/agpeya-1.11.11.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.11.11) · [ملاحظات الإصدار](releases/v1.11.11.md) · [تقرير المراجعة الشاملة](previews/v1.11.11/review.md)
 
 ![الرئيسية](docs/screenshots/home-ar.png)
 
@@ -49,7 +49,7 @@ The only network request is downloading the audio recordings from this repositor
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.11.10", "versionCode": 51 }
+{ "versionName": "1.11.11", "versionCode": 52 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:
