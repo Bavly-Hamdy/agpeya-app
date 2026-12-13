@@ -1714,6 +1714,15 @@ body::-webkit-scrollbar,
   gap: var(--s-2);
 }
 
+/* الأيقونات في ناحية الشمال ومتوسّطة رأسيًا مع الترويسة، مش عالية فوق. */
+.screen--home .masthead__actions {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--safe-top) + 34px);
+  transform: none;
+  gap: var(--s-1);
+}
+
 .screen--home .masthead__actions .icon-btn {
   width: 48px;
   height: 48px;
