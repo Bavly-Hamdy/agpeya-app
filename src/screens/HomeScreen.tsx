@@ -12,13 +12,6 @@ import { TodayTeaser } from '../components/TodayTeaser';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
 
-/** معاينة اتجاهات الرئيسية: ?home=a|c بتضيف كلاس على الشاشة. مؤقتة للمراجعة. */
-function homeVariant(): string {
-  if (typeof window === 'undefined') return '';
-  const value = new URLSearchParams(window.location.search).get('home');
-  return value === 'a' || value === 'c' ? ` home-${value}` : '';
-}
-
 export function HomeScreen() {
   const t = useT();
   const { language, hourReminders } = useSettings();
@@ -105,7 +98,7 @@ export function HomeScreen() {
   ];
 
   return (
-    <div className={`screen screen--home${homeVariant()}`}>
+    <div className="screen screen--home">
       <HomeMasthead />
       <DayRule />
       <TodayTeaser />

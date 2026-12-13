@@ -2850,101 +2850,38 @@ html[data-theme='dark'] .tasbeha__num--zero {
 }
 
 /* ========================================================================== *
- * ١٧. معاينة اتجاهات الرئيسية (مؤقتة — بتشتغل بـ?home=a|c)
+ * ١٧. الرئيسية «هادية»: بلوكات أقل، والشاشة تتنفس
  * ========================================================================== */
 
-.screen--home.home-a,
-.screen--home.home-c {
-  display: flex;
-  flex-direction: column;
-}
-
-/* ---- اتجاه أ: «هادية» — بلوكات أقل، الشاشة تتنفس ---- */
-.home-a .dayrule,
-.home-a .quick {
+/* مدار اليوم وكروت الأدوات مكانهم الشاشات بتاعتهم والشريط السفلي. */
+.screen--home .dayrule,
+.screen--home .quick {
   display: none;
 }
 
-/* أيقونتين بس فوق: البحث والإعدادات. «عن التطبيق» موجود جوه الإعدادات. */
-.home-a .masthead__actions .icon-btn:nth-child(2) {
+/* أيقونتين فوق بس: البحث والإعدادات. «عن التطبيق» موجود جوه الإعدادات. */
+.screen--home .masthead__actions .icon-btn:nth-child(2) {
   display: none;
 }
 
-.home-a .masthead {
+.screen--home .masthead {
   padding-bottom: var(--s-2);
 }
 
-.home-a .verse,
-.home-a .today-teaser,
-.home-a .continue {
+.screen--home .verse,
+.screen--home .today-teaser,
+.screen--home .continue {
   margin-top: var(--s-4);
 }
 
-/* ---- اتجاه ج: «غلاف» — عنوان كبير وقرار واحد ---- */
-.home-c .masthead {
-  padding-bottom: var(--s-5);
-}
-
-.home-c .masthead__date,
-.home-c .masthead__tag,
-.home-c .dayrule,
-.home-c .quick,
-.home-c .braid,
-.home-c .home-footer {
-  display: none;
-}
-
-.home-c .masthead__word {
-  font-size: calc(var(--fs-display) * 1.35);
-}
-
-.home-c .nowcard {
-  margin-top: var(--s-5);
-  border: 1px solid rgba(232, 207, 152, 0.45);
-  background-image: none;
-  background-color: rgba(0, 0, 0, 0.18);
-}
-
-.home-c .verse {
-  margin-top: var(--s-6);
-}
-
-.home-c .continue {
-  margin-top: var(--s-4);
-}
-
-/* سطر الطقس على الغلاف: سطر واحد رفيع بدل كارت، عشان الغلاف ما يفضاش. */
-html[data-theme='dark'] .home-c .today-teaser,
-.home-c .today-teaser {
-  margin-top: var(--s-4);
-  padding: var(--s-3) 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-}
-
-.home-c .today-teaser::before,
-.home-c .today-teaser::after {
-  display: none;
-}
-
-.home-c .today-teaser__label {
-  display: none;
-}
-
-/* ---- الزرار الأساسي بعرض الشاشة جوه كارت الساعة (أ وج) ---- */
-.home-a .nowcard__foot,
-.home-c .nowcard__foot {
+/* الزرار الأساسي بعرض الشاشة جوه كارت الساعة، والعدّاد سطر صغير تحته. */
+.screen--home .nowcard__foot {
   flex-direction: column;
   align-items: stretch;
   gap: var(--s-2);
 }
 
-.home-a .nowcard__go,
-.home-c .nowcard__go {
+.screen--home .nowcard__go {
   order: 1;
   width: 100%;
   justify-content: center;
@@ -2952,8 +2889,7 @@ html[data-theme='dark'] .home-c .today-teaser,
   border-radius: var(--r-card);
 }
 
-.home-a .nowcard__hint,
-.home-c .nowcard__hint {
+.screen--home .nowcard__hint {
   order: 2;
   text-align: center;
 }
