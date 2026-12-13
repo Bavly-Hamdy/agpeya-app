@@ -2178,14 +2178,33 @@ html[data-theme='dark'] .screen--prayers .hour-row {
  * ١١. المرحلة ٢ — شاشة القراءة: عمود نص مضبوط، عناوين أقسام، تنفّس، وحركة.
  * ========================================================================== */
 
-/* عمود واحد للقراية: الهيدر والنص والنهاية على نفس العرض، ومتوسّطين على
-   الشاشات الكبيرة بدل ما السطر يطول لآخر الشاشة. */
+/* عمود واحد للقراية. على الموبايل النص بياخد عرض الشاشة كله بمسافة ٢٠px من
+   كل جنب: 44ch بالخط العربي طلعت أضيق من المقصود وكان في فراغ كبير على
+   الجنابين. الحد الأقصى للعرض بيتطبّق على التابلت بس. */
 .screen--reader .reader-section__header,
 .screen--reader .reader-section__body,
 .screen--reader .reader-note,
 .screen--reader .reader-end {
-  max-width: var(--reading-measure);
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.screen--reader {
+  padding-inline: 20px;
+}
+
+@media (min-width: 600px) {
+  .screen--reader {
+    padding-inline: var(--pad);
+  }
+
+  .screen--reader .reader-section__header,
+  .screen--reader .reader-section__body,
+  .screen--reader .reader-note,
+  .screen--reader .reader-end {
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
 }
 
 /* كل قسم بيبدأ بمساحة تنفّس، والفاصل بقى خط ذهبي باهت بيتلاشى من الطرفين
