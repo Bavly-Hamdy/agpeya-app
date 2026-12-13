@@ -1351,3 +1351,75 @@ html[data-theme='dark'] .fasts__share {
   opacity: 0;
   pointer-events: none;
 }
+
+/* هدف الصوم الشخصي: سطر واحد + شريط + خطوة يوم بيوم. */
+.fasts__goal {
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid color-mix(in srgb, var(--gold-ink) 22%, transparent);
+}
+
+.fasts__goal-line {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__goal-line {
+  color: var(--gold-bright);
+}
+
+.fasts__goal-bar {
+  margin-top: var(--s-1);
+}
+
+.fasts__goal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.fasts__goal-step {
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--oxblood);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fasts__goal-target {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  min-width: 2ch;
+  text-align: center;
+}
+
+.fasts__goal-set {
+  display: block;
+  width: 100%;
+  margin-top: var(--s-3);
+  border: 1px dashed color-mix(in srgb, var(--gold-ink) 55%, transparent);
+  border-radius: var(--r-1);
+  background: none;
+  padding: var(--s-2) var(--s-4);
+  min-height: 42px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+  cursor: pointer;
+}
+
+html[data-theme='dark'] .fasts__goal-step,
+html[data-theme='dark'] .fasts__goal-set {
+  border-color: rgba(230, 200, 143, 0.45);
+  color: var(--gold-bright);
+}

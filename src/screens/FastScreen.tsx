@@ -7,6 +7,8 @@ import { compareLogged, countLogged, fastLogStreaks, isLogged, lastDays } from '
 import { fastLogToText } from '../core/fasts/exportLog';
 import { getFastLog, mergeFastLogDays, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastLogToJson, parseLogBackup } from '../core/fasts/backupLog';
+import { getFastGoals, setFastGoal, subscribeFastGoals } from '../core/fasts/goalStore';
+import { goalFor, goalProgress } from '../core/fasts/goal';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
@@ -38,6 +40,7 @@ export function FastScreen() {
   const logFileRef = useRef<HTMLInputElement | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
+  const fastGoals = useSyncExternalStore(subscribeFastGoals, getFastGoals, getFastGoals);
   const [monthView, setMonthView] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
@@ -335,6 +338,57 @@ export function FastScreen() {
                     })}
                   </p>
                 ) : null}
+                {(() => {
+                  const target = goalFor(fastGoals, run.start);
+                  if (target === null) {
+                    return (
+                      <button
+                        type="button"
+                        className="fasts__goal-set"
+                        onClick={() => setFastGoal(run.start, Math.max(1, Math.round(run.days / 2)), run.days)}
+                      >
+                        {t('fastsGoalSet')}
+                      </button>
+                    );
+                  }
+                  const progress = goalProgress(target, activeLogged);
+                  return (
+                    <div className="fasts__goal">
+                      <p className="fasts__goal-line">
+                        {progress.done
+                          ? t('fastsGoalDone', { n: formatNumber(progress.target, language) })
+                          : t('fastsGoalLine', {
+                              done: formatNumber(progress.logged, language),
+                              target: formatNumber(progress.target, language),
+                            })}
+                      </p>
+                      <ProgressBar
+                        value={progress.ratio}
+                        className="progress--hairline fasts__goal-bar"
+                        label={t('fastsGoalLabel')}
+                      />
+                      <div className="fasts__goal-actions">
+                        <button
+                          type="button"
+                          className="fasts__goal-step"
+                          aria-label={t('fastsGoalLess')}
+                          onClick={() => setFastGoal(run.start, progress.target - 1, run.days)}
+                        >
+                          −
+                        </button>
+                        <span className="fasts__goal-target">{formatNumber(progress.target, language)}</span>
+                        <button
+                          type="button"
+                          className="fasts__goal-step"
+                          aria-label={t('fastsGoalMore')}
+                          onClick={() => setFastGoal(run.start, progress.target + 1, run.days)}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </>
             ) : active ? (
               <p className="fasts__left">{t('fastsLoading')}</p>

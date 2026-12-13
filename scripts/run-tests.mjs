@@ -33,6 +33,7 @@ const entries = {
   fastExport: 'src/core/fasts/exportLog.ts',
   readTime: 'src/core/reading/timeEstimate.ts',
   fastBackup: 'src/core/fasts/backupLog.ts',
+  fastGoal: 'src/core/fasts/goal.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -61,6 +62,7 @@ const fastLog = await import(path.join(out, 'fastLog.mjs'));
 const fastExport = await import(path.join(out, 'fastExport.mjs'));
 const readTime = await import(path.join(out, 'readTime.mjs'));
 const fastBackup = await import(path.join(out, 'fastBackup.mjs'));
+const fastGoal = await import(path.join(out, 'fastGoal.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -861,6 +863,43 @@ test('نسخة احتياطية للسجل (JSON)', () => {
   assert.equal(same.state.days.length, 1);
   // المستقبل مش بيتسجل حتى لو الملف فيه
   assert.equal(fastBackup.mergeLoggedDays({ days: [] }, ['2027-01-01'], today).added, 0);
+});
+
+test('هدف الصوم الشخصي', () => {
+  const empty = fastGoal.parseFastGoals(null);
+  assert.deepEqual(empty.goals, {});
+  // قراءة سليمة، وتجاهل المداخل الغلط
+  const parsed = fastGoal.parseFastGoals(
+    '{"goals":{"2026-11-25":20,"مش تاريخ":5,"2026-03-02":"عشرة","2026-04-20":0}}',
+  );
+  assert.deepEqual(parsed.goals, { '2026-11-25': 20 });
+  assert.equal(fastGoal.parseFastGoals('مش JSON').goals && Object.keys(fastGoal.parseFastGoals('مش JSON').goals).length, 0);
+  // كل صوم له هدفه
+  assert.equal(fastGoal.goalFor(parsed, '2026-11-25'), 20);
+  assert.equal(fastGoal.goalFor(parsed, '2027-11-15'), null);
+  // التحديد: بيتقصّ على طول الصوم، وصفر = مسح
+  let state = fastGoal.setGoal(fastGoal.EMPTY_FAST_GOALS, '2026-11-25', 43, 43);
+  assert.equal(fastGoal.goalFor(state, '2026-11-25'), 43);
+  state = fastGoal.setGoal(state, '2026-11-25', 100, 43);
+  assert.equal(fastGoal.goalFor(state, '2026-11-25'), 43); // مش أكتر من طول الصوم
+  state = fastGoal.setGoal(state, '2026-11-25', 0, 43);
+  assert.equal(fastGoal.goalFor(state, '2026-11-25'), null); // اتمسح
+  // يوم واحد على الأقل
+  state = fastGoal.setGoal(fastGoal.EMPTY_FAST_GOALS, '2026-11-25', -5, 43);
+  assert.equal(fastGoal.goalFor(state, '2026-11-25'), null);
+  // التقدّم
+  const progress = fastGoal.goalProgress(20, 14);
+  assert.equal(progress.remaining, 6);
+  assert.equal(progress.done, false);
+  assert.ok(Math.abs(progress.ratio - 0.7) < 1e-9);
+  const finished = fastGoal.goalProgress(20, 20);
+  assert.equal(finished.done, true);
+  assert.equal(finished.remaining, 0);
+  assert.equal(finished.ratio, 1);
+  // الهدف مش بيتعدى ١٠٠٪ لو صمت أكتر
+  assert.equal(fastGoal.goalProgress(10, 25).ratio, 1);
+  // هدف بصفر أو سالب بيتعامل كيوم واحد بدل ما يقسم على صفر
+  assert.equal(fastGoal.goalProgress(0, 3).target, 1);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
