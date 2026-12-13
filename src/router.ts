@@ -11,6 +11,7 @@ export type Route =
   | { name: 'index' }
   | { name: 'plan' }
   | { name: 'year' }
+  | { name: 'psalms' }
   | { name: 'settings' }
   | { name: 'about' }
   | { name: 'prayers' }
@@ -30,6 +31,7 @@ export function parseRoute(hash: string): Route {
   if (path === 'index') return { name: 'index' };
   if (path === 'plan') return { name: 'plan' };
   if (path === 'year') return { name: 'year' };
+  if (path === 'psalms') return { name: 'psalms' };
   if (path === 'settings') return { name: 'settings' };
   if (path === 'about') return { name: 'about' };
   if (path === 'prayers') return { name: 'prayers' };
@@ -79,6 +81,8 @@ export function routeToHash(route: Route): string {
       return '#/plan';
     case 'year':
       return '#/year';
+    case 'psalms':
+      return '#/psalms';
     case 'settings':
       return '#/settings';
     case 'about':

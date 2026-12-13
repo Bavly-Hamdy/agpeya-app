@@ -22,6 +22,7 @@ const entries = {
   yearly: 'src/core/plan/yearly.ts',
   markfilter: 'src/core/marks/filter.ts',
   backup: 'src/core/backup/backup.ts',
+  psalms: 'src/core/psalms/plan.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -39,6 +40,7 @@ const weekly = await import(path.join(out, 'weekly.mjs'));
 const yearly = await import(path.join(out, 'yearly.mjs'));
 const markfilter = await import(path.join(out, 'markfilter.mjs'));
 const backup = await import(path.join(out, 'backup.mjs'));
+const psalms = await import(path.join(out, 'psalms.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -274,6 +276,74 @@ test('ملف غريب بيترفض كله مش نصه', () => {
   assert.equal(backup.parseBackup('{"format":"other","keys":{}}').status, 'wrong-format');
   assert.equal(backup.parseBackup('مش JSON').status, 'unreadable');
   assert.equal(backup.parseBackup('{"format":"agpeya.backup.v1","keys":{}}').status, 'empty');
+});
+
+test('فهرس المزامير فيه ٧٧ مزمور مرتبين', () => {
+  assert.equal(psalms.PSALM_NUMBERS.length, 77);
+  assert.ok(psalms.PSALM_NUMBERS[0] < psalms.PSALM_NUMBERS[77 - 1]);
+});
+test('٣٠ يوم بياخدوا كل المزامير مرة واحدة', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, days: 30, startedAt: '2026-12-13', active: true };
+  const days = psalms.buildPsalmDays(state);
+  assert.equal(days.length, 30);
+  const all = days.flatMap((d) => d.psalms);
+  assert.equal(all.length, 77);
+  assert.equal(new Set(all).size, 77);
+  assert.equal(days[0].psalms.length, 3);
+  assert.equal(days[29].psalms.length, 2);
+});
+test('التقسيم بالتساوي بيفرق يوم واحد على الأكثر', () => {
+  const chunks = psalms.splitEvenly(Array.from({ length: 77 }, (_, i) => i), 30);
+  const sizes = chunks.map((c) => c.length);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+});
+test('البداية من مزمور معيّن بتلف من غير تكرار', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, mode: 'from', startPsalm: 50 };
+  const ordered = psalms.orderedPsalms(state);
+  assert.equal(ordered.length, 77);
+  assert.equal(ordered[0], 50);
+  assert.equal(new Set(ordered).size, 77);
+});
+test('يوم النهاردة بيتحدد من تاريخ البداية', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, active: true, startedAt: '2026-12-01' };
+  const day = psalms.todayPsalmDay(state, new Date(2026, 11, 13));
+  assert.equal(day.index, 12);
+  assert.equal(day.date, '2026-12-13');
+});
+test('الخطة المتوقفة مابتوريش يوم', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, active: false, startedAt: '2026-12-01' };
+  assert.equal(psalms.todayPsalmDay(state, new Date(2026, 11, 13)), null);
+});
+test('بعد ٣٠ يوم مفيش يوم', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, active: true, startedAt: '2026-12-01' };
+  assert.equal(psalms.todayPsalmDay(state, new Date(2027, 0, 5)), null);
+});
+test('تعليم مزمور بيتحفظ ونسبته بتزيد', () => {
+  const state = { ...psalms.EMPTY_PSALM_PLAN, active: true, startedAt: '2026-12-01' };
+  const next = psalms.markPsalmDone(state, state.startPsalm);
+  assert.ok(next.done.includes(state.startPsalm));
+  assert.ok(psalms.planProgress(next) > 0);
+  assert.equal(psalms.markPsalmDone(next, state.startPsalm), next);
+});
+test('المزمور الجاي في اليوم هو اللي لسه ما اتقريش', () => {
+  const day = { index: 0, date: '2026-12-01', psalms: [1, 2, 3], done: 1, total: 3 };
+  assert.equal(psalms.nextPsalm(day, [1]), 2);
+  assert.equal(psalms.nextPsalm(day, [1, 2, 3]), null);
+});
+test('الإيقاف والاستكمال بيحافظوا على التقدّم', () => {
+  const started = psalms.startPlan({ ...psalms.EMPTY_PSALM_PLAN }, new Date(2026, 11, 13));
+  const withOne = psalms.markPsalmDone(started, 1);
+  const paused = psalms.pausePlan(withOne);
+  assert.equal(paused.paused, true);
+  const resumed = psalms.resumePlan(paused);
+  assert.equal(resumed.paused, false);
+  assert.deepEqual(resumed.done, [1]);
+  assert.equal(resumed.startedAt, '2026-12-13');
+});
+test('قراءة خطة تالفة بترجع الافتراضي', () => {
+  assert.equal(psalms.parsePsalmPlan('مش JSON').active, false);
+  assert.equal(psalms.parsePsalmPlan('{"days":9999}').days, 30);
+  assert.deepEqual(psalms.parsePsalmPlan('{"done":[1,1,999,"x"]}').done, [1]);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

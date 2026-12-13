@@ -13,6 +13,7 @@ import { IndexScreen } from './screens/IndexScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { YearScreen } from './screens/YearScreen';
+import { PsalmPlanScreen } from './screens/PsalmPlanScreen';
 import { DayScreen } from './screens/DayScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { PrayersScreen } from './screens/PrayersScreen';
@@ -102,6 +103,7 @@ function AppShell() {
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
       {route.name === 'year' ? <YearScreen /> : null}
+      {route.name === 'psalms' ? <PsalmPlanScreen /> : null}
       {route.name === 'tasbeha' ? <TasbehaScreen /> : null}
       {route.name === 'settings' ? <SettingsScreen verseReminderStatus={verseReminderStatus} hourReminderStatus={hourReminderStatus} /> : null}
       {route.name === 'about' ? <AboutScreen /> : null}

@@ -184,3 +184,155 @@
   border-color: var(--rule-2);
   background-color: var(--paper-2);
 }
+
+/* ---------------------------------------------------- خطة المزامير في ٣٠ يوم */
+/* نفس لغة الكروت الموحّدة: حد --rule-2، خلفية --paper-2، زاوية --r-card. */
+.psalms__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.psalms__mode {
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+
+.psalms__mode.is-on {
+  border-color: var(--gold-500, var(--gold));
+  border-width: 2px;
+  background-color: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.psalms__start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: var(--hairline) solid var(--rule);
+}
+
+/* الزرار الأساسي جوه الكارت: بيتنفّس من الحدود بدل ما يلزق فيها. */
+.psalms__start-btn {
+  width: calc(100% - 2 * var(--s-4));
+  margin: var(--s-4);
+}
+
+.psalms__list {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  list-style: none;
+}
+
+.psalms__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.psalms__open {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.psalms__num {
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+.psalms__hint {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+}
+
+.psalms__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 var(--s-5);
+}
+
+.psalms__actions .btn {
+  flex: 1 1 auto;
+}
+
+.psalms__days {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  list-style: none;
+}
+
+.psalms__day {
+  display: grid;
+  grid-template-columns: 1.6rem 5.4rem 1fr;
+  gap: var(--s-3);
+  align-items: baseline;
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.psalms__day-num {
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.psalms__day-psalms {
+  color: var(--ink-2);
+  text-align: end;
+}
+
+.psalms__day.is-done .psalms__day-psalms,
+.psalms__day.is-done .psalms__day-num {
+  color: var(--gold-ink);
+}
+
+/* «مزامير النهاردة» جوه ورد النهاردة على الرئيسية: نفس شكل كارت المتابعة. */
+.psalm-teaser {
+  display: grid;
+  gap: 2px;
+}
+
+.psalm-teaser__open {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: var(--tap-sm);
+  text-align: start;
+}
+
+.psalm-teaser__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}

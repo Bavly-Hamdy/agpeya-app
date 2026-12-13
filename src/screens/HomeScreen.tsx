@@ -12,6 +12,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import { TodayTeaser } from '../components/TodayTeaser';
 import { WeekSummary } from '../components/WeekSummary';
 import { HourNudge } from '../components/HourNudge';
+import { PsalmTeaser } from '../components/PsalmTeaser';
 import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } from '../components/icons';
 
 
@@ -124,6 +125,7 @@ export function HomeScreen() {
       <DailyVerseCard />
 
       <PlanTeaser />
+      <PsalmTeaser />
 
       <Braid />
 

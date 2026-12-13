@@ -250,6 +250,9 @@ export function PlanScreen() {
       </section>
 
       <footer className="today__notes">
+        <button type="button" className="btn plan__year" onClick={() => navigate({ name: 'psalms' })}>
+          {t('psalmsTitle')}
+        </button>
         <button type="button" className="btn plan__year" onClick={() => navigate({ name: 'year' })}>
           {t('yearOpen')}
         </button>
