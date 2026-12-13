@@ -20,6 +20,12 @@ import {
 import { audioUrl } from '../core/audio/catalog';
 import { CloseIcon, ListenIcon, PauseIcon, PlayIcon } from './icons';
 
+const ARTIST_KEYS = {
+  abufam: 'audioArtistAbuFam',
+  boles: 'audioArtistBoles',
+  full: 'audioArtistFull',
+} as const;
+
 interface AudioSheetProps {
   hourId: HourId;
   hourName: string;
@@ -35,7 +41,7 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
   const t = useT();
   const { language } = useSettings();
   const audio = audioFor(hourId);
-  const artist = audio ? t(audio.artist === 'boles' ? 'audioArtistBoles' : 'audioArtistAbuFam') : '';
+  const artist = audio ? t(ARTIST_KEYS[audio.artist]) : '';
   const [player, setPlayer] = useState<PlayerState>(getState());
   const [saved, setSaved] = useState(false);
 

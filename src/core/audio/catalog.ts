@@ -1,8 +1,8 @@
 import type { HourId } from '../index';
 
 /**
- * تسجيلات الصلوات (copticvideos.org): الست ساعات بصوت فريق أبو فام، وخدمات
- * نصف الليل التلاتة بصوت الشماس بولس ملاك. كلها مضغوطة بنفس الإعدادات:
+ * تسجيلات الصلوات: الست ساعات بصوت فريق أبو فام، وخدمات نصف الليل التلاتة
+ * بصوت الشماس بولس ملاك، وستار الظلمة تسجيل كامل. كلها مضغوطة بنفس الإعدادات:
  * مونو ٢٤ كيلوهرتز، ٤٨ كيلوبت/ثانية. الملفات على GitHub Releases
  * (tag: audio-v1) والتطبيق بينزّلها مرة واحدة ويحفظها على الجهاز.
  */
@@ -13,8 +13,8 @@ export interface HourAudio {
   bytes: number;
   /** المدة بالثواني. */
   seconds: number;
-  /** مين اللي بيقرأ: فريق أبو فام ولا الشماس بولس ملاك. */
-  artist: 'abufam' | 'boles';
+  /** مين اللي بيقرأ: فريق أبو فام، الشماس بولس ملاك، أو تسجيل كامل مش منسوب. */
+  artist: 'abufam' | 'boles' | 'full';
 }
 
 const BASE = 'https://github.com/Bavly-Hamdy/agpeya-app/releases/download/audio-v1/';
@@ -29,6 +29,7 @@ export const HOUR_AUDIO: Partial<Record<HourId, HourAudio>> = {
   midnight1: { file: 'midnight-1.mp3', bytes: 30052570, seconds: 3471, artist: 'boles' },
   midnight2: { file: 'midnight-2.mp3', bytes: 17436732, seconds: 1368, artist: 'boles' },
   midnight3: { file: 'midnight-3.mp3', bytes: 20686235, seconds: 1910, artist: 'boles' },
+  veil: { file: 'star.mp3', bytes: 21066816, seconds: 3511, artist: 'full' },
 };
 
 export function audioFor(hourId: HourId): HourAudio | null {
