@@ -27,6 +27,7 @@ const entries = {
   memorize: 'src/core/memorize/schedule.ts',
   daytext: 'src/core/dayread/exportText.ts',
   fasts: 'src/core/fasts/progress.ts',
+  fastMonth: 'src/core/fasts/month.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -49,6 +50,7 @@ const favhours = await import(path.join(out, 'favhours.mjs'));
 const memorize = await import(path.join(out, 'memorize.mjs'));
 const daytext = await import(path.join(out, 'daytext.mjs'));
 const fasts = await import(path.join(out, 'fasts.mjs'));
+const fastMonth = await import(path.join(out, 'fastMonth.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -579,6 +581,33 @@ test('أصوام ٢٠٢٧ و٢٠٢٨ مطابقة للجدول المرجعي ا
     assert.equal(run.end, end, `${key} بينتهي ${run.end} بدل ${end}`);
     assert.equal(run.days, days, `${key} طوله ${run.days} بدل ${days}`);
   }
+});
+
+test('شبكة الشهر: خانات فاضية في الأول وأيام الشهر كلها', () => {
+  const cells = fastMonth.fastMonth(REAL_DAYS, 2026, 12, '2026-12-13');
+  assert.equal(cells.length, 2 + 31); // ١ ديسمبر ٢٠٢٦ = ثلاثاء
+  assert.equal(cells[0].date, null);
+  assert.equal(cells[2].day, 1);
+  const today = cells.find((cell) => cell.today);
+  assert.equal(today.date, '2026-12-13');
+});
+
+test('أيام الصوم في الشهر بتتعلّم: موسمي وأسبوعي', () => {
+  const december = fastMonth.fastMonth(REAL_DAYS, 2026, 12, '2026-12-13');
+  const summary = fastMonth.fastMonthSummary(december);
+  assert.equal(summary.fast, 31); // صوم الميلاد كل ديسمبر
+  assert.equal(summary.seasonal, 31);
+  const june = fastMonth.fastMonth(REAL_DAYS, 2027, 6, '2026-12-13');
+  const juneSummary = fastMonth.fastMonthSummary(june);
+  assert.ok(juneSummary.fast > 0);
+  assert.ok(juneSummary.seasonal > 0);
+  assert.ok(juneSummary.fast >= juneSummary.seasonal);
+});
+
+test('التنقل بين الشهور بيلف على السنة', () => {
+  assert.deepEqual(fastMonth.nextMonth(2026, 12), { year: 2027, month: 1 });
+  assert.deepEqual(fastMonth.previousMonth(2027, 1), { year: 2026, month: 12 });
+  assert.equal(fastMonth.monthLength(2028, 2), 29); // ٢٠٢٨ كبيسة
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

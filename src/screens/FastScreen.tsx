@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
+import { fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
 import type { LiturgyDay } from '../core/liturgy';
@@ -25,6 +26,10 @@ export function FastScreen() {
   const [calendar, setCalendar] = useState<LiturgyDay[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
   const [shared, setShared] = useState<string | null>(null);
+  const [monthView, setMonthView] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  });
 
   // السنة الحالية الأول (عشان الشاشة تفتح بسرعة)، وبعدها سنتين في الخلفية:
   // واحدة عشان آخر ديسمبر يلاقي صوم يناير، وواحدة كمان عشان صوم الميلاد اللي
@@ -68,6 +73,25 @@ export function FastScreen() {
       ),
     [calendar, today],
   );
+  const monthCells = useMemo(
+    () => fastMonth(calendar, monthView.year, monthView.month, isoDate(today)),
+    [calendar, monthView, today],
+  );
+  const monthSummary = fastMonthSummary(monthCells);
+  const monthName = useMemo(
+    () =>
+      new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date(monthView.year, monthView.month - 1, 1)),
+    [monthView, language],
+  );
+  const weekdayInitials = useMemo(() => {
+    const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'narrow' });
+    // الأسبوع بيبدأ بالأحد زي الكنيسة.
+    return Array.from({ length: 7 }, (_, index) => format.format(new Date(2024, 0, 7 + index)));
+  }, [language]);
+
   const runs = useMemo(
     () => fastsForScreen(fastRuns(calendar, isoDate(today))),
     [calendar, today],
@@ -180,6 +204,61 @@ export function FastScreen() {
           </section>
         );
       })}
+
+      {complete ? (
+        <section className="fasts__month">
+          <div className="fasts__month-head">
+            <button
+              type="button"
+              className="fasts__month-nav"
+              onClick={() => setMonthView(nextMonth(monthView.year, monthView.month))}
+              aria-label={t('fastsNextMonth')}
+            >
+              ‹
+            </button>
+            <h2 className="fasts__month-title">{monthName}</h2>
+            <button
+              type="button"
+              className="fasts__month-nav"
+              onClick={() => setMonthView(previousMonth(monthView.year, monthView.month))}
+              aria-label={t('fastsPrevMonth')}
+            >
+              ›
+            </button>
+          </div>
+          <div className="fasts__month-grid" role="grid">
+            {weekdayInitials.map((initial, index) => (
+              <span className="fasts__month-weekday" key={`wd-${index}`}>
+                {initial}
+              </span>
+            ))}
+            {monthCells.map((cell, index) =>
+              cell.day === null ? (
+                <span className="fasts__month-cell fasts__month-cell--empty" key={`e-${index}`} />
+              ) : (
+                <span
+                  className={[
+                    'fasts__month-cell',
+                    cell.fast ? 'fasts__month-cell--fast' : '',
+                    cell.today ? 'fasts__month-cell--today' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  key={cell.date}
+                >
+                  {formatNumber(cell.day, language)}
+                </span>
+              ),
+            )}
+          </div>
+          <p className="fasts__month-note">
+            {t('fastsMonthSummary', {
+              fast: formatNumber(monthSummary.fast, language),
+              seasonal: formatNumber(monthSummary.seasonal, language),
+            })}
+          </p>
+        </section>
+      ) : null}
 
       {complete && allRuns.length > 0 ? (
         <section className="fasts__all">
