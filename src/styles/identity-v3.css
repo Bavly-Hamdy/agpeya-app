@@ -2190,7 +2190,7 @@ html[data-theme='dark'] .screen--prayers .hour-row {
 }
 
 .screen--reader {
-  padding-inline: 20px;
+  padding-inline: 16px;
 }
 
 @media (min-width: 600px) {
@@ -2781,4 +2781,34 @@ html[data-theme='dark'] .tasbeha__num--zero {
 .tasbeha__unit {
   font-size: 13px;
   color: var(--ink-2);
+}
+
+
+/* ========================================================================== *
+ * ١٥. عدّاد التسبيح عند الصفر — رقم عادي
+ *     الصفر العربي في خط العرض بيطلع نقطة، والطارة الكبيرة كانت بتحوّله
+ *     علامة مرسومة مش رقم. بقى بيتعامل زي ٤١ و١٣ و١٠٠ بالظبط: نفس الخط
+ *     ونفس الحجم ونفس اللون، من غير طارة ولا نقطة مرسومة.
+ * ========================================================================== */
+
+.tasbeha__num--zero,
+html[data-theme='dark'] .tasbeha__num--zero {
+  position: static;
+  width: auto;
+  height: auto;
+  font-size: var(--fs-dial);
+  border: 0;
+  background: none;
+  color: var(--accent);
+  /* الصفر العربي نقطة في كل الخطوط العربية. خط الواجهة بيرسمها دايرة نضيفة،
+     وخط العرض بيرسمها مربع صغير، فبنستخدم خط الواجهة للصفر بس. */
+  font-family: var(--font-ui);
+}
+
+html[data-theme='dark'] .tasbeha__num--zero {
+  color: var(--gold-bright);
+}
+
+.tasbeha__num--zero::after {
+  content: none;
 }

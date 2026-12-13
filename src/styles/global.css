@@ -126,7 +126,9 @@ a {
 }
 
 .screen--reader {
-  padding-bottom: calc(var(--s-16) + var(--safe-bottom));
+  /* شريط الأدوات ثابت تحت وارتفاعه ٧٩px، فلازم مساحة تحته أكبر من كده
+     عشان آخر سطر في الصلاة ما يتغطاش وهو واقف على آخر الصفحة. */
+  padding-bottom: calc(140px + var(--safe-bottom));
 }
 
 .boot {
