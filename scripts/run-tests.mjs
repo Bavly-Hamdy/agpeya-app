@@ -41,6 +41,9 @@ const entries = {
   agpeyaIndex: 'src/core/agpeya/index.ts',
   syncMerge: 'src/core/sync/merge.ts',
   syncRecords: 'src/core/sync/records.ts',
+  syncFirestore: 'src/core/sync/firestore.ts',
+  syncOnce: 'src/core/sync/sync.ts',
+  syncMeta: 'src/core/sync/meta.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -77,6 +80,9 @@ const currentHour = await import(path.join(out, 'currentHour.mjs'));
 const agpeyaIndex = await import(path.join(out, 'agpeyaIndex.mjs'));
 const syncMerge = await import(path.join(out, 'syncMerge.mjs'));
 const syncRecords = await import(path.join(out, 'syncRecords.mjs'));
+const syncFirestore = await import(path.join(out, 'syncFirestore.mjs'));
+const syncOnce = await import(path.join(out, 'syncOnce.mjs'));
+const syncMeta = await import(path.join(out, 'syncMeta.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -1214,6 +1220,122 @@ test('جسر: الدمج بعد التحويل بيدي نفس القيمة', ()
   const merged = syncMerge.mergeRecordMaps(local, remote).merged;
   const raw = syncRecords.fromRecords('agpeya.fastlog.v1', merged, localRaw);
   assert.deepEqual(JSON.parse(raw).days, ['2026-12-13', '2026-12-14']);
+});
+
+
+const fakeConfig = { projectId: 'agpeya-test', apiKey: 'k', authDomain: 'x', appId: 'a' };
+function fakeFetcher(server) {
+  return async (url, init) => {
+    const key = url.split('/').pop();
+    if (init.method === 'GET') {
+      if (!(key in server)) return { ok: false, status: 404, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => server[key] };
+    }
+    if (init.method === 'PATCH') {
+      server[key] = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => server[key] };
+    }
+    return { ok: false, status: 400, json: async () => ({}) };
+  };
+}
+function memStorage(initial) {
+  const map = new Map(Object.entries(initial || {}));
+  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, v); }, dump: () => Object.fromEntries(map) };
+}
+
+test('مزامنة: رابط المستند صح', () => {
+  assert.equal(
+    syncFirestore.documentUrl(fakeConfig, 'uid1', 'agpeya.fastlog.v1'),
+    'https://firestore.googleapis.com/v1/projects/agpeya-test/databases/(default)/documents/users/uid1/data/agpeya.fastlog.v1',
+  );
+});
+test('مزامنة: تشفير المستند وفكّه بيرجع نفس الخريطة', () => {
+  const map = { '2026-12-13': { v: true, t: 100 }, x: { v: null, t: 200, d: true } };
+  const decoded = syncFirestore.decodeDocument(syncFirestore.encodeDocument(map));
+  assert.deepEqual(decoded, map);
+});
+test('مزامنة: مستند بايظ بيرجع خريطة فاضية', () => {
+  assert.deepEqual(syncFirestore.decodeDocument(null), {});
+  assert.deepEqual(syncFirestore.decodeDocument({ fields: {} }), {});
+  assert.deepEqual(syncFirestore.decodeDocument({ fields: { json: { stringValue: 'مش JSON' } } }), {});
+});
+test('مزامنة: سجل من غير وقت بيتشال', () => {
+  const doc = { fields: { json: { stringValue: JSON.stringify({ a: { v: 1 }, b: { v: 2, t: 5 } }) } } };
+  assert.deepEqual(Object.keys(syncFirestore.decodeDocument(doc)), ['b']);
+});
+test('مزامنة: دورة كاملة بترفع المحلي وتنزّل الريموت', async () => {
+  const server = {};
+  const fetcher = fakeFetcher(server);
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }) });
+  const result = await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher, now: 1000, keys: ['agpeya.fastlog.v1'] });
+  assert.equal(result.keys, 1);
+  assert.equal(result.pushed, 1);
+  assert.deepEqual(JSON.parse(storage.dump()['agpeya.fastlog.v1']).days, ['2026-12-13']);
+});
+test('مزامنة: السيرفر فيه يوم زيادة فبينزل على الجهاز', async () => {
+  const server = { 'agpeya.fastlog.v1': { fields: { json: { stringValue: JSON.stringify({ '2026-12-14': { v: true, t: 900 } }) } } } };
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }) });
+  const result = await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000, keys: ['agpeya.fastlog.v1'] });
+  assert.equal(result.applied, 1);
+  assert.deepEqual(JSON.parse(storage.dump()['agpeya.fastlog.v1']).days, ['2026-12-13', '2026-12-14']);
+});
+test('مزامنة: التاني مرة مفيش رفع ولا تنزيل', async () => {
+  const server = {};
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }) });
+  const deps = { config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000, keys: ['agpeya.fastlog.v1'] };
+  await syncOnce.syncOnce(deps);
+  const second = await syncOnce.syncOnce(deps);
+  assert.equal(second.pushed, 0);
+  assert.equal(second.applied, 0);
+});
+test('مزامنة: مفتاح فاشل ما بيوقفش الباقي', async () => {
+  const server = { 'agpeya.fastgoal.v1': { fields: { json: { stringValue: JSON.stringify({ g: { v: 20, t: 500 } }) } } } };
+  const base = fakeFetcher(server);
+  const fetcher = async (url, init) => {
+    if (url.endsWith('agpeya.fastlog.v1') && init.method === 'GET') return { ok: false, status: 500, json: async () => ({}) };
+    return base(url, init);
+  };
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }) });
+  const result = await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher, now: 1000, keys: ['agpeya.fastlog.v1', 'agpeya.fastgoal.v1'] });
+  assert.equal(result.errors.length, 1);
+  assert.equal(result.keys, 1);
+  assert.ok(result.errors[0].includes('agpeya.fastlog.v1'));
+});
+test('مزامنة: الحذف من السيرفر بيوصل للجهاز', async () => {
+  const server = { 'agpeya.fastlog.v1': { fields: { json: { stringValue: JSON.stringify({ '2026-12-13': { v: null, t: 900, d: true } }) } } } };
+  // الجهاز شاف السجل ده قبل كده (الوقت ٨٠٠ في الذاكرة) وما عدّلوش، فالحذف الأحدث بيكسب.
+  const meta = JSON.stringify({ 'agpeya.fastlog.v1': { times: { '2026-12-13': 800 }, values: { '2026-12-13': JSON.stringify([true, false]) } } });
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-13'] }), 'agpeya.sync.v1': meta });
+  await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000, keys: ['agpeya.fastlog.v1'] });
+  assert.deepEqual(JSON.parse(storage.dump()['agpeya.fastlog.v1']).days, []);
+});
+test('مزامنة: تعديل محلي جديد بيغلب السيرفر القديم', async () => {
+  const server = { 'agpeya.fastlog.v1': { fields: { json: { stringValue: JSON.stringify({ '2026-12-13': { v: true, t: 800 } }) } } } };
+  // الذاكرة فاضية = السجل ده جديد على الجهاز، فبيتختم بدلوقتي (١٠٠٠) وبيكسب.
+  const storage = memStorage({ 'agpeya.fastlog.v1': JSON.stringify({ days: ['2026-12-14'] }) });
+  const out = await syncOnce.syncOnce({ config: fakeConfig, uid: 'u', token: 't', storage, fetcher: fakeFetcher(server), now: 1000, keys: ['agpeya.fastlog.v1'] });
+  assert.equal(out.pushed, 1);
+  assert.deepEqual(JSON.parse(storage.dump()['agpeya.fastlog.v1']).days, ['2026-12-13', '2026-12-14']);
+});
+test('مزامنة: السجل اللي ما اتغيّرش بيحافظ على وقته القديم', () => {
+  const meta = { k: { times: { a: 500 }, values: { a: JSON.stringify([1, false]) } } };
+  const stamped = syncMeta.stampLocal('k', { a: { v: 1, t: 0 } }, meta, 9999);
+  assert.equal(stamped.a.t, 500);
+});
+test('مزامنة: السجل اللي اتغيّر بياخد وقت دلوقتي', () => {
+  const meta = { k: { times: { a: 500 }, values: { a: JSON.stringify([1, false]) } } };
+  const stamped = syncMeta.stampLocal('k', { a: { v: 2, t: 0 } }, meta, 9999);
+  assert.equal(stamped.a.t, 9999);
+});
+test('مزامنة: الذاكرة البايظة بترجع فاضية', () => {
+  assert.deepEqual(syncMeta.parseMeta('{بايب'), {});
+  assert.deepEqual(syncMeta.parseMeta(null), {});
+});
+test('مزامنة: الذاكرة بتتحفظ وبتتقري زي ما هي', () => {
+  const meta = syncMeta.rememberMeta('k', { a: { v: 1, t: 500 } }, {});
+  const round = syncMeta.parseMeta(syncMeta.serializeMeta(meta));
+  assert.equal(round.k.times.a, 500);
+  assert.equal(round.k.values.a, JSON.stringify([1, false]));
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

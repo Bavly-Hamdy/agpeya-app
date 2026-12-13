@@ -113,7 +113,13 @@ function timeOf(entry: unknown, fallback: number): number {
   return fallback;
 }
 
-/** بيحوّل قيمة محفوظة في `localStorage` لخريطة سجلات. */
+/**
+ * بيحوّل قيمة محفوظة في `localStorage` لخريطة سجلات.
+ *
+ * الوقت الافتراضي صفر مش «دلوقتي»: السجل اللي مالوش وقت بيتختم في
+ * `meta.stampLocal` لما نعرف هل المستخدم عدّله ولا لأ. لو ختمناه بدلوقتي هنا،
+ * كل مزامنة كانت هتخلي المحلي أحدث من السيرفر من غير أي تعديل حقيقي.
+ */
 export function toRecords(key: SyncKey, raw: string | null, now: number): RecordMap {
   if (!raw) return {};
   let parsed: unknown;
@@ -124,7 +130,7 @@ export function toRecords(key: SyncKey, raw: string | null, now: number): Record
   }
   const map: RecordMap = {};
   for (const [id, value] of entriesOf(key, parsed)) {
-    map[id] = { v: value, t: timeOf(value, now) };
+    map[id] = { v: value, t: timeOf(value, 0) };
   }
   return map;
 }
