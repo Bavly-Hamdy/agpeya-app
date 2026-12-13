@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
+import { daysLabel } from '../core/i18n/days';
 import type { LiturgyDay } from '../core/liturgy';
 import { loadLiturgyYear } from '../core/liturgy';
 import { AppHeader } from '../components/AppHeader';
@@ -48,6 +49,10 @@ export function FastScreen() {
   // مش معروف غير لما السنتين يوصلوا — قبل كده بنقول اليوم الكام بس، عشان ما
   // نكتبش طول صوم ناقص على الشاشة.
   const complete = calendar.length > 400;
+  const allRuns = useMemo(
+    () => fastRuns(calendar, isoDate(today)).filter((run) => run.state !== 'past'),
+    [calendar, today],
+  );
   const runs = useMemo(
     () => fastsForScreen(fastRuns(calendar, isoDate(today))),
     [calendar, today],
@@ -112,6 +117,25 @@ export function FastScreen() {
           </section>
         );
       })}
+
+      {complete && allRuns.length > 0 ? (
+        <section className="fasts__all">
+          <h2 className="fasts__all-title">{t('fastsAllTitle')}</h2>
+          <ul className="fasts__all-list">
+            {allRuns.map((run) => (
+              <li className="fasts__all-row" key={`${run.key}-${run.start}`}>
+                <span className="fasts__all-name">{localizedText(run.label, language)}</span>
+                <span className="fasts__all-meta">
+                  {run.start === run.end
+                    ? formatDate(run.start, language)
+                    : `${formatDate(run.start, language)} — ${formatDate(run.end, language)}`}
+                </span>
+                <span className="fasts__all-days">{daysLabel(run.days, language, t)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <p className="fasts__note">{t('fastsNote')}</p>
     </div>

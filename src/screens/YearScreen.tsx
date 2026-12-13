@@ -1,29 +1,13 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import type { LanguageCode } from '../core/agpeya/schema';
 import { formatNumber } from '../core';
 import { getPlanState, subscribePlan } from '../core/plan';
 import { isoDate } from '../core/plan/plan';
 import { summarizeYear } from '../core/plan/yearly';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
+import { daysLabel } from '../core/i18n/days';
 import { goBack } from '../router';
 import { useReading, useSettings } from '../state/AppState';
-
-type Translate = ReturnType<typeof useT>;
-
-/** عدد الأيام بصيغة عربية سليمة: يوم واحد، يومين، ٣ أيام، ١٢ يوم. */
-function daysLabel(count: number, language: LanguageCode, t: Translate): string {
-  if (language !== 'ar') {
-    if (count === 0) return t('yearDaysZero');
-    if (count === 1) return t('yearDaysOne');
-    return t('yearDaysFew', { n: formatNumber(count, language) });
-  }
-  if (count === 0) return t('yearDaysZero');
-  if (count === 1) return t('yearDaysOne');
-  if (count === 2) return t('yearDaysTwo');
-  if (count <= 10) return t('yearDaysFew', { n: formatNumber(count, language) });
-  return t('yearDaysMany', { n: formatNumber(count, language) });
-}
 
 /**
  * سنة القراءة: كل يوم فيه قراءة بيبان كمربّع في شهره، مع الأرقام المهمة فوق.
