@@ -551,6 +551,36 @@ test('إفطار الصوم: أول عيد بعد آخر يوم فيه', () => {
   assert.equal(fasts.fastBreak(cal, nineveh), null);
 });
 
+// الجدول المرجعي المؤكد كنسيًا (٢٠٢٧ و٢٠٢٨) — أي تعديل في الحساب لازم يعدّي من هنا.
+const REAL_DAYS = ['2026', '2027', '2028', '2029'].flatMap((year) =>
+  JSON.parse(fs.readFileSync(new URL(`../src/core/liturgy/data/${year}.json`, import.meta.url), 'utf8')),
+);
+const REFERENCE = [
+  ['Advent Fast', '2026-11-25', '2027-01-06', 43],
+  ['Nativity Paramoun', '2027-01-06', '2027-01-06', 1],
+  ['Theophany Paramoun', '2027-01-18', '2027-01-18', 1],
+  ['Fast of Nineveh', '2027-02-22', '2027-02-24', 3],
+  ['Great Lent', '2027-03-08', '2027-05-01', 55],
+  ["Apostles' Fast", '2027-06-21', '2027-07-11', 21],
+  ['St. Mary Fast', '2027-08-07', '2027-08-21', 15],
+  ['Advent Fast', '2027-11-25', '2028-01-06', 43],
+  ['Nativity Paramoun', '2028-01-06', '2028-01-06', 1],
+  ['Theophany Paramoun', '2028-01-19', '2028-01-19', 1],
+  ['Fast of Nineveh', '2028-02-07', '2028-02-09', 3],
+  ['Great Lent', '2028-02-21', '2028-04-15', 55],
+  ["Apostles' Fast", '2028-06-05', '2028-07-11', 37],
+  ['St. Mary Fast', '2028-08-07', '2028-08-21', 15],
+];
+test('أصوام ٢٠٢٧ و٢٠٢٨ مطابقة للجدول المرجعي الكنسي', () => {
+  const runs = fasts.fastRuns(REAL_DAYS, '2026-12-13');
+  for (const [key, start, end, days] of REFERENCE) {
+    const run = runs.find((item) => item.key === key && item.start === start);
+    assert.ok(run, `مفيش صوم ${key} بيبدأ ${start}`);
+    assert.equal(run.end, end, `${key} بينتهي ${run.end} بدل ${end}`);
+    assert.equal(run.days, days, `${key} طوله ${run.days} بدل ${days}`);
+  }
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);
