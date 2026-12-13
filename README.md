@@ -3,6 +3,8 @@
 صلوات الساعات القبطية الأرثوذكسية بالعربي والإنجليزي، في تطبيق واحد يفتح على الساعة اللي إنت فيها.
 The Coptic Orthodox Hours of Prayer in Arabic and English, in one app that opens on the hour you are in.
 
+**آخر نسخة: 1.9.0** — [تحميل الـAPK](https://github.com/Bavly-Hamdy/agpeya-app/releases/download/v1.9.0/agpeya-1.9.0.apk) · [صفحة الإصدار](https://github.com/Bavly-Hamdy/agpeya-app/releases/tag/v1.9.0) · [ملاحظات الإصدار](releases/v1.9.0.md)
+
 ![الرئيسية](docs/screenshots/home-ar.png)
 
 ## اللي جوه التطبيق · What is in it
@@ -43,7 +45,7 @@ The app collects nothing and makes no network request at runtime. Everything sta
 رقم الإصدار في مكان واحد: [`version.json`](version.json). الويب بيقرأ منه وقت البناء (`__APP_VERSION_NAME__`)، وأندرويد بيقرأ منه في `build.gradle`، والشاشة بتعرض نفس الرقم في آخر الإعدادات.
 
 ```json
-{ "versionName": "1.3.0", "versionCode": 13 }
+{ "versionName": "1.9.0", "versionCode": 35 }
 ```
 
 بناء نسخة موقَّعة للتوزيع المباشر:
@@ -80,7 +82,7 @@ npm run build      # بناء الويب
 
 ## النصوص ومصادرها · The text and where it comes from
 
-النصوص منقولة من مصادر ويب قبطية معلنة (agpeya.org و st-takla.org)، وكل مصدر باسمه ولينكه وتاريخ الوصول ليه في صفحة «عن النصوص» جوه التطبيق. الصلوات نفسها ملك عام، لكن **نسخة التحرير أو الترجمة الحديثة قد تكون محمية بحقوق، وحقوق إعادة التوزيع لسه محتاجة قرار من صاحب التطبيق قبل أي نشر عام.** التطبيق بيعرض المصادر كما هي وما بيدّعيش ملكية النصوص.
+النص العربي هو نص تطبيق «أرثوذكسي + القطمارس» (com.app.orsozoxi) إصدار ٧.٣.١، ومذكور في صفحة «عن النصوص» جوه التطبيق باسمه ولينكه وتاريخ الوصول ليه. النص الإنجليزي من الترجمات المنشورة لنفس المزامير. الصلوات نفسها ملك عام، والتطبيق بيعرض النصوص كما هي وما بيدّعيش ملكية النص.
 
 The prayer texts are public domain; the Arabic text is the text of the «أرثوذكسي + القطمارس» app (com.app.orsozoxi), credited in-app with its link and access date.
 
