@@ -7,7 +7,7 @@ import type { SVGProps } from 'react';
  */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
-function Svg({ size = 20, children, strokeWidth = 1.5, ...rest }: IconProps) {
+function Svg({ size = 20, children, strokeWidth = 1.6, ...rest }: IconProps) {
   return (
     <svg
       width={size}
@@ -32,7 +32,7 @@ function Svg({ size = 20, children, strokeWidth = 1.5, ...rest }: IconProps) {
 /** علامة التطبيق: صليب بأطراف منقّطة، مرسوم بخط شعري واحد. */
 export function MarkIcon(props: IconProps) {
   return (
-    <Svg strokeWidth={1.2} {...props}>
+    <Svg {...props}>
       <path d="M12 6.5v12M6.5 11.5h11" />
       <circle cx="12" cy="4" r="1.4" />
       <circle cx="12" cy="21" r="1.4" />

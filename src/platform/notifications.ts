@@ -12,7 +12,7 @@ const VERSE_DAYS = 7;
 
 /** معرّفات تذكير مواعيد الساعة، نطاق لوحده بعيد عن الخطة وآية اليوم. */
 const HOUR_ID_BASE = 6100;
-const HOUR_SLOTS = 120;
+const HOUR_SLOTS = 220;
 
 export type ReminderStatus = 'scheduled' | 'inexact' | 'cancelled' | 'denied' | 'unsupported' | 'error';
 
@@ -186,5 +186,24 @@ export async function syncHourReminders(options: {
     return result.warning ? 'inexact' : 'scheduled';
   } catch {
     return 'error';
+  }
+}
+
+
+/**
+ * بيطلب إذن الإشعارات تاني، وبعدين بيبلّغ الـhooks إنها تعيد الجدولة.
+ * المستخدم بيستخدمها لما يرفض الإذن الأول ويرجع يفعّله من إعدادات الجهاز.
+ */
+export async function requestRemindersPermission(): Promise<boolean> {
+  if (!remindersSupported()) return false;
+  try {
+    const asked = await LocalNotifications.requestPermissions();
+    const granted = asked.display === 'granted';
+    if (granted && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('agpeya:reminders-resync'));
+    }
+    return granted;
+  } catch {
+    return false;
   }
 }

@@ -52,5 +52,6 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
-  }
+  },
+  "author": "Bavly Hamdy (https://github.com/Bavly-Hamdy)"
 }

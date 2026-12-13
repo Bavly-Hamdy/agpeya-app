@@ -39,6 +39,8 @@ const SECTIONS: Record<LegalKind, { head: Parameters<ReturnType<typeof useT>>[0]
   copyright: [
     { head: 'legalCopyrightAppHead', body: 'legalCopyrightApp' },
     { head: 'legalCopyrightTextsHead', body: 'legalCopyrightTexts' },
+    { head: 'legalCopyrightEnglishHead', body: 'legalCopyrightEnglish' },
+    { head: 'legalCopyrightTechHead', body: 'legalCopyrightTech' },
     { head: 'legalCopyrightCalendarHead', body: 'legalCopyrightCalendar' },
     { head: 'legalCopyrightFontsHead', body: 'legalCopyrightFonts' },
     { head: 'legalCopyrightAdviceHead', body: 'legalCopyrightAdvice' },

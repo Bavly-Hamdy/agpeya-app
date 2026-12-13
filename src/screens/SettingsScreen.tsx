@@ -18,6 +18,7 @@ import { navigate, goBack } from '../router';
 import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
+import { requestRemindersPermission } from '../platform/notifications';
 
 /** خطوط نص الصلاة: كل اسم بيتكتب بخطه عشان القارئ يشوف الفرق قبل ما يختار. */
 const FONT_OPTIONS = [
@@ -91,6 +92,7 @@ export function SettingsScreen({
   const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);
+  const [permissionNote, setPermissionNote] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
@@ -410,7 +412,23 @@ export function SettingsScreen({
               })}
             </div>
             {activeHourCount === 0 ? <p className="row__hint">{t('hourRemindersNone')}</p> : null}
-            {hourReminderStatus === 'denied' ? <p className="row__hint">{t('planReminderDenied')}</p> : null}
+            {hourReminderStatus === 'denied' ? (
+              <div className="row__hint">
+                <p>{t('reminderPermissionDenied')}</p>
+                <button
+                  type="button"
+                  className="link-btn link-btn--tap"
+                  onClick={() => {
+                    void requestRemindersPermission().then((granted) => {
+                      setPermissionNote(t(granted ? 'reminderPermissionGranted' : 'reminderPermissionDenied'));
+                    });
+                  }}
+                >
+                  {t('reminderPermissionAction')}
+                </button>
+                {permissionNote ? <p>{permissionNote}</p> : null}
+              </div>
+            ) : null}
             {hourReminderStatus === 'inexact' ? <p className="row__hint">{t('verseNotifyInexact')}</p> : null}
             <p className="row__hint">{t('hourRemindersNote')}</p>
             <p className="row__hint">{t('verseNotifyMobileOnly')}</p>

@@ -1,12 +1,12 @@
 # Licence
 
-Copyright © 2026 Bavly Hamdy. All rights reserved.
+Copyright (c) 2026 Bavly Hamdy
 
 This repository is published so the app can be read, installed and learned from. It is not open source: no permission is granted to copy, modify, redistribute or sell the app or its assets, and no licence to redistribute the prayer texts is granted here either. See the notes below, which are the parts that do carry their own licences.
 
 ## The prayer texts
 
-The prayers themselves are old and in the public domain. The particular Arabic and English edition in this app was transcribed from published Coptic web sources (agpeya.org and st-takla.org), credited in the app with links and access dates. **The rights to redistribute that edition are unresolved** and remain with whoever holds them. If you believe text here is yours and should not be, open an issue and it will be dealt with.
+The prayers themselves are old and in the public domain. The Arabic text in this app is the text of the «أرثوذكسي + القطمارس» app (com.app.orsozoxi), credited in the app with its link and access date; the English paragraphs are the translation the repository already carried. If you believe text here is yours and should not be, open an issue and it will be dealt with.
 
 ## Third-party components
 

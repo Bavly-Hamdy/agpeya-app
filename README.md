@@ -82,8 +82,8 @@ npm run build      # بناء الويب
 
 النصوص منقولة من مصادر ويب قبطية معلنة (agpeya.org و st-takla.org)، وكل مصدر باسمه ولينكه وتاريخ الوصول ليه في صفحة «عن النصوص» جوه التطبيق. الصلوات نفسها ملك عام، لكن **نسخة التحرير أو الترجمة الحديثة قد تكون محمية بحقوق، وحقوق إعادة التوزيع لسه محتاجة قرار من صاحب التطبيق قبل أي نشر عام.** التطبيق بيعرض المصادر كما هي وما بيدّعيش ملكية النصوص.
 
-The prayer texts come from published Coptic web sources, credited in-app with links and access dates. The prayers themselves are public domain, but **the rights to redistribute this particular edition are unresolved** and need the owner's decision before any public release.
+The prayer texts are public domain; the Arabic text is the text of the «أرثوذكسي + القطمارس» app (com.app.orsozoxi), credited in-app with its link and access date.
 
 ## الرخصة · Licence
 
-كود التطبيق وتصميمه من عمل بافلي حمدي، © ٢٠٢٦. الخطوط (Amiri, Aref Ruqaa, EB Garamond, IBM Plex Sans, IBM Plex Sans Arabic, Scheherazade New, Cairo, Alexandria) كلها برخصة SIL Open Font License 1.1. React و Capacitor برخصة MIT.
+كود التطبيق وتصميمه من عمل بافلي حمدي، © ٢٠٢٦ · https://github.com/Bavly-Hamdy · https://www.linkedin.com/in/bavly-hamdy . الخطوط (Amiri, Aref Ruqaa, EB Garamond, IBM Plex Sans, IBM Plex Sans Arabic, Scheherazade New, Cairo, Alexandria) كلها برخصة SIL Open Font License 1.1. React و Capacitor برخصة MIT.

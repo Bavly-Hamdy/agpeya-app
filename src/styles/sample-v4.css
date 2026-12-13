@@ -1,0 +1,176 @@
+/* ============================================================================
+   sample-v4.css — عيّنة نظام التصميم على ٣ شاشات
+   ----------------------------------------------------------------------------
+   التسبيح · القارئ · المحفوظات. كل رقم هنا من التوكنز (tokens.css)، ومفيش
+   قيمة مسافة أو حجم خط مكتوبة بالإيد. باقي الشاشات ما اتلمستش في الجولة دي.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ ١) التسبيح */
+.screen--tasbeha .tasbeha {
+  padding-inline: var(--gutter);
+  padding-top: var(--s-6);
+  gap: var(--s-6);
+}
+
+.screen--tasbeha .tasbeha__lead {
+  margin: 0 0 var(--s-5);
+  font-size: var(--fs-body-s);
+  line-height: var(--lh-body-s);
+}
+
+.screen--tasbeha .tasbeha__targets {
+  gap: var(--s-2);
+}
+
+.screen--tasbeha .tasbeha__chip {
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-body);
+  line-height: 1;
+}
+
+.screen--tasbeha .tasbeha__dial {
+  box-shadow:
+    0 0 0 1px var(--gold-soft),
+    var(--shadow-2);
+}
+
+.screen--tasbeha .tasbeha__num {
+  font-size: var(--fs-dial);
+  line-height: var(--lh-dial);
+}
+
+.screen--tasbeha .tasbeha__unit {
+  margin-top: var(--s-2);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+}
+
+.screen--tasbeha .tasbeha__foot {
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+.screen--tasbeha .tasbeha__cycles {
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+}
+
+.screen--tasbeha .tasbeha__hint {
+  margin-top: var(--s-6);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+/* -------------------------------------------------------------- ٢) القارئ */
+.screen--reader .reader {
+  padding-top: var(--s-2);
+}
+
+.screen--reader .reader-section__header {
+  padding-top: var(--s-5);
+  margin-bottom: var(--s-6);
+}
+
+.screen--reader .reader-section__kicker {
+  font-size: var(--fs-caption);
+  letter-spacing: 0.16em;
+}
+
+.screen--reader .reader-section__title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+
+.screen--reader .reader-section__reference {
+  margin-top: var(--s-1);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.12em;
+}
+
+.screen--reader .paragraph {
+  /* حجم القراءة بييجي من إعدادات المستخدم، والتوكن هو الافتراضي بس. */
+  font-size: calc(var(--reading-size, var(--fs-reading)) * var(--font-scale));
+  line-height: var(--lh-reading);
+}
+
+.screen--reader .reader-section__body > .paragraph-wrap + .paragraph-wrap {
+  margin-top: var(--s-4);
+}
+
+/* ---------------------------------------------------------- ٣) المحفوظات */
+.screen--favorites .favorites {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.screen--favorites .fav {
+  padding: var(--s-4);
+  border: var(--border-rule);
+  border-radius: var(--r-3);
+  background-color: var(--paper-2);
+  box-shadow: var(--shadow-1);
+}
+
+.screen--favorites .fav__where {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.screen--favorites .fav__text {
+  margin-top: var(--s-2);
+  font-size: calc(var(--fs-body) * var(--font-scale));
+  line-height: var(--lh-body);
+}
+
+.screen--favorites .fav__meta {
+  margin-top: var(--s-1);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.screen--favorites .fav__note {
+  margin-top: var(--s-2);
+  font-size: var(--fs-body-s);
+  line-height: var(--lh-body-s);
+}
+
+.screen--favorites .fav__actions {
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+
+.screen--favorites .fav__actions .link-btn {
+  padding: var(--s-2) var(--s-3);
+  min-height: var(--tap);
+  border-radius: var(--r-1);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+}
+
+/* --------------------------------------------------- حركة موحّدة للعيّنة */
+@media (prefers-reduced-motion: no-preference) {
+  .screen--tasbeha .tasbeha__chip,
+  .screen--favorites .fav__actions .link-btn,
+  .screen--reader .paragraph {
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
+  }
+
+  .screen--tasbeha .tasbeha__chip:active,
+  .screen--favorites .fav__actions .link-btn:active {
+    transform: scale(0.98);
+  }
+
+  .screen--tasbeha .tasbeha__chip,
+  .screen--favorites .fav__actions .link-btn {
+    transition-property: background-color, color, box-shadow, transform;
+    transition-duration: var(--dur-1), var(--dur-1), var(--dur-2), var(--dur-1);
+    transition-timing-function: var(--ease-out);
+  }
+}

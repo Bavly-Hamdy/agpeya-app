@@ -36,10 +36,12 @@ import '@fontsource/el-messiri/arabic-400.css';
 import '@fontsource/alexandria/arabic-400.css';
 import '@fontsource/cairo/arabic-600.css';
 
+import './styles/tokens.css';
 import './styles/global.css';
 import './styles/identity.css';
 import './styles/identity-v3.css';
 import './styles/motion.css';
+import './styles/sample-v4.css';
 import App from './App';
 
 const container = document.getElementById('root');

@@ -13,7 +13,7 @@ import { BookIcon, BookmarkIcon, ChevronIcon, ListIcon, MarkIcon, SearchIcon } f
 
 export function HomeScreen() {
   const t = useT();
-  const { language } = useSettings();
+  const { language, hourReminders } = useSettings();
   const reading = useReading();
   const marks = useMarks();
 
@@ -101,6 +101,19 @@ export function HomeScreen() {
       <HomeMasthead />
       <DayRule />
       <TodayTeaser />
+
+      {!hourReminders ? (
+        <button type="button" className="continue" onClick={() => navigate({ name: 'settings' })}>
+          <span className="continue__label">{t('remindersOffTitle')}</span>
+          <span className="continue__row">
+            <span className="continue__name">{t('remindersOffBody')}</span>
+            <span className="continue__go">
+              {t('remindersOffAction')}
+              <ChevronIcon size={13} />
+            </span>
+          </span>
+        </button>
+      ) : null}
 
       <DailyVerseCard />
 
