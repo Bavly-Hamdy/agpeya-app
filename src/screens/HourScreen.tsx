@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   displayDigits,
   formatNumber,
@@ -77,6 +78,7 @@ export function HourScreen({
   const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
   // مكان شريط «علّم»: فوق التحديد نفسه عشان ما يغطّيش الكلام.
   const [barTop, setBarTop] = useState<number | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   /** الشاشة بتفضل صاحية في القارئ طول ما الإعداد مفتوح، أو في وضع الصلاة. */
@@ -577,36 +579,6 @@ export function HourScreen({
    * مشاركة الجزء المحدد. لو التحديد كلمتين أو تلاتة، بنكمّل الجملة اللي
    * حواليها عشان الصورة تطلع مفهومة بدل نص ناقص.
    */
-  const shareSelection = () => {
-    const selection = pendingRef.current ?? pending;
-    if (!selection || state.status !== 'ready') return;
-    let text = selection.quote;
-    if (text.trim().length < 40) {
-      const section = state.hour.sections[selection.sectionIndex];
-      const paragraph = section?.paragraphs[selection.paragraphIndex];
-      const resolved = paragraph ? resolveParagraphText(paragraph, language) : null;
-      const full = resolved && !resolved.fellBack ? logicalText(resolved.text) : '';
-      const at = full.indexOf(text.trim());
-      if (full && at >= 0) {
-        const before = full.slice(0, at);
-        const after = full.slice(at + text.trim().length);
-        const startCut = Math.max(
-          before.lastIndexOf('. '),
-          before.lastIndexOf('؛ '),
-          before.lastIndexOf('؟ '),
-        );
-        const ends = [after.indexOf('. '), after.indexOf('؛ '), after.indexOf('؟ ')]
-          .filter((index) => index >= 0)
-          .sort((a, b) => a - b)[0];
-        const from = startCut >= 0 ? startCut + 2 : 0;
-        const to = ends === undefined ? full.length : at + text.trim().length + ends + 1;
-        const sentence = full.slice(from, to).trim();
-        if (sentence.length > text.trim().length) text = sentence;
-      }
-    }
-    buildShare(selection.sectionIndex, text, selection.lang, `${hourId}-sel`);
-  };
-
   /** القراءة الصوتية للقسم اللي المستخدم واقف عنده. */
   const toggleSpeech = async () => {
     if (speaking) {
@@ -640,26 +612,35 @@ export function HourScreen({
       setBarTop(null);
       return;
     }
-    const BAR_HEIGHT = 72;
     const GAP = 12;
     const place = () => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0) return;
       const rect = selection.getRangeAt(0).getBoundingClientRect();
       if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      const bar = barRef.current;
+      const barHeight = bar ? bar.offsetHeight || 64 : 64;
       // الشريط عمره ما يدخل تحت هيدر القارئ الثابت ولا يغطي التحديد.
       const header = document.querySelector<HTMLElement>('.app-header');
       const minTop = header ? header.getBoundingClientRect().bottom + 8 : 12;
-      const maxTop = window.innerHeight - BAR_HEIGHT - 16;
-      const above = rect.top - BAR_HEIGHT - GAP;
+      const maxTop = window.innerHeight - barHeight - 16;
+      const above = rect.top - barHeight - GAP;
       const below = rect.bottom + GAP;
-      const top =
+      const desired =
         above >= minTop
           ? above
           : below <= maxTop
-            ? Math.max(minTop, below)
+            ? below
             : Math.max(minTop, Math.min(maxTop, above));
-      setBarTop(top);
+      // قياس فعلي بدل الحساب النظري: بنشوف الشريط فين بيدخل فعلًا ونظبط الفرق.
+      let offset = 0;
+      if (bar) {
+        const previous = bar.style.transform;
+        bar.style.transform = 'none';
+        offset = bar.getBoundingClientRect().top;
+        bar.style.transform = previous;
+      }
+      setBarTop(Math.round(desired - offset));
     };
     place();
     window.addEventListener('scroll', place, { passive: true });
@@ -852,26 +833,17 @@ export function HourScreen({
         </>
       ) : null}
 
-      {pending ? (
+      {pending ? createPortal(
         <div
+          ref={barRef}
           className="mark-bar"
           role="group"
           aria-label={t('markBarLabel')}
-          style={barTop !== null ? { top: barTop } : undefined}
+          style={barTop !== null ? { transform: `translateY(${barTop}px)` } : undefined}
           onPointerDown={(event) => event.preventDefault()}
         >
           <button type="button" className="mark-bar__btn" onClick={() => commitSelection(null)}>
             {t('markOnly')}
-          </button>
-          <button
-            type="button"
-            className="mark-bar__btn"
-            onClick={() => setNoteTarget({ mode: 'new', quote: pending.quote, note: '' })}
-          >
-            {t('markWithNote')}
-          </button>
-          <button type="button" className="mark-bar__btn" onClick={shareSelection}>
-            {t('shareSectionImage')}
           </button>
           <button
             type="button"
@@ -883,7 +855,8 @@ export function HourScreen({
           >
             {t('cancel')}
           </button>
-        </div>
+        </div>,
+        document.body,
       ) : null}
 
       <VerseShareSheet

@@ -1662,6 +1662,7 @@ html[data-theme='dark'] .group {
 
 /* شريط «علّم» بقى بيتحط فوق التحديد، ومسافة الأمان وظله بيوضّحوا إنه طبقة لوحدها. */
 .mark-bar {
+  top: 0;
   bottom: auto;
   box-shadow:
     0 1px 1px rgba(23, 18, 13, 0.14),
@@ -1669,14 +1670,13 @@ html[data-theme='dark'] .group {
   animation: mark-bar-in var(--dur-2) var(--ease-out) both;
 }
 
+/* الدخول بالشفافية بس: مفيش transform عشان ما يتعارضش مع مكان الشريط. */
 @keyframes mark-bar-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

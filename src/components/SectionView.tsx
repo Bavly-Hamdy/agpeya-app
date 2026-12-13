@@ -152,32 +152,7 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
     return () => document.removeEventListener('selectionchange', readSelection);
   }, []);
 
-  const clearSelection = () => {
-    window.getSelection()?.removeAllRanges();
-    setSel(null);
-  };
-
-  const markSelection = () => {
-    if (!sel || sel.kind !== 'range') return;
-    const paragraph = section.paragraphs[sel.paragraphIndex];
-    if (!paragraph) return;
-    const resolved = resolveParagraphText(paragraph, language);
-    if (!resolved) return;
-    add({
-      hourId,
-      sectionIndex: index,
-      paragraphIndex: sel.paragraphIndex,
-      lang: resolved.language,
-      start: sel.start,
-      end: sel.end,
-      quote: sel.text,
-      note: null,
-      sectionTitle: { ar: section.title.ar, en: section.title.en },
-    });
-    clearSelection();
-  };
-
-  const { add, addParagraph, remove } = useMarksActions();
+  const { addParagraph, remove } = useMarksActions();
   const title = displayDigits(isolateReferences(resolveSectionTitle(section, language)), language);
   const rawReference = resolveReference(section, language);
   const reference = rawReference ? displayDigits(rawReference, language) : null;
@@ -388,51 +363,39 @@ export function SectionView({ section, language, index, hourId, onOpenNote }: Se
         ) : null}
       </div>
 
-      {/* شريط أدوات التطبيق فوق التحديد: مفيش قائمة المتصفح ولا كوبي/بحث. */}
-      {sel ? (
+      {/* لمسة على تظليل موجود: حذف العلامة أو فتح ملاحظتها. تحديد النص الجديد
+          شريطه في HourScreen وفوق التحديد نفسه بزرين: علّم وإلغاء. */}
+      {sel && sel.kind === 'mark' ? (
         <div
           className="sel-bar"
           style={{ left: `${sel.x}px`, top: `${sel.y}px` }}
           onMouseDown={(event) => event.preventDefault()}
         >
-          {sel.kind === 'range' ? (
-            <>
-              <button type="button" className="sel-bar__btn sel-bar__btn--primary" onClick={markSelection}>
-                {t('markSelected')}
-              </button>
-              <button type="button" className="sel-bar__btn" onClick={clearSelection}>
-                {t('cancel')}
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="sel-bar__btn sel-bar__btn--primary"
-                onClick={() => {
-                  remove(sel.markId);
-                  setSel(null);
-                }}
-              >
-                {t('removeMark')}
-              </button>
-              {sel.hasNote ? (
-                <button
-                  type="button"
-                  className="sel-bar__btn"
-                  onClick={() => {
-                    onOpenNote?.(sel.markId);
-                    setSel(null);
-                  }}
-                >
-                  {t('openNoteHint')}
-                </button>
-              ) : null}
-              <button type="button" className="sel-bar__btn" onClick={() => setSel(null)}>
-                {t('cancel')}
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="sel-bar__btn sel-bar__btn--primary"
+            onClick={() => {
+              remove(sel.markId);
+              setSel(null);
+            }}
+          >
+            {t('removeMark')}
+          </button>
+          {sel.hasNote ? (
+            <button
+              type="button"
+              className="sel-bar__btn"
+              onClick={() => {
+                onOpenNote?.(sel.markId);
+                setSel(null);
+              }}
+            >
+              {t('openNoteHint')}
+            </button>
+          ) : null}
+          <button type="button" className="sel-bar__btn" onClick={() => setSel(null)}>
+            {t('cancel')}
+          </button>
         </div>
       ) : null}
     </section>
