@@ -19,6 +19,8 @@ import { useReadingActions, useSettings, useSettingsActions } from '../state/App
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
 import { requestRemindersPermission } from '../platform/notifications';
+import { remove, savedFiles } from '../platform/audio';
+import { formatBytes, hourIdForFile } from '../core/audio/catalog';
 
 /** خطوط نص الصلاة: كل اسم بيتكتب بخطه عشان القارئ يشوف الفرق قبل ما يختار. */
 const FONT_OPTIONS = [
@@ -94,6 +96,12 @@ export function SettingsScreen({
   const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
   const { clear } = useReadingActions();
   const [confirming, setConfirming] = useState(false);
+  // الصوت المحفوظ على الجهاز: بيتقرأ عند فتح الإعدادات وبيتحدّث بعد أي مسح.
+  const [audioFiles, setAudioFiles] = useState<{ file: string; bytes: number }[]>([]);
+  useEffect(() => {
+    void savedFiles().then(setAudioFiles);
+  }, []);
+
   const [permissionNote, setPermissionNote] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -546,6 +554,59 @@ export function SettingsScreen({
             {t('resetDone')}
           </p>
         ) : null}
+      </section>
+
+      <section className="group">
+        <span className="group__label">{t('audioSettingsTitle')}</span>
+        {audioFiles.length === 0 ? (
+          <p className="row__hint">{t('audioSettingsEmpty')}</p>
+        ) : (
+          <>
+            <div className="row">
+              <div className="row__main">
+                <span className="row__label">{t('audioSettingsUsed')}</span>
+                <span className="row__hint">
+                  {displayDigits(
+                    formatBytes(audioFiles.reduce((sum, item) => sum + item.bytes, 0), language),
+                    language,
+                  )}
+                </span>
+              </div>
+            </div>
+            {audioFiles.map((item) => {
+              const hourId = hourIdForFile(item.file);
+              const hour = hourId ? hours.find((entry) => entry.id === hourId) : undefined;
+              const hourLabel = hour ? hour.name[language] ?? hour.name.ar ?? item.file : item.file;
+              return (
+                <div className="row" key={item.file}>
+                  <div className="row__main">
+                    <span className="row__label">{hourLabel}</span>
+                    <span className="row__hint">{displayDigits(formatBytes(item.bytes, language), language)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => void remove(item.file).then(() => savedFiles().then(setAudioFiles))}
+                  >
+                    {t('audioRemove')}
+                  </button>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              className="btn audio__cta"
+              onClick={() =>
+                void Promise.all(audioFiles.map((item) => remove(item.file))).then(() =>
+                  savedFiles().then(setAudioFiles),
+                )
+              }
+            >
+              {t('audioDeleteAll')}
+            </button>
+          </>
+        )}
+        <p className="row__hint">{t('audioSettingsHint')}</p>
       </section>
 
       <section className="group">

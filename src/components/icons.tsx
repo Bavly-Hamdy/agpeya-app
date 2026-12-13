@@ -275,3 +275,19 @@ export function ListIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function PlayIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8.4 5.6 18.6 12 8.4 18.4z" />
+    </Svg>
+  );
+}
+
+export function PauseIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9.2 5.6v12.8M14.8 5.6v12.8" />
+    </Svg>
+  );
+}

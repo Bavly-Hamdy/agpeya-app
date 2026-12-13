@@ -1790,3 +1790,142 @@ body::-webkit-scrollbar,
 .is-prayer .reader-top {
   display: none;
 }
+
+/* ========================================================================== *
+ * v1.7.1: ورقة الاستماع — حجم الملف قبل التنزيل، وبعد كده مشغّل حقيقي.
+ * ========================================================================== */
+
+.audio__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--pad) calc(var(--s-4) + var(--safe-bottom));
+}
+
+.audio__hour {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title-s);
+  color: var(--accent);
+}
+
+.audio__artist {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+.audio__meta {
+  margin: 0;
+  font-size: var(--fs-body-s);
+  color: var(--ink-2);
+}
+
+.audio__hint {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.audio__error {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--accent);
+}
+
+.audio__cta {
+  width: 100%;
+}
+
+.audio__progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-sunk);
+  overflow: hidden;
+}
+
+.audio__progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--dur-1) linear;
+}
+
+.audio__controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "seek seek"
+    "play time";
+  align-items: center;
+  gap: var(--s-3) var(--s-3);
+  width: 100%;
+}
+
+.audio__play {
+  grid-area: play;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-oxblood);
+}
+
+.audio__play:active {
+  transform: scale(0.96);
+}
+
+.audio__seek {
+  grid-area: seek;
+  width: 100%;
+  min-width: 0;
+  direction: ltr;
+  accent-color: var(--accent);
+}
+
+.audio__time-sep {
+  color: var(--ink-3);
+}
+
+.audio__time {
+  grid-area: time;
+  justify-self: end;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  direction: ltr;
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio__time-now {
+  color: var(--ink-2);
+}
+
+.audio__time-total {
+  color: var(--ink-3);
+}
+
+.audio__saved {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.audio__remove {
+  align-self: flex-start;
+  color: var(--accent);
+}

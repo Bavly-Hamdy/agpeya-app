@@ -19,17 +19,18 @@ import {
 import type { Hour, HourId } from '../core';
 import { Banner } from '../components/Banner';
 import { ContentsDialog } from '../components/ContentsDialog';
+import { AudioSheet } from '../components/AudioSheet';
+import { audioFor } from '../core/audio/catalog';
 import { IconButton } from '../components/IconButton';
 import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
-import { CloseIcon, ListIcon, ListenIcon, MarkIcon, StopIcon } from '../components/icons';
+import { CloseIcon, ListIcon, ListenIcon, MarkIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
-import { speak, stopSpeaking } from '../platform/speech';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useReadingActions, useSettings } from '../state/AppState';
@@ -64,6 +65,7 @@ export function HourScreen({
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeParagraph, setActiveParagraph] = useState({ sectionIndex: 0, paragraphIndex: 0 });
   const [restoredTitle, setRestoredTitle] = useState<string | null>(null);
+  const [audioOpen, setAudioOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
   const [pending, setPending] = useState<PendingSelection | null>(null);
@@ -74,7 +76,6 @@ export function HourScreen({
   const [prayerMode, setPrayerMode] = useState(false);
   const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
   const [shareName, setShareName] = useState('agpeya-verse.png');
-  const [speaking, setSpeaking] = useState(false);
   const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
   // مكان شريط «علّم»: فوق التحديد نفسه عشان ما يغطّيش الكلام.
   const [barTop, setBarTop] = useState<number | null>(null);
@@ -575,36 +576,6 @@ export function HourScreen({
     );
   };
 
-  /**
-   * مشاركة الجزء المحدد. لو التحديد كلمتين أو تلاتة، بنكمّل الجملة اللي
-   * حواليها عشان الصورة تطلع مفهومة بدل نص ناقص.
-   */
-  /** القراءة الصوتية للقسم اللي المستخدم واقف عنده. */
-  const toggleSpeech = async () => {
-    if (speaking) {
-      await stopSpeaking();
-      setSpeaking(false);
-      return;
-    }
-    if (state.status !== 'ready') return;
-    const section = state.hour.sections[activeIndex];
-    if (!section) return;
-    const parts: string[] = [];
-    for (const paragraph of section.paragraphs) {
-      const resolved = resolveParagraphText(paragraph, language);
-      if (!resolved || resolved.fellBack) continue;
-      const value = logicalText(resolved.text);
-      if (value.trim()) parts.push(value);
-    }
-    if (parts.length === 0) return;
-    setSpeaking(true);
-    const result = await speak(parts.join('\n'), () => setSpeaking(false));
-    if (result !== 'started') {
-      setSpeaking(false);
-      setSaveStatus(t(result === 'unsupported' ? 'speechUnavailable' : 'speechFailed'));
-    }
-  };
-
   // شريط «علّم» بيتحط فوق أول سطر من التحديد؛ لو مفيش مساحة فوقه ينزل تحته
   // بمسافة كفاية، وعمره ما يغطي النص المحدد.
   useEffect(() => {
@@ -650,11 +621,6 @@ export function HourScreen({
       window.removeEventListener('resize', place);
     };
   }, [pending]);
-
-  // الصوت بيقف أول ما المستخدم يسيب القارئ.
-  useEffect(() => () => {
-    void stopSpeaking();
-  }, []);
 
   const onReaderTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
@@ -710,13 +676,11 @@ export function HourScreen({
         subtitle={time}
         actions={
           <>
-            <IconButton
-              label={speaking ? t('a11yStopListen') : t('a11yListen')}
-              onClick={() => void toggleSpeech()}
-              pressed={speaking}
-            >
-              {speaking ? <StopIcon size={16} /> : <ListenIcon size={17} />}
-            </IconButton>
+            {audioFor(hourId) ? (
+              <IconButton label={t('a11yAudio')} onClick={() => setAudioOpen(true)}>
+                <ListenIcon size={18} />
+              </IconButton>
+            ) : null}
             <IconButton label={t('a11yPrayerMode')} onClick={() => setPrayerMode(true)}>
               <MarkIcon size={17} />
             </IconButton>
@@ -858,6 +822,13 @@ export function HourScreen({
         </div>,
         document.body,
       ) : null}
+
+      <AudioSheet
+        hourId={hourId}
+        hourName={hourName}
+        open={audioOpen}
+        onClose={() => setAudioOpen(false)}
+      />
 
       <VerseShareSheet
         open={shareInput !== null}
