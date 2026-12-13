@@ -32,6 +32,7 @@ const entries = {
   fastLog: 'src/core/fasts/log.ts',
   fastExport: 'src/core/fasts/exportLog.ts',
   readTime: 'src/core/reading/timeEstimate.ts',
+  fastBackup: 'src/core/fasts/backupLog.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -59,6 +60,7 @@ const fastYear = await import(path.join(out, 'fastYear.mjs'));
 const fastLog = await import(path.join(out, 'fastLog.mjs'));
 const fastExport = await import(path.join(out, 'fastExport.mjs'));
 const readTime = await import(path.join(out, 'readTime.mjs'));
+const fastBackup = await import(path.join(out, 'fastBackup.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -822,6 +824,43 @@ test('سرعة القراءة الشخصية', () => {
   assert.equal(readTime.personalPace(events(0, 60, 120, 180), tiny, 'ar'), null);
   // تاريخ تالف بيتجاهل بدل ما يرمي
   assert.equal(readTime.personalPace([{ sectionIndex: 0, at: 'مش تاريخ' }], sections, 'ar'), null);
+});
+
+test('نسخة احتياطية للسجل (JSON)', () => {
+  const today = '2026-12-13';
+  const json = fastBackup.fastLogToJson({ days: ['2026-12-05', '2026-12-01'] }, { todayISO: today, appVersion: '1.11.44' });
+  const parsedFile = JSON.parse(json);
+  assert.equal(parsedFile.format, 'agpeya.fastlog.v1');
+  assert.deepEqual(parsedFile.days, ['2026-12-01', '2026-12-05']); // مرتّبة
+  // استعادة نفس الملف
+  const back = fastBackup.parseLogBackup(json, today);
+  assert.equal(back.status, 'ok');
+  assert.deepEqual(back.days, ['2026-12-01', '2026-12-05']);
+  // ملف السجل الخام (من غير غلاف) بيتقبل كمان
+  assert.deepEqual(fastBackup.parseLogBackup('{"days":["2026-12-02"]}', today).days, ['2026-12-02']);
+  // ملف النسخة الكاملة للتطبيق مش ملف السجل
+  assert.equal(fastBackup.parseLogBackup('{"format":"agpeya.backup.v1","keys":{}}', today).status, 'invalid');
+  // ملفات تالفة
+  assert.equal(fastBackup.parseLogBackup('مش JSON', today).status, 'invalid');
+  assert.equal(fastBackup.parseLogBackup('', today).status, 'invalid');
+  assert.equal(fastBackup.parseLogBackup('{"days":"2026-12-01"}', today).status, 'invalid');
+  // أيام غلط أو مستقبلية بتتجاهل، وفاضي = empty
+  assert.deepEqual(
+    fastBackup.parseLogBackup('{"days":["2026-12-01","2026-13-40","2027-01-05","كلام"]}', today).days,
+    ['2026-12-01'],
+  );
+  assert.equal(fastBackup.parseLogBackup('{"days":["2027-01-05"]}', today).status, 'empty');
+  assert.equal(fastBackup.parseLogBackup('{"days":[]}', today).status, 'empty');
+  // الدمج: الموجود بيفضل، والجديد بس بيتضاف
+  const merged = fastBackup.mergeLoggedDays({ days: ['2026-12-01'] }, ['2026-12-01', '2026-12-03'], today);
+  assert.deepEqual(merged.state.days, ['2026-12-01', '2026-12-03']);
+  assert.equal(merged.added, 1);
+  // مفيش جديد = نفس الحالة بالظبط
+  const same = fastBackup.mergeLoggedDays({ days: ['2026-12-01'] }, ['2026-12-01'], today);
+  assert.equal(same.added, 0);
+  assert.equal(same.state.days.length, 1);
+  // المستقبل مش بيتسجل حتى لو الملف فيه
+  assert.equal(fastBackup.mergeLoggedDays({ days: [] }, ['2027-01-01'], today).added, 0);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

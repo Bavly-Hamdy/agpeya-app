@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
 import { compareLogged, countLogged, fastLogStreaks, isLogged, lastDays } from '../core/fasts/log';
 import { fastLogToText } from '../core/fasts/exportLog';
-import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
+import { getFastLog, mergeFastLogDays, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
+import { fastLogToJson, parseLogBackup } from '../core/fasts/backupLog';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
@@ -15,7 +16,8 @@ import { AppHeader } from '../components/AppHeader';
 import { ProgressBar } from '../components/ProgressBar';
 import { ShareIcon } from '../components/icons';
 import { copyText, shareText } from '../platform/textShare';
-import { saveBackupFile } from '../platform/backupFile';
+import { readTextFile, saveBackupFile } from '../platform/backupFile';
+import { APP_VERSION_NAME } from '../core/version';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -33,6 +35,7 @@ export function FastScreen() {
   const [shared, setShared] = useState<string | null>(null);
   const [sharedMonth, setSharedMonth] = useState(false);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const logFileRef = useRef<HTMLInputElement | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
   const [monthView, setMonthView] = useState(() => {
@@ -230,6 +233,50 @@ export function FastScreen() {
       }
     } catch {
       setExportStatus(t('fastsExportLogFailed'));
+    }
+  };
+
+  // نسخة احتياطية من السجل كـJSON: الملف بيتحفظ عند المستخدم نفسه، مفيش رفع لأي مكان.
+  const backupLogJson = async () => {
+    setExportStatus(null);
+    if (fastLog.days.length === 0) {
+      setExportStatus(t('fastsExportLogEmpty'));
+      return;
+    }
+    try {
+      const text = fastLogToJson(fastLog, { todayISO, appVersion: APP_VERSION_NAME });
+      const result = await saveBackupFile(text, `agpeya-fastlog-${todayISO}.json`, t('fastsBackupTitle'));
+      if (result === 'failed') setExportStatus(t('fastsBackupFailed'));
+      else if (result !== 'cancelled') {
+        setExportStatus(t('fastsBackupDone', { n: formatNumber(fastLog.days.length, language) }));
+      }
+    } catch {
+      setExportStatus(t('fastsBackupFailed'));
+    }
+  };
+
+  // الاستعادة بتدمج: الأيام اللي عندك بتفضل، والجديد بس هو اللي بيتضاف.
+  const restoreLogJson = async (file: File | undefined) => {
+    if (!file) return;
+    setExportStatus(null);
+    try {
+      const parsed = parseLogBackup(await readTextFile(file), todayISO);
+      if (parsed.status === 'invalid') {
+        setExportStatus(t('fastsRestoreFailed'));
+        return;
+      }
+      if (parsed.status === 'empty') {
+        setExportStatus(t('fastsRestoreEmpty'));
+        return;
+      }
+      const added = mergeFastLogDays(parsed.days, todayISO);
+      setExportStatus(
+        added > 0
+          ? t('fastsRestoreDone', { n: formatNumber(added, language) })
+          : t('fastsRestoreNothing'),
+      );
+    } catch {
+      setExportStatus(t('fastsRestoreFailed'));
     }
   };
 
@@ -475,6 +522,24 @@ export function FastScreen() {
           <button type="button" className="fasts__export" onClick={() => void exportLog()}>
             {t('fastsExportLog')}
           </button>
+          <button type="button" className="fasts__export" onClick={() => void backupLogJson()}>
+            {t('fastsBackupJson')}
+          </button>
+          <button type="button" className="fasts__export" onClick={() => logFileRef.current?.click()}>
+            {t('fastsRestore')}
+          </button>
+          <input
+            ref={logFileRef}
+            className="fasts__file"
+            type="file"
+            accept="application/json,.json"
+            aria-label={t('fastsRestore')}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              void restoreLogJson(file);
+            }}
+          />
           </div>
           {exportStatus ? <p className="fasts__export-status">{exportStatus}</p> : null}
         </section>

@@ -11,6 +11,7 @@ import { MARKS_STORAGE_KEY } from '../marks/store';
 import { READING_STORAGE_KEY } from '../reading/store';
 import { DAYREAD_STORAGE_KEY } from '../dayread/store';
 import { PLAN_STORAGE_KEY } from '../plan/plan';
+import { FAST_LOG_STORAGE_KEY } from '../fasts/log';
 
 /** عدّاد التسبيح بيتحفظ من شاشته مباشرة، والمفتاح هنا عشان النسخة تشيله. */
 export const TASBEHA_STORAGE_KEY = 'agpeya.tasbeha.v1';
@@ -23,6 +24,7 @@ export const BACKUP_KEYS = [
   DAYREAD_STORAGE_KEY,
   PLAN_STORAGE_KEY,
   TASBEHA_STORAGE_KEY,
+  FAST_LOG_STORAGE_KEY,
 ] as const;
 
 export const BACKUP_FORMAT = 'agpeya.backup.v1';

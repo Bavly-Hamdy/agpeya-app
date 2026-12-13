@@ -1,4 +1,5 @@
 import { EMPTY_FAST_LOG, FAST_LOG_STORAGE_KEY, parseFastLog, toggleLogged } from './log';
+import { mergeLoggedDays } from './backupLog';
 import type { FastLogState } from './log';
 
 let state: FastLogState = EMPTY_FAST_LOG;
@@ -46,6 +47,14 @@ export function toggleFastLogDay(iso: string, todayISO: string): void {
   const current = getFastLog();
   const next = toggleLogged(current, iso, todayISO);
   if (next !== current) save(next);
+}
+
+/** بيضم أيام من نسخة احتياطية للسجل، وبيرجّع عدد الأيام اللي اتضافت فعلاً. */
+export function mergeFastLogDays(days: readonly string[], todayISO: string): number {
+  const current = getFastLog();
+  const { state: next, added } = mergeLoggedDays(current, days, todayISO);
+  if (added > 0) save(next);
+  return added;
 }
 
 export * from './log';
