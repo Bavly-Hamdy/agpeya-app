@@ -53,6 +53,7 @@ export function ContentsDialog({
         aria-label={t('contents')}
         onClick={(event) => event.stopPropagation()}
       >
+        <span className="sheet__grab" aria-hidden="true" />
         <div className="sheet__header">
           <h2 className="sheet__title">{t('contents')}</h2>
           <IconButton label={t('close')} onClick={onClose}>

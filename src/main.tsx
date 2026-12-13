@@ -44,11 +44,13 @@ import './styles/motion.css';
 import './styles/sample-v4.css';
 import App from './App';
 import { installRippleDelegate } from './components/ripple';
+import { installSheetDrag } from './components/sheetDrag';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root is missing from index.html');
 
 installRippleDelegate();
+installSheetDrag();
 
 createRoot(container).render(
   <StrictMode>

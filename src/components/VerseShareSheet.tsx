@@ -107,6 +107,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={t('shareTitle')}>
       <div className="sheet__panel share" ref={panelRef} tabIndex={-1}>
+        <span className="sheet__grab" aria-hidden="true" />
         <div className="sheet__header">
           <span className="sheet__title">{t('shareTitle')}</span>
           <IconButton label={t('close')} onClick={onClose}>

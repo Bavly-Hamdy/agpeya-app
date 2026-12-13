@@ -58,6 +58,7 @@ export function NoteSheet({
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
       <div className="sheet__panel sheet__panel--note">
+        <span className="sheet__grab" aria-hidden="true" />
         <div className="sheet__head">
           <h2 className="sheet__title">{title}</h2>
           <button type="button" className="icon-btn" aria-label={cancelLabel} onClick={onCancel}>
