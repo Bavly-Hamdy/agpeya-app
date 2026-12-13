@@ -11,6 +11,7 @@
  * فايربيز، والحماية الحقيقية في قواعد الأمان على السيرفر.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { runSync, syncState } from '../core/sync/service';
 import type { FetchLike, FetchResponse } from '../core/sync/firestore';
 import type { FirebaseConfig } from '../core/sync/config';
 
@@ -244,4 +245,43 @@ export async function validToken(config: FirebaseConfig | null): Promise<string 
 /** بتتحفظ لما تسجيل الدخول يشتغل — نفس الشكل اللي `syncSession` بيقراه. */
 export function saveSession(uid: string, token: string, refreshToken: string | null = null, expiresIn = 3600): void {
   write({ uid, token, refreshToken, expiresAt: Date.now() + expiresIn * 1000 });
+}
+
+/** نفس المخزن اللي القسم بيستخدمه — `localStorage` مباشرة. */
+const appStorage = {
+  getItem(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem(key: string, value: string): void {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // التخزين مقفول — الحالة بتفضل في الذاكرة.
+    }
+  },
+};
+
+/**
+ * مزامنة عند فتح التطبيق.
+ *
+ * المزامنة مش لازم تستنى المستخدم يفتح الإعدادات: الجهاز التاني بيتزامن أول ما
+ * التطبيق يفتح. بتشتغل بس لو المزامنة متاحة ومشغّلة ومسجّل دخول — غير كده
+ * بترجع فورًا من غير أي طلب شبكة.
+ */
+export async function syncOnLaunch(config: FirebaseConfig | null): Promise<void> {
+  if (!config) return;
+  const session = syncSession(config);
+  const state = syncState(appStorage, session.signedIn, config);
+  if (!state.available || !state.enabled || !state.signedIn) return;
+  const token = (await validToken(config)) ?? session.token;
+  if (!token || !session.uid) return;
+  try {
+    await runSync({ config, uid: session.uid, token, storage: appStorage, fetcher: syncFetcher, now: Date.now() });
+  } catch {
+    // فشل المزامنة عند الفتح مش بيمنع التطبيق من الشغل.
+  }
 }

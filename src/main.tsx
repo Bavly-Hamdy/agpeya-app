@@ -44,7 +44,7 @@ import './styles/motion.css';
 import './styles/sample-v4.css';
 import App from './App';
 import { FIREBASE_CONFIG } from './core/sync/config';
-import { completeSignIn } from './platform/sync';
+import { completeSignIn, syncOnLaunch } from './platform/sync';
 import { installRippleDelegate } from './components/ripple';
 import { installSheetDrag } from './components/sheetDrag';
 
@@ -56,7 +56,7 @@ installSheetDrag();
 
 // لو رجعنا من صفحة تسجيل الدخول بجوجل، بنحوّل التوكن لجلسة فايربيز.
 // من غير ما نستنى النتيجة: التطبيق بيفتح عادي والمزامنة بتظهر مسجّلة بعد لحظة.
-void completeSignIn(FIREBASE_CONFIG);
+void completeSignIn(FIREBASE_CONFIG).then(() => syncOnLaunch(FIREBASE_CONFIG));
 
 createRoot(container).render(
   <StrictMode>
