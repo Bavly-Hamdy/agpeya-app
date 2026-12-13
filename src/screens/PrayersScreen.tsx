@@ -51,11 +51,12 @@ export function PrayersScreen() {
               <p className="ledger__note">{t(`prayersBandHint_${band.key}`)}</p>
             </div>
             <ul>
-              {bandHours.map((hour) => {
+              {bandHours.map((hour, i) => {
                 const saved = reading.progress[hour.id];
                 return (
                   <li key={hour.id}>
                     <HourRow
+                      index={i}
                       hideOrder={band.key === 'other'}
                       hour={
                         TIME_OVERRIDES[hour.id]

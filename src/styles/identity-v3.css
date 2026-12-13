@@ -1929,3 +1929,245 @@ body::-webkit-scrollbar,
   align-self: flex-start;
   color: var(--accent);
 }
+
+/* ========================================================================== *
+ * ١٠. المرحلة ١ من التمريرة — نظام تصميم حقيقي على قائمة الصلوات:
+ * كروت بظل، حالات هوفر وضغط، موجة لمس، ودخول متدرّج. كل القيم من tokens.css.
+ * ========================================================================== */
+
+/* موجة اللمس: بتتحقن جوه أي عنصر ليه .ripple و position: relative. */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--ripple);
+  transform: scale(0);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: ripple-out var(--dur-ripple) var(--ease-out) forwards;
+}
+
+@keyframes ripple-out {
+  60% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------- قائمة الصلوات: كروت */
+
+.screen--prayers ul {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen--prayers .ledger {
+  margin-top: var(--s-6);
+  margin-bottom: var(--s-6);
+}
+
+.screen--prayers .ledger__head {
+  padding-bottom: var(--s-3);
+  border-bottom: 0;
+  align-items: center;
+}
+
+.screen--prayers .ledger__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-label);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+/* شرطة ذهبية قصيرة قبل اسم الباند: علامة الفصل بدل خط كامل. */
+.screen--prayers .ledger__title::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+}
+
+.screen--prayers .ledger__note {
+  color: var(--ink-3);
+}
+
+.screen--prayers .hour-row {
+  grid-template-columns: auto 1fr auto;
+  column-gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-4);
+  background: var(--surface-raised);
+  border: var(--hairline) solid var(--surface-line);
+  border-radius: var(--r-card);
+  box-shadow: var(--elev-1);
+  overflow: hidden;
+  animation: row-rise var(--dur-4) var(--ease-rise) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .screen--prayers .hour-row:hover {
+    box-shadow: var(--elev-3);
+    border-color: var(--rule-2);
+    transform: translateY(-2px);
+  }
+}
+
+.screen--prayers .hour-row:active {
+  box-shadow: var(--elev-0);
+  transform: scale(0.985);
+  border-color: var(--rule-2);
+}
+
+.screen--prayers .hour-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* رقم الساعة في طارة ذهبية: بيقرأ كعلامة، مش كرقم في الهامش. */
+.screen--prayers .hour-row__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding-top: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--gold-ink);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme='dark'] .screen--prayers .hour-row__num {
+  background: var(--paper-sunk);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 214, 0.05);
+}
+
+.screen--prayers .hour-row__num--blank {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+/* سهم الفتح في دايرة خفيفة بلون الأكسنت. */
+.screen--prayers .hour-row__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding-top: 0;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.progress.hour-row__bar {
+  bottom: 0;
+  height: 3px;
+  border-radius: 0;
+}
+
+/* --------------------------------------------------- أهداف اللمس والأزرار */
+
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  transition: color var(--dur-1) ease, background-color var(--dur-1) ease,
+    transform var(--dur-1) var(--ease-out);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: var(--state-press);
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn {
+  min-height: var(--tap);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* احترام تقليل الحركة: مفيش دخول ولا موجة، بس الحالة النهائية. */
+@media (prefers-reduced-motion: reduce) {
+  .screen--prayers .hour-row {
+    animation: none;
+  }
+  .ripple {
+    display: none;
+  }
+  .screen--prayers .hour-row:hover,
+  .screen--prayers .hour-row:active,
+  .icon-btn:active:not(:disabled),
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* الباند نفسه مش كارت: الكروت هي السطور. الإطار القديم كان بيلفّ القسم كله. */
+.screen--prayers .ledger,
+html[data-theme='dark'] .screen--prayers .ledger {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* السطر التمهيدي كان لسه واخد خلفية كارت في الليلي (قاعدة الليلي أقوى). */
+html[data-theme='dark'] .prayers__intro {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* كارت السطر: قاعدة الليلي القديمة كانت أقوى، فبنتغلب عليها صريح. */
+html[data-theme='dark'] .screen--prayers .hour-row {
+  background: var(--surface-raised);
+  border-color: var(--surface-line);
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { spawnRipple } from './ripple';
 
 interface IconButtonProps {
   label: string;
@@ -26,6 +27,7 @@ export function IconButton({
         .filter(Boolean)
         .join(' ')}
       onClick={onClick}
+      onPointerDown={spawnRipple}
       aria-label={label}
       title={label}
       aria-pressed={pressed}

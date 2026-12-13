@@ -29,8 +29,9 @@
 
   /** هامش الشاشة الجانبي — واحد لكل الشاشات. */
   --gutter: var(--s-5);
-  /** أصغر هدف لمس مقبول. */
-  --tap: 44px;
+  /** أصغر هدف لمس مقبول — ٤٨dp زي دليل أندرويد. */
+  --tap: 48px;
+  --tap-sm: 40px;
 
   /* ------------------------------------------------------------ أحجام خطوط */
   --fs-2xs: 10px;
@@ -73,11 +74,37 @@
   --r-1: 4px;
   --r-2: 8px;
   --r-3: 12px;
+  --r-4: 16px;
+  --r-5: 20px;
+  --r-card: 16px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(23, 18, 13, 0.06), 0 1px 1px rgba(23, 18, 13, 0.04);
-  --shadow-2: 0 2px 10px rgba(23, 18, 13, 0.08), 0 1px 2px rgba(23, 18, 13, 0.05);
-  --shadow-card: 0 1px 1px rgba(23, 18, 13, 0.05), 0 14px 30px -24px rgba(23, 18, 13, 0.5);
+  /* سلّم ارتفاع من أربع درجات: كل درجة طبقتين (ملامسة + ظل بعيد) بلون دافي
+     مش أسود، عشان الظل يبان جوه الورق من غير ما يبقى بقع رمادية. */
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(58, 42, 22, 0.07), 0 2px 6px -2px rgba(58, 42, 22, 0.06);
+  --elev-2: 0 2px 4px rgba(58, 42, 22, 0.08), 0 8px 18px -8px rgba(58, 42, 22, 0.16);
+  --elev-3: 0 4px 8px rgba(58, 42, 22, 0.09), 0 16px 32px -14px rgba(58, 42, 22, 0.22);
+  --elev-4: 0 6px 12px rgba(58, 42, 22, 0.1), 0 26px 48px -18px rgba(58, 42, 22, 0.28);
+
+  /* أسماء قديمة — بتشاور على نفس السلّم. */
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-card: var(--elev-2);
+
+  /* ------------------------------------------------------- أحجام الأيقونات */
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 28px;
+  --icon-2xl: 32px;
+
+  /* ------------------------------------------------------ حالات التفاعل */
+  --state-hover: rgba(58, 42, 22, 0.05);
+  --state-press: rgba(58, 42, 22, 0.09);
+  --ripple: rgba(125, 31, 44, 0.16);
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 
   --border-hair: 1px solid var(--rule-2);
   --border-rule: 1px solid var(--rule);
@@ -86,9 +113,12 @@
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 260ms;
+  --dur-4: 340ms;
+  --dur-ripple: 520ms;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 0.72, 0.24, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-rise: cubic-bezier(0.16, 0.84, 0.28, 1);
 
   /* ------------------------------------------------------------ البالِتة */
   /* عنّابي متدرّج: أغمق للأسطح الرسمية، وأفتح للتفاعل. */
@@ -125,6 +155,8 @@
 
   /* دلالات على البالِتة — الشاشات بتستخدم دي، مش درجات صريحة. */
   --surface: var(--paper-2);
+  /** سطح الكارت المرفوع: أفتح من الورق عشان الظل يبان تحته. */
+  --surface-raised: #fffdf7;
   --surface-line: #e2d3b6;
   --nav-bg: var(--paper-2);
   --oxblood: var(--wine-700);
@@ -163,6 +195,7 @@ html[data-theme='dark'] {
   --rule-strong: #8a7a62;
 
   --surface: var(--paper-2);
+  --surface-raised: #251d16;
   --surface-line: #4a3e30;
   --nav-bg: #221b14;
 
@@ -183,9 +216,19 @@ html[data-theme='dark'] {
   --on-oxblood: #f5ead6;
   --on-oxblood-dim: rgba(245, 234, 214, 0.66);
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.35);
-  --shadow-2: 0 2px 12px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.45), 0 18px 34px -24px rgba(0, 0, 0, 0.85);
+  /* في الليلي الظل بيتحوّل لهالة نور خافتة من فوق + عتمة من تحت. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 214, 0.03);
+  --elev-2: 0 3px 10px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 240, 214, 0.04);
+  --elev-3: 0 6px 18px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 240, 214, 0.05);
+  --elev-4: 0 10px 30px rgba(0, 0, 0, 0.6), 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 214, 0.06);
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-card: var(--elev-2);
+
+  --state-hover: rgba(255, 240, 214, 0.05);
+  --state-press: rgba(255, 240, 214, 0.09);
+  --ripple: rgba(226, 174, 116, 0.22);
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 
   color-scheme: dark;
 }
