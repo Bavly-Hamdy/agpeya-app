@@ -643,6 +643,12 @@ const ar = {
     'مفيش إشعار في الأيام اللي مزمورها مش في النسخة دي، لأن الإشعار بيوصل بنص الآية.',
 
   // تذكير مواعيد الساعة
+  notifLocalNote: 'إشعارات محلية على جهازك — مفيش سيرفر ولا حساب ولا إنترنت، وتقدر تقفلها في أي وقت.',
+  notifTestLabel: 'جرّب الإشعار',
+  notifTestHint: 'بيبعت إشعار تجربة بعد ٣ ثواني، وأول مرة بيطلب إذن الإشعارات من النظام.',
+  notifTestAction: 'جرّب',
+  notifTestBody: 'ده إشعار تجربة من أجبية السواعي — إشعار محلي على جهازك.',
+  notifTestSent: 'اتبعت — استنى ٣ ثواني.',
   hourRemindersTitle: 'تذكير مواعيد الساعة',
   hourRemindersToggle: 'تذكير بمواعيد الصلاة',
   hourRemindersHint: 'إشعار بيوصل مع دخول كل ساعة من ساعات الأجبية، حتى والتطبيق مقفول.',
@@ -1367,6 +1373,12 @@ const en: Record<StringKey, string> = {
   verseNotifyGapNote:
     'Days whose psalm is not in this edition get no notification, because the notification carries the verse.',
 
+  notifLocalNote: 'Local notifications on your device. No server, no account, no internet, and you can turn them off any time.',
+  notifTestLabel: 'Test notification',
+  notifTestHint: 'Sends a test notification after 3 seconds. The first time, the system asks for permission.',
+  notifTestAction: 'Test',
+  notifTestBody: 'This is a test notification from the Agpeya. It stays on your device.',
+  notifTestSent: 'Sent. Give it 3 seconds.',
   hourRemindersTitle: 'Prayer hour reminders',
   hourRemindersToggle: 'Remind me when an hour comes in',
   hourRemindersHint: 'A notification as each hour of the Agpeya begins, even while the app is closed.',

@@ -19,7 +19,7 @@ import { navigate, goBack } from '../router';
 import { useMarks, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
-import { requestRemindersPermission } from '../platform/notifications';
+import { requestRemindersPermission, sendTestNotification } from '../platform/notifications';
 import { remove, savedFiles } from '../platform/audio';
 import { formatBytes, hourIdForFile } from '../core/audio/catalog';
 
@@ -448,6 +448,7 @@ export function SettingsScreen({
 
       <section className="group">
         <span className="group__label">{t('hourRemindersTitle')}</span>
+        <p className="row__hint settings__local-note">{t('notifLocalNote')}</p>
         <div className="row">
           <div className="row__main">
             <span className="row__label">{t('hourRemindersToggle')}</span>
@@ -501,6 +502,26 @@ export function SettingsScreen({
               })}
             </div>
             {activeHourCount === 0 ? <p className="row__hint">{t('hourRemindersNone')}</p> : null}
+            <div className="row">
+              <div className="row__main">
+                <span className="row__label">{t('notifTestLabel')}</span>
+                <span className="row__hint">{t('notifTestHint')}</span>
+              </div>
+              <div className="row__control">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    void sendTestNotification({
+                      title: t('hourReminderNotifTitle'),
+                      body: t('notifTestBody'),
+                    }).then((status) => setPermissionNote(t(status === 'denied' ? 'reminderPermissionDenied' : 'notifTestSent')));
+                  }}
+                >
+                  {t('notifTestAction')}
+                </button>
+              </div>
+            </div>
             {hourReminderStatus === 'denied' ? (
               <div className="row__hint">
                 <p>{t('reminderPermissionDenied')}</p>

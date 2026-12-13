@@ -194,6 +194,39 @@ export async function syncHourReminders(options: {
  * بيطلب إذن الإشعارات تاني، وبعدين بيبلّغ الـhooks إنها تعيد الجدولة.
  * المستخدم بيستخدمها لما يرفض الإذن الأول ويرجع يفعّله من إعدادات الجهاز.
  */
+/** معرّف تنبيه التجربة — بعيد عن نطاقات الخطة وآية اليوم وتذكير الساعات. */
+const TEST_ID = 7100;
+
+/**
+ * إشعار تجربة: بيتبعت بعد ٣ ثواني، عشان المستخدم يشوف الشكل ويتأكد إن
+ * الإشعارات واصلة على جهازه. بيطلب الإذن في اللحظة دي بس، لأن المستخدم هو
+ * اللي داس الزرار.
+ */
+export async function sendTestNotification(options: {
+  title: string;
+  body: string;
+}): Promise<ReminderStatus> {
+  if (!remindersSupported()) return 'unsupported';
+  try {
+    const granted = await ensurePermission();
+    if (!granted) return 'denied';
+    await LocalNotifications.cancel({ notifications: [{ id: TEST_ID }] });
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: TEST_ID,
+          title: options.title,
+          body: options.body,
+          schedule: { at: new Date(Date.now() + 3000) },
+        },
+      ],
+    });
+    return 'scheduled';
+  } catch {
+    return 'error';
+  }
+}
+
 export async function requestRemindersPermission(): Promise<boolean> {
   if (!remindersSupported()) return false;
   try {

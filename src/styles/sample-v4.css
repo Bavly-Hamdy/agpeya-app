@@ -120,6 +120,13 @@
   font-size: 13px;
 }
 
+/* جملة «إشعارات محلية» في الإعدادات: واضحة وهادية، مش تحذير. */
+.settings__local-note {
+  margin: 0 var(--s-4) var(--s-2);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
 /* مؤقت «صلّي معايا»: شريط رفيع فوق النص، والعدّاد هو أوسع حاجة فيه. */
 .prayer-timer {
   position: sticky;
