@@ -250,6 +250,24 @@ export function ShareIcon(props: IconProps) {
   );
 }
 
+export function ListenIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.4 14.6v-2.2a7.6 7.6 0 0 1 15.2 0v2.2" />
+      <path d="M4.4 14.2h1.8a1.4 1.4 0 0 1 1.4 1.4v3.2a1.4 1.4 0 0 1-1.4 1.4H4.4z" />
+      <path d="M19.6 14.2h-1.8a1.4 1.4 0 0 0-1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4h1.8z" />
+    </Svg>
+  );
+}
+
+export function StopIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="6.4" y="6.4" width="11.2" height="11.2" rx="1.6" />
+    </Svg>
+  );
+}
+
 export function ListIcon(props: IconProps) {
   return (
     <Svg {...props}>

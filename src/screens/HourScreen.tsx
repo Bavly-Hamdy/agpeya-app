@@ -23,11 +23,12 @@ import { ProgressBar } from '../components/ProgressBar';
 import { ReaderToolbar } from '../components/ReaderToolbar';
 import { SectionView } from '../components/SectionView';
 import { AppHeader } from '../components/AppHeader';
-import { ArrowUpIcon, CloseIcon, ListIcon, MarkIcon } from '../components/icons';
+import { ArrowUpIcon, CloseIcon, ListIcon, ListenIcon, MarkIcon, StopIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
 import { VerseShareSheet } from '../components/VerseShareSheet';
 import type { VerseImageInput } from '../platform/share';
+import { speak, stopSpeaking } from '../platform/speech';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useReadingActions, useSettings } from '../state/AppState';
@@ -72,6 +73,7 @@ export function HourScreen({
   const [prayerMode, setPrayerMode] = useState(false);
   const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
   const [shareName, setShareName] = useState('agpeya-verse.png');
+  const [speaking, setSpeaking] = useState(false);
   const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -567,12 +569,70 @@ export function HourScreen({
     );
   };
 
-  /** مشاركة الجزء المحدد بس — نفس اللي المستخدم علّم عليه. */
+  /**
+   * مشاركة الجزء المحدد. لو التحديد كلمتين أو تلاتة، بنكمّل الجملة اللي
+   * حواليها عشان الصورة تطلع مفهومة بدل نص ناقص.
+   */
   const shareSelection = () => {
     const selection = pendingRef.current ?? pending;
-    if (!selection) return;
-    buildShare(selection.sectionIndex, selection.quote, selection.lang, `${hourId}-sel`);
+    if (!selection || state.status !== 'ready') return;
+    let text = selection.quote;
+    if (text.trim().length < 40) {
+      const section = state.hour.sections[selection.sectionIndex];
+      const paragraph = section?.paragraphs[selection.paragraphIndex];
+      const resolved = paragraph ? resolveParagraphText(paragraph, language) : null;
+      const full = resolved && !resolved.fellBack ? logicalText(resolved.text) : '';
+      const at = full.indexOf(text.trim());
+      if (full && at >= 0) {
+        const before = full.slice(0, at);
+        const after = full.slice(at + text.trim().length);
+        const startCut = Math.max(
+          before.lastIndexOf('. '),
+          before.lastIndexOf('؛ '),
+          before.lastIndexOf('؟ '),
+        );
+        const ends = [after.indexOf('. '), after.indexOf('؛ '), after.indexOf('؟ ')]
+          .filter((index) => index >= 0)
+          .sort((a, b) => a - b)[0];
+        const from = startCut >= 0 ? startCut + 2 : 0;
+        const to = ends === undefined ? full.length : at + text.trim().length + ends + 1;
+        const sentence = full.slice(from, to).trim();
+        if (sentence.length > text.trim().length) text = sentence;
+      }
+    }
+    buildShare(selection.sectionIndex, text, selection.lang, `${hourId}-sel`);
   };
+
+  /** القراءة الصوتية للقسم اللي المستخدم واقف عنده. */
+  const toggleSpeech = async () => {
+    if (speaking) {
+      await stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    if (state.status !== 'ready') return;
+    const section = state.hour.sections[activeIndex];
+    if (!section) return;
+    const parts: string[] = [];
+    for (const paragraph of section.paragraphs) {
+      const resolved = resolveParagraphText(paragraph, language);
+      if (!resolved || resolved.fellBack) continue;
+      const value = logicalText(resolved.text);
+      if (value.trim()) parts.push(value);
+    }
+    if (parts.length === 0) return;
+    setSpeaking(true);
+    const result = await speak(parts.join('\n'), () => setSpeaking(false));
+    if (result !== 'started') {
+      setSpeaking(false);
+      setSaveStatus(t(result === 'unsupported' ? 'speechUnavailable' : 'speechFailed'));
+    }
+  };
+
+  // الصوت بيقف أول ما المستخدم يسيب القارئ.
+  useEffect(() => () => {
+    void stopSpeaking();
+  }, []);
 
   const onReaderTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
@@ -628,6 +688,13 @@ export function HourScreen({
         subtitle={time}
         actions={
           <>
+            <IconButton
+              label={speaking ? t('a11yStopListen') : t('a11yListen')}
+              onClick={() => void toggleSpeech()}
+              pressed={speaking}
+            >
+              {speaking ? <StopIcon size={16} /> : <ListenIcon size={17} />}
+            </IconButton>
             <IconButton label={t('a11yPrayerMode')} onClick={() => setPrayerMode(true)}>
               <MarkIcon size={17} />
             </IconButton>

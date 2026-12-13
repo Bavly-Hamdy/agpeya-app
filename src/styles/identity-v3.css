@@ -1475,3 +1475,9 @@ html[data-theme='dark'] .dayrule {
 .reader-toolbar .font-stepper {
   padding-inline: var(--s-1);
 }
+
+/* عنوان القارئ في الهيدر: خط أصغر شوية عشان يفضل سطر واحد من غير قص. */
+.screen--reader .app-header__title {
+  font-size: var(--fs-body);
+  line-height: 1.35;
+}

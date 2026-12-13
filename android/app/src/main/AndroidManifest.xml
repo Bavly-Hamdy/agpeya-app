@@ -4,6 +4,13 @@
     <!-- تنبيهات الصلاة محتاجة توقيت مضبوط. لو المستخدم رفض الإذن، البلجن بيرجع لتنبيه غير مضبوط بدل ما يفشل. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!-- محرّك الصوت لازم يبان للتطبيق على أندرويد ١١+ عشان القراءة الصوتية تشتغل. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -26,6 +33,20 @@
             </intent-filter>
 
         </activity>
+
+
+        <receiver
+            android:name=".widget.AgpeyaWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.agpeya.hours.WIDGET_TICK" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_agpeya_info" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

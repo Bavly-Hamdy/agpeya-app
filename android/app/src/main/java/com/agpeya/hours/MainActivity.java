@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // القراءة الصوتية: بلجن صغير جوّه التطبيق بيستخدم محرّك الصوت بتاع أندرويد.
+        registerPlugin(AgpeyaNativePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         hideSystemBars();

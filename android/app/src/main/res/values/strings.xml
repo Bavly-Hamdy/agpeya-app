@@ -4,4 +4,10 @@
     <string name="title_activity_main">أجبية السواعي</string>
     <string name="package_name">com.agpeya.hours</string>
     <string name="custom_url_scheme">com.agpeya.hours</string>
+
+    <!-- ودجت الشاشة الرئيسية -->
+    <string name="widget_name">الساعة الحالية</string>
+    <string name="widget_label_now">الساعة الحالية</string>
+    <string name="widget_remaining_format">باقي %s</string>
+    <string name="widget_next_format">بعدها: %s</string>
 </resources>

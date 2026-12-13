@@ -446,7 +446,8 @@ export async function renderVerseImage(
     },
     family: verseFamily,
     largest: face.max,
-    smallest: face.min,
+    // المربع أضيق من الطويل، فبنسيب الخط يصغّر أكتر بدل ما النص يتقص.
+    smallest: format === 'square' ? Math.max(28, face.min - 12) : face.min,
     line: face.line,
   });
 
@@ -470,7 +471,7 @@ export async function renderVerseImage(
   // والقدم، عشان المقاسات الطويلة متسيبش فراغ كبير تحت.
   const groupHeight = blockHeight + 86 + refBlock;
   const regionTop = VERSE_TOP;
-  const regionBottom = H - (style === 'b' ? 210 : 180);
+  const regionBottom = H - (format === 'square' ? 150 : style === 'b' ? 210 : 180);
   const groupTop = regionTop + Math.max(0, (regionBottom - regionTop - groupHeight) / 2);
   const firstBaseline = Math.min(groupTop, regionBottom - groupHeight) + ascent;
 
