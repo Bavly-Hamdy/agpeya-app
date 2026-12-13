@@ -291,3 +291,25 @@ export function PauseIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** تنزيل: سهم لتحت على قاعدة — بيستخدم في زر تنزيل الصوت. */
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg
+      width={props.size ?? 20}
+      height={props.size ?? 20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 4v10" />
+      <path d="m7.5 10 4.5 4.5 4.5-4.5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}

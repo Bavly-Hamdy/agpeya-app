@@ -2288,3 +2288,303 @@ html {
     display: none;
   }
 }
+
+/* ========================================================================== *
+ * ١٢. المرحلة ٣ — شيت الصوت والتنزيل: سطح مرفوع، مقبض، هيكل عظمي، شريط حقيقي.
+ * ========================================================================== */
+
+/* ---- الشيت نفسه: زوايا، ظل، ودخول من تحت ---- */
+.sheet {
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  backdrop-filter: blur(3px);
+  animation: sheet-fade var(--dur-2) var(--ease-out) both;
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet__panel {
+  border-top: 0;
+  border-radius: var(--r-5) var(--r-5) 0 0;
+  background: var(--surface-raised);
+  box-shadow: var(--elev-4);
+  animation: sheet-up var(--dur-3) var(--ease-rise) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* مقبض السحب: علامة إن ده شيت بيتقفل بالسحب لتحت. */
+.sheet__grab {
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin: var(--s-2) auto var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--rule-2);
+}
+
+.sheet__head {
+  border-bottom: 0;
+  padding-top: var(--s-1);
+}
+
+.sheet__title {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* ---- محتوى شيت الصوت ---- */
+.audio__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-2) var(--pad) calc(var(--s-6) + var(--safe-bottom));
+}
+
+/* رأس الورقة: أيقونة في طارة، اسم الصلاة، والقارئ. */
+.audio__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.audio__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.audio__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.audio__hour {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--fs-title-s);
+  font-weight: 700;
+  line-height: var(--lh-title-s);
+  color: var(--ink);
+}
+
+.audio__artist {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.audio__saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 4px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+
+/* أرقام الملف: شرائح صغيرة بدل سطر رمادي. */
+.audio__stats {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.audio__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px var(--s-3);
+  border-radius: var(--r-pill);
+  border: var(--hairline) solid var(--rule-2);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio__hint {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--ink-3);
+}
+
+.audio__error {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--accent);
+}
+
+/* الزر الأساسي: عرض كامل، ٥٢px، وأيقونة تنزيل. */
+.audio__cta {
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--r-3);
+  font-size: var(--fs-body-s);
+  box-shadow: var(--elev-1);
+}
+
+/* ---- التنزيل: شريط حقيقي بأرقام ---- */
+.audio__dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.audio__dl-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.audio__dl-label {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  color: var(--ink-2);
+}
+
+.audio__dl-pct {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio__bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--paper-sunk);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(58, 42, 22, 0.12);
+}
+
+.audio__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--gold-600), var(--accent));
+  transition: width var(--dur-2) linear;
+}
+
+/* لمعة بتمشي على الشريط وهو بيتحرك، عشان يبان إنه شغّال مش واقف. */
+.audio__bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: bar-sheen 1.4s linear infinite;
+}
+
+@keyframes bar-sheen {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+.audio__meta {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- الهيكل العظمي ---- */
+.audio__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--r-2);
+  background: linear-gradient(90deg, var(--paper-sunk), var(--paper), var(--paper-sunk));
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.3s ease-in-out infinite;
+}
+
+.skeleton--line {
+  height: 14px;
+  width: 100%;
+}
+
+.skeleton--short {
+  width: 55%;
+}
+
+.skeleton--block {
+  height: 52px;
+  border-radius: var(--r-3);
+}
+
+@keyframes skeleton-wave {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+/* ---- المشغّل: زر تشغيل أكبر ---- */
+.audio__play {
+  width: 56px;
+  height: 56px;
+  box-shadow: var(--elev-2);
+}
+
+.audio__play:active {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet__panel,
+  .audio__bar-fill::after,
+  .skeleton {
+    animation: none;
+  }
+}

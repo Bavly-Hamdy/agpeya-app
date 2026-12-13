@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { audioFor, formatBytes, formatClock } from '../core/audio/catalog';
+import { audioFor, audioUrl, formatBytes, formatClock } from '../core/audio/catalog';
 import { displayDigits, type HourId } from '../core';
 import { useT } from '../hooks/useT';
 import { useSettings } from '../state/AppState';
@@ -17,8 +17,9 @@ import {
   subscribe,
   type PlayerState,
 } from '../platform/audio';
-import { audioUrl } from '../core/audio/catalog';
-import { CloseIcon, ListenIcon, PauseIcon, PlayIcon } from './icons';
+import { CheckIcon, CloseIcon, DownloadIcon, ListenIcon, PauseIcon, PlayIcon } from './icons';
+import { IconButton } from './IconButton';
+import { spawnRipple } from './ripple';
 
 const ARTIST_KEYS = {
   abufam: 'audioArtistAbuFam',
@@ -44,16 +45,20 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
   const artist = audio ? t(ARTIST_KEYS[audio.artist]) : '';
   const [player, setPlayer] = useState<PlayerState>(getState());
   const [saved, setSaved] = useState(false);
+  /** لسه بنسأل الجهاز إذا الملف محفوظ — بنعرض هيكل عظمي بدل قفزة. */
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => subscribe(setPlayer), []);
 
   useEffect(() => {
     if (!open || !audio) return;
     let cancelled = false;
+    setChecking(true);
     void (async () => {
       const exists = await isSaved(audio.file);
       if (cancelled) return;
       setSaved(exists);
+      setChecking(false);
       if (exists) {
         const ready = await load(audio.file);
         if (ready && !cancelled) setNowPlaying(hourName, artist);
@@ -79,6 +84,8 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
   const ready = player.status === 'ready' && player.file === audio.file;
   const failed = player.status === 'error' && player.file === audio.file;
   const duration = ready && player.duration > 0 ? player.duration : audio.seconds;
+  const pct = Math.round(player.progress * 100);
+  const moved = Math.round(audio.bytes * player.progress);
 
   const startDownload = async () => {
     const ok = await download(audio.file, audioUrl(audio.file));
@@ -95,43 +102,83 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label={t('audioTitle')} onClick={onClose}>
       <div className="sheet__panel audio" onClick={(event) => event.stopPropagation()}>
+        <span className="sheet__grab" aria-hidden="true" />
+
         <div className="sheet__head">
           <h2 className="sheet__title">{t('audioTitle')}</h2>
-          <button type="button" className="icon-btn" aria-label={t('close')} onClick={onClose}>
+          <IconButton label={t('close')} onClick={onClose}>
             <CloseIcon size={18} />
-          </button>
+          </IconButton>
         </div>
 
         <div className="audio__body">
-          <p className="audio__hour">{hourName}</p>
-          <p className="audio__artist">
-            <ListenIcon size={16} />
-            {artist}
-          </p>
+          <div className="audio__hero">
+            <span className="audio__badge" aria-hidden="true">
+              <ListenIcon size={22} />
+            </span>
+            <span className="audio__titles">
+              <span className="audio__hour">{hourName}</span>
+              <span className="audio__artist">{artist}</span>
+            </span>
+            {saved && !checking ? (
+              <span className="audio__saved-chip">
+                <CheckIcon size={14} />
+                {t('audioOffline')}
+              </span>
+            ) : null}
+          </div>
 
-          {!ready && !downloading ? (
+          {checking ? (
+            <div className="audio__skeleton" aria-hidden="true">
+              <span className="skeleton skeleton--line" />
+              <span className="skeleton skeleton--line skeleton--short" />
+              <span className="skeleton skeleton--block" />
+            </div>
+          ) : null}
+
+          {!checking && !ready && !downloading ? (
             <>
-              <p className="audio__meta">
-                {displayDigits(formatBytes(audio.bytes, language), language)} · {displayDigits(formatClock(audio.seconds), language)}
-              </p>
+              <div className="audio__stats">
+                <span className="audio__chip">{displayDigits(formatBytes(audio.bytes, language), language)}</span>
+                <span className="audio__chip">{displayDigits(formatClock(audio.seconds), language)}</span>
+              </div>
               <p className="audio__hint">{t('audioWifiHint')}</p>
               {failed ? <p className="audio__error">{t('audioFailed')}</p> : null}
-              <button type="button" className="btn btn--primary audio__cta" onClick={() => void startDownload()}>
+              <button
+                type="button"
+                className="btn btn--primary audio__cta"
+                onPointerDown={spawnRipple}
+                onClick={() => void startDownload()}
+              >
+                <DownloadIcon size={20} />
                 {failed ? t('audioRetry') : t('audioDownload')}
               </button>
             </>
           ) : null}
 
           {downloading ? (
-            <>
-              <div className="audio__progress" role="progressbar" aria-valuenow={Math.round(player.progress * 100)}>
-                <span style={{ width: `${Math.round(player.progress * 100)}%` }} />
+            <div className="audio__dl">
+              <div className="audio__dl-row">
+                <span className="audio__dl-label">{t('audioDownloadingShort')}</span>
+                <span className="audio__dl-pct">{displayDigits(`${pct}%`, language)}</span>
               </div>
-              <p className="audio__meta">{t('audioDownloading', { pct: displayDigits(String(Math.round(player.progress * 100)), language) })}</p>
-              <button type="button" className="btn audio__cta" onClick={cancelDownload}>
+              <div
+                className="audio__bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+              >
+                <span className="audio__bar-fill" style={{ width: `${pct}%` }} />
+              </div>
+              <p className="audio__meta">
+                {displayDigits(formatBytes(moved, language), language)} /{' '}
+                {displayDigits(formatBytes(audio.bytes, language), language)}
+              </p>
+              <button type="button" className="btn audio__cta" onPointerDown={spawnRipple} onClick={cancelDownload}>
                 {t('cancel')}
               </button>
-            </>
+            </div>
           ) : null}
 
           {ready ? (
@@ -153,7 +200,7 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
                   aria-label={player.playing ? t('audioPause') : t('audioPlay')}
                   onClick={() => (player.playing ? pause() : void play())}
                 >
-                  {player.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
+                  {player.playing ? <PauseIcon size={26} /> : <PlayIcon size={26} />}
                 </button>
                 <span className="audio__time">
                   <span className="audio__time-now">{displayDigits(formatClock(player.currentTime), language)}</span>
@@ -162,7 +209,11 @@ export function AudioSheet({ hourId, hourName, open, onClose }: AudioSheetProps)
                 </span>
               </div>
               <p className="audio__saved">{saved ? t('audioSavedNote') : t('audioMemoryNote')}</p>
-              <button type="button" className="link-btn audio__remove" onClick={() => void remove(audio.file).then(() => setSaved(false))}>
+              <button
+                type="button"
+                className="link-btn audio__remove"
+                onClick={() => void remove(audio.file).then(() => setSaved(false))}
+              >
                 {t('audioRemove')}
               </button>
             </>
