@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.SystemClock;
 import android.widget.RemoteViews;
 
 import com.agpeya.hours.MainActivity;
@@ -18,12 +17,13 @@ import java.util.Calendar;
 /**
  * ودجت الشاشة الرئيسية: الساعة الحالية والوقت الباقي عليها.
  *
- * المواعيد جاية من نفس مواعيد الفهرس (٦ص، ٩ص، ١٢ظ، ٣ع، ٦م، ٩م، ومنتصف الليل)،
- * والعدّاد بيتحرك لوحده لأن الودجت بيستخدم Chronometer مش تحديث كل دقيقة.
+ * الأرقام كلها عربية-هندية (٠١٢٣٤٥٦٧٨٩) مهما كانت لغة الجهاز، والعدّاد
+ * بيتحدّث كل دقيقة بتنبية واحدة بسيطة، وبيتوقف لوحده لما الودجت يتشال.
  */
 public class AgpeyaWidgetProvider extends AppWidgetProvider {
 
     static final String ACTION_TICK = "com.agpeya.hours.WIDGET_TICK";
+    private static final int TICK_REQUEST = 2;
 
     /** ساعة واحدة في اليوم: الاسم وبدايتها بالدقايق من منتصف الليل. */
     static final class Slot {
@@ -48,12 +48,20 @@ public class AgpeyaWidgetProvider extends AppWidgetProvider {
         new Slot("compline", "صلاة النوم", 21 * 60),
     };
 
+    /** بيحوّل الأرقام لعربية-هندية، لأن الودجت بيترسم بلغة المشغّل مش بلغة التطبيق. */
+    static String arabicDigits(String value) {
+        char[] out = new char[value.length()];
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            out[i] = (c >= '0' && c <= '9') ? (char) ('\u0660' + (c - '0')) : c;
+        }
+        return new String(out);
+    }
+
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) {
-            render(context, manager, id);
-        }
-        scheduleNextBoundary(context);
+        renderAll(context, manager);
+        scheduleNextMinute(context);
     }
 
     @Override
@@ -61,11 +69,25 @@ public class AgpeyaWidgetProvider extends AppWidgetProvider {
         super.onReceive(context, intent);
         if (intent != null && ACTION_TICK.equals(intent.getAction())) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
-            int[] ids = manager.getAppWidgetIds(new ComponentName(context, AgpeyaWidgetProvider.class));
-            for (int id : ids) {
-                render(context, manager, id);
-            }
-            scheduleNextBoundary(context);
+            renderAll(context, manager);
+            scheduleNextMinute(context);
+        }
+    }
+
+    @Override
+    public void onDeleted(Context context, int[] appWidgetIds) {
+        super.onDeleted(context, appWidgetIds);
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] remaining = manager.getAppWidgetIds(new ComponentName(context, AgpeyaWidgetProvider.class));
+        if (remaining.length == 0) {
+            cancelTicks(context);
+        }
+    }
+
+    private void renderAll(Context context, AppWidgetManager manager) {
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, AgpeyaWidgetProvider.class));
+        for (int id : ids) {
+            render(context, manager, id);
         }
     }
 
@@ -73,7 +95,6 @@ public class AgpeyaWidgetProvider extends AppWidgetProvider {
     private void render(Context context, AppWidgetManager manager, int widgetId) {
         Calendar now = Calendar.getInstance();
         int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-        int seconds = now.get(Calendar.SECOND);
 
         int index = SLOTS.length - 1;
         for (int i = 0; i < SLOTS.length; i++) {
@@ -84,18 +105,24 @@ public class AgpeyaWidgetProvider extends AppWidgetProvider {
 
         int nextStart = next.start;
         if (nextStart <= minutes) nextStart += 24 * 60;
-        long remainingMillis = ((long) nextStart - minutes) * 60_000L - seconds * 1000L;
-        if (remainingMillis < 0) remainingMillis = 0;
+        int remaining = nextStart - minutes;
+
+        String left;
+        if (remaining >= 60) {
+            left = context.getString(
+                    R.string.widget_remaining_hours,
+                    arabicDigits(String.valueOf(remaining / 60)),
+                    arabicDigits(String.format(java.util.Locale.US, "%02d", remaining % 60)));
+        } else {
+            left = context.getString(R.string.widget_remaining_minutes, arabicDigits(String.valueOf(remaining)));
+        }
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_agpeya);
         views.setTextViewText(R.id.widget_hour, current.name);
-        views.setTextViewText(R.id.widget_next, context.getString(R.string.widget_next_format, next.name));
-        views.setChronometerCountDown(R.id.widget_remaining, true);
-        views.setChronometer(
-                R.id.widget_remaining,
-                SystemClock.elapsedRealtime() + remainingMillis,
-                context.getString(R.string.widget_remaining_format),
-                true);
+        views.setTextViewText(R.id.widget_remaining, left);
+        views.setTextViewText(
+                R.id.widget_next,
+                context.getString(R.string.widget_next_format, next.name));
 
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -109,39 +136,39 @@ public class AgpeyaWidgetProvider extends AppWidgetProvider {
         manager.updateAppWidget(widgetId, views);
     }
 
-    /** تنبيه عند بداية الساعة الجديدة عشان الاسم يتغيّر في وقته. */
-    private void scheduleNextBoundary(Context context) {
-        Calendar now = Calendar.getInstance();
-        int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-        int nextStart = 24 * 60;
-        for (Slot slot : SLOTS) {
-            if (slot.start > minutes) {
-                nextStart = slot.start;
-                break;
-            }
-        }
+    /** تنبيه عند أول الدقيقة الجاية: العدّاد بيتحدّث كل دقيقة والاسم بيتغيّر في وقته. */
+    private void scheduleNextMinute(Context context) {
         Calendar target = Calendar.getInstance();
-        target.set(Calendar.HOUR_OF_DAY, nextStart / 60);
-        target.set(Calendar.MINUTE, nextStart % 60);
-        target.set(Calendar.SECOND, 5);
-        if (target.getTimeInMillis() <= System.currentTimeMillis()) {
-            target.add(Calendar.DAY_OF_YEAR, 1);
-        }
+        target.add(Calendar.MINUTE, 1);
+        target.set(Calendar.SECOND, 2);
+        target.set(Calendar.MILLISECOND, 0);
 
         Intent tick = new Intent(context, AgpeyaWidgetProvider.class);
         tick.setAction(ACTION_TICK);
         PendingIntent pending = PendingIntent.getBroadcast(
                 context,
-                1,
+                TICK_REQUEST,
                 tick,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
         try {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target.getTimeInMillis(), pending);
+            alarms.setExact(AlarmManager.RTC, target.getTimeInMillis(), pending);
         } catch (SecurityException denied) {
-            // من غير إذن التوقيت المضبوط بنستخدم تنبيه عادي، والودجت بيتحدّث كل نص ساعة كمان.
-            alarms.set(AlarmManager.RTC_WAKEUP, target.getTimeInMillis(), pending);
+            // من غير إذن التوقيت المضبوط بنستخدم تنبيه عادي.
+            alarms.set(AlarmManager.RTC, target.getTimeInMillis(), pending);
         }
+    }
+
+    private void cancelTicks(Context context) {
+        Intent tick = new Intent(context, AgpeyaWidgetProvider.class);
+        tick.setAction(ACTION_TICK);
+        PendingIntent pending = PendingIntent.getBroadcast(
+                context,
+                TICK_REQUEST,
+                tick,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms != null) alarms.cancel(pending);
     }
 }

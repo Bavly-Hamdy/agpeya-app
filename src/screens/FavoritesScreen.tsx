@@ -27,6 +27,8 @@ export function FavoritesScreen() {
   const [editing, setEditing] = useState<Mark | null>(null);
   const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
   const [shareName, setShareName] = useState('agpeya-mark.png');
+  // قايمة «⋯» لكل سطر: بتفتح زراير المشاركة النصية والمسح بعيد عن الأزرار الأساسية.
+  const [moreOpen, setMoreOpen] = useState<string | null>(null);
 
   // ترتيب الكتاب: الساعة زي ما هي في الأجبية، وبعدها القسم والفقرة.
   // التحديد الجديد بيروح مكانه في الصلاة، مش فوق القايمة.
@@ -120,22 +122,6 @@ export function FavoritesScreen() {
                   <button
                     type="button"
                     className="link-btn link-btn--tap"
-                    onClick={async () => {
-                      const result = await shareText(displayDigits(mark.quote, language), t('appName'));
-                      setStatus(
-                        result === 'shared'
-                          ? t('marksShared')
-                          : result === 'cancelled'
-                            ? null
-                            : t('marksShareFailed'),
-                      );
-                    }}
-                  >
-                    {t('marksShare')}
-                  </button>
-                  <button
-                    type="button"
-                    className="link-btn link-btn--tap"
                     onClick={() => {
                       const text = displayDigits(mark.quote, language).trim();
                       if (!text) return;
@@ -153,25 +139,51 @@ export function FavoritesScreen() {
                   >
                     {t('marksShareImage')}
                   </button>
-                  <button
-                    type="button"
-                    className="link-btn link-btn--tap"
-                    onClick={() => setEditing(mark)}
-                  >
+                  <button type="button" className="link-btn link-btn--tap" onClick={() => setEditing(mark)}>
                     {mark.note ? t('noteEdit') : t('noteAdd')}
                   </button>
                   <button
                     type="button"
-                    className="link-btn link-btn--tap fav__remove"
-                    aria-label={t('marksRemoveMark', { text: displayDigits(shorten(mark.quote, 40), language) })}
-                    onClick={() => {
-                      remove(mark.id);
-                      setStatus(t('marksRemoved'));
-                    }}
+                    className="link-btn link-btn--tap fav__more"
+                    aria-expanded={moreOpen === mark.id}
+                    aria-label={t('marksMore')}
+                    title={t('marksMore')}
+                    onClick={() => setMoreOpen(moreOpen === mark.id ? null : mark.id)}
                   >
-                    {t('marksRemove')}
+                    <span aria-hidden="true">⋯</span>
                   </button>
                 </div>
+                {moreOpen === mark.id ? (
+                  <div className="fav__actions fav__actions--more">
+                    <button
+                      type="button"
+                      className="link-btn link-btn--tap"
+                      onClick={async () => {
+                        const result = await shareText(displayDigits(mark.quote, language), t('appName'));
+                        setStatus(
+                          result === 'shared'
+                            ? t('marksShared')
+                            : result === 'cancelled'
+                              ? null
+                              : t('marksShareFailed'),
+                        );
+                      }}
+                    >
+                      {t('marksShare')}
+                    </button>
+                    <button
+                      type="button"
+                      className="link-btn link-btn--tap fav__remove"
+                      aria-label={t('marksRemoveMark', { text: displayDigits(shorten(mark.quote, 40), language) })}
+                      onClick={() => {
+                        remove(mark.id);
+                        setStatus(t('marksRemoved'));
+                      }}
+                    >
+                      {t('marksRemove')}
+                    </button>
+                  </div>
+                ) : null}
               </li>
             );
           })}

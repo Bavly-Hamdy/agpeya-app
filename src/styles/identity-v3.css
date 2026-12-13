@@ -1606,3 +1606,41 @@ html[data-theme='dark'] .group {
   gap: var(--s-1) var(--s-3);
   margin-top: var(--s-2);
 }
+
+/* المساحة السفلية = ارتفاع الشريط العائم + مساحة الأمان + ٢٤px زيادة،
+   فآخر عنصر في أي شاشة بيبان كامل لما تنزل لتحت خالص. */
+/* المسافة بتتحسب مرة واحدة على الشاشة نفسها، مش على الحاوية كمان. */
+.app--nav {
+  padding-bottom: 0;
+}
+
+.app--nav .screen {
+  padding-bottom: calc(var(--safe-bottom) + var(--nav-h) + 24px + var(--s-4));
+}
+
+/* أزرار المفضلة: تلاتة أساسية + «⋯» للباقي، في سطر واحد من غير زحمة. */
+.fav__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-3);
+}
+
+.fav__actions .link-btn {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+}
+
+.fav__more {
+  font-size: var(--fs-body);
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+
+.fav__actions--more {
+  margin-top: var(--s-1);
+  padding-inline-start: var(--s-2);
+  border-inline-start: 2px solid var(--rule-2);
+}

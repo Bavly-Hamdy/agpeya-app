@@ -29,15 +29,14 @@
         android:ellipsize="end"
         android:text="صلاة باكر" />
 
-    <Chronometer
+    <TextView
         android:id="@+id/widget_remaining"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:countDown="true"
-        android:format="@string/widget_remaining_format"
         android:textColor="#5B1622"
-        android:textSize="14sp" />
+        android:textSize="14sp"
+        android:text="باقي ٤٧ د" />
 
     <TextView
         android:id="@+id/widget_next"

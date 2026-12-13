@@ -8,6 +8,7 @@
     <!-- ودجت الشاشة الرئيسية -->
     <string name="widget_name">الساعة الحالية</string>
     <string name="widget_label_now">الساعة الحالية</string>
-    <string name="widget_remaining_format">باقي %s</string>
+    <string name="widget_remaining_minutes">باقي %1$s د</string>
+    <string name="widget_remaining_hours">باقي %1$s س %2$s د</string>
     <string name="widget_next_format">بعدها: %s</string>
 </resources>
