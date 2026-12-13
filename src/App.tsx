@@ -9,6 +9,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { VerseArchiveScreen } from './screens/VerseArchiveScreen';
+import { IndexScreen } from './screens/IndexScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { DayScreen } from './screens/DayScreen';
@@ -96,6 +97,7 @@ function AppShell() {
       {route.name === 'copyright' ? <LegalScreen kind="copyright" /> : null}
       {route.name === 'today' ? <TodayScreen /> : null}
       {route.name === 'verses' ? <VerseArchiveScreen /> : null}
+      {route.name === 'index' ? <IndexScreen /> : null}
       {route.name === 'search' ? <SearchScreen /> : null}
       {route.name === 'plan' ? <PlanScreen /> : null}
       {route.name === 'tasbeha' ? <TasbehaScreen /> : null}

@@ -74,6 +74,16 @@ export function PrayersScreen() {
         );
       })}
 
+      <button type="button" className="continue" onClick={() => navigate({ name: 'index' })}>
+        <span className="continue__label">{t('indexTitle')}</span>
+        <span className="continue__row">
+          <span className="continue__name">
+            {t('indexPsalms')} · {t('indexSections')}
+          </span>
+          <span className="continue__go">{t('indexOpen')}</span>
+        </span>
+      </button>
+
       <footer className="home-footer">
         <p>
           {savedHours > 0

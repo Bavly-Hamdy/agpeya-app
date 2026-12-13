@@ -3371,3 +3371,92 @@ textarea,
 .sel-bar__btn:active {
   transform: scale(0.97);
 }
+
+/* ------------------------------------------------------- الفهرس الكامل */
+
+.screen--index {
+  padding-bottom: var(--s-10);
+}
+
+.index__tabs {
+  display: flex;
+  gap: var(--s-1);
+  margin: var(--s-4) 0 var(--s-2);
+}
+
+.index__tab {
+  flex: 1 1 0;
+  min-height: var(--tap);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+}
+
+.index__tab.is-on {
+  border-color: var(--gold);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.index__row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: start;
+}
+
+.index__num {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.index__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.index__title {
+  font-family: var(--font-text);
+  font-size: var(--fs-body-s);
+  color: var(--ink);
+}
+
+.index__where {
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+
+.index__group {
+  margin-top: var(--s-4);
+}
+
+.index__group-title {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  color: var(--gold-ink);
+  margin-bottom: var(--s-1);
+}
+
+[dir='rtl'] .index__group-title {
+  letter-spacing: 0;
+}

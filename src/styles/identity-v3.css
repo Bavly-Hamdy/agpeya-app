@@ -1718,7 +1718,8 @@ body::-webkit-scrollbar,
 .screen--home .masthead__actions {
   position: absolute;
   left: var(--pad);
-  top: calc(var(--safe-top) + 34px);
+  /* نفس ارتفاعهم الأصلي في الترويسة، ونزلة صغيرة ٥px بس. */
+  top: calc(var(--safe-top) + var(--s-3) + 5px);
   transform: none;
   gap: var(--s-1);
 }
