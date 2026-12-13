@@ -24,11 +24,11 @@
 
 | الصورة | إيه اللي فيها | blob sha |
 |---|---|---|
-| `masthead_icons_dark_x3.png` | الترويسة مكبّرة ٣× ليلي: الترس والبحث شمال على الارتفاع الصح | `PENDING1` |
-| `masthead_icons_320_light_x3.png` | نفس الحاجة على ٣٢٠ فاتح مكبّرة ٣× | `PENDING2` |
-| `index_psalms_dark.png` | شاشة الفهرس — تاب المزامير، ٧٧ مزمور | `PENDING3` |
-| `index_psalms_320_light.png` | نفس الشاشة على ٣٢٠ فاتح | `PENDING4` |
-| `prayers_index_entry_dark.png` | زرار الفهرس في آخر شاشة الصلوات | `PENDING5` |
+| `masthead_icons_dark_x3.png` | الترويسة مكبّرة ٣× ليلي: الترس والبحث شمال على الارتفاع الصح | ``c53feca1f490b29d0a982b45a51699e8445aa8db`` |
+| `masthead_icons_320_light_x3.png` | نفس الحاجة على ٣٢٠ فاتح مكبّرة ٣× | ``cd7d37acad9619fdf7a51dd03a9ce23e620daa19`` |
+| `index_psalms_dark.png` | شاشة الفهرس — تاب المزامير، ٧٧ مزمور | ``c1594df428610df6d59bb6ee7bb8c7f290de5ed7`` |
+| `index_psalms_320_light.png` | نفس الشاشة على ٣٢٠ فاتح | ``05c1b4af425e20c5d8517c22130ec558effd5c3f`` |
+| `prayers_index_entry_dark.png` | زرار الفهرس في آخر شاشة الصلوات | ``c511e79d1faefd744cf8e02fa5b204f6a23381ad`` |
 
 ## ملاحظة صغيرة بالأمانة
 
