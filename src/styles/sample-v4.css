@@ -1101,6 +1101,13 @@ html[data-theme='dark'] .fasts__year-cell--logged {
   background-color: var(--gold-bright);
 }
 
+.fasts__year-streak {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
 .fasts__month-share {
   margin-top: var(--s-3);
 }

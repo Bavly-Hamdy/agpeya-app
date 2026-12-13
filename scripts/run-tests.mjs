@@ -720,6 +720,20 @@ test('السجل على الخريطة: ملخص السنة بيعدّ المت�
   assert.equal(total, withLog.summary.logged);
 });
 
+
+test('سجل الصوم: أطول سلسلة والسلسلة الحالية', () => {
+  const state = { days: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-11', '2026-12-12'] };
+  const s = fastLog.fastLogStreaks(state, '2026-12-13');
+  assert.equal(s.longest, 3);
+  assert.equal(s.current, 2); // ١١ و١٢ ورا بعض، وآخر يوم أمبارح
+  const broken = fastLog.fastLogStreaks(state, '2026-12-20');
+  assert.equal(broken.current, 0);
+  assert.equal(broken.longest, 3);
+  assert.deepEqual(fastLog.fastLogStreaks({ days: [] }, '2026-12-13'), { longest: 0, current: 0 });
+  const sameDay = fastLog.fastLogStreaks({ days: ['2026-12-13'] }, '2026-12-13');
+  assert.equal(sameDay.current, 1);
+});
+
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {
   for (const failure of failures) console.error('FAIL ' + failure);

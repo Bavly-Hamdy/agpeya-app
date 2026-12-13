@@ -3,7 +3,7 @@ import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
-import { countLogged, isLogged } from '../core/fasts/log';
+import { countLogged, fastLogStreaks, isLogged } from '../core/fasts/log';
 import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
@@ -110,6 +110,7 @@ export function FastScreen() {
     selectedDay && selectedDay <= todayISO && marks.get(selectedDay)?.seasonal,
   );
   const selectedLogged = selectedDay ? isLogged(fastLog, selectedDay) : false;
+  const streaks = fastLogStreaks(fastLog, todayISO);
   const activeRun = allRuns.find((run) => run.state === 'active') ?? null;
   const activeLogged = activeRun ? countLogged(fastLog, activeRun.start, todayISO) : 0;
   const monthName = useMemo(
@@ -419,6 +420,14 @@ export function FastScreen() {
                 fast: formatNumber(yearMap.summary.fast, language),
                 year: formatNumber(yearMap.year, language),
               })}
+            </p>
+          ) : null}
+          {streaks.longest > 0 ? (
+            <p className="fasts__year-streak">
+              {t('fastsStreakLongest', { n: formatNumber(streaks.longest, language) })}
+              {streaks.current > 0
+                ? ` · ${t('fastsStreakCurrent', { n: formatNumber(streaks.current, language) })}`
+                : ''}
             </p>
           ) : null}
         </section>
