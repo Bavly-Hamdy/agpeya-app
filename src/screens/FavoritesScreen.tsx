@@ -5,6 +5,8 @@ import { MAX_MARKS } from '../core/marks/store';
 import type { Mark } from '../core/marks/store';
 import { AppHeader } from '../components/AppHeader';
 import { NoteSheet } from '../components/NoteSheet';
+import { VerseShareSheet } from '../components/VerseShareSheet';
+import type { VerseImageInput } from '../platform/share';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useSettings } from '../state/AppState';
@@ -23,6 +25,8 @@ export function FavoritesScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState<Mark | null>(null);
+  const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
+  const [shareName, setShareName] = useState('agpeya-mark.png');
 
   // ترتيب الكتاب: الساعة زي ما هي في الأجبية، وبعدها القسم والفقرة.
   // التحديد الجديد بيروح مكانه في الصلاة، مش فوق القايمة.
@@ -132,6 +136,26 @@ export function FavoritesScreen() {
                   <button
                     type="button"
                     className="link-btn link-btn--tap"
+                    onClick={() => {
+                      const text = displayDigits(mark.quote, language).trim();
+                      if (!text) return;
+                      setShareName(`agpeya-mark-${mark.id}.png`);
+                      setShareInput({
+                        text,
+                        language: mark.lang,
+                        header: hourName,
+                        sectionTitle,
+                        slotLabel: t('marksTitle'),
+                        reference: sectionTitle ? `${hourName} · ${sectionTitle}` : hourName,
+                        appName: t('appName'),
+                      });
+                    }}
+                  >
+                    {t('shareSectionImage')}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn link-btn--tap"
                     onClick={() => setEditing(mark)}
                   >
                     {mark.note ? t('noteEdit') : t('noteAdd')}
@@ -186,6 +210,13 @@ export function FavoritesScreen() {
           </button>
         )
       ) : null}
+
+      <VerseShareSheet
+        open={shareInput !== null}
+        input={shareInput}
+        filename={shareName}
+        onClose={() => setShareInput(null)}
+      />
 
       <NoteSheet
         open={editing !== null}

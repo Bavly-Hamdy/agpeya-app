@@ -91,6 +91,7 @@ export interface SettingsActions {
   setThemeMode: (mode: ThemeMode) => void;
   setFontStep: (step: number) => void;
   setVerseTime: (time: string | null) => void;
+  setKeepAwake: (enabled: boolean) => void;
   setHourReminders: (enabled: boolean) => void;
   setHourReminderOffset: (offset: HourReminderOffset) => void;
   setCardStyle: (style: CardStyle) => void;
@@ -110,6 +111,7 @@ export function useSettingsActions(): SettingsActions {
       setThemeMode: settings.setThemeMode,
       setFontStep: settings.setFontStep,
       setVerseTime: settings.setVerseTime,
+      setKeepAwake: settings.setKeepAwake,
       setHourReminders: settings.setHourReminders,
       setHourReminderOffset: settings.setHourReminderOffset,
       setCardStyle: settings.setCardStyle,

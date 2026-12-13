@@ -671,7 +671,8 @@ html.is-scrolled .status-scrim {
 
 .app-header__row {
   display: grid;
-  grid-template-columns: 2.25rem 1fr 2.25rem;
+  /* أعمدة على قد المحتوى: الأيقونات مابتدخلش تحت العنوان مهما زادت. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-1);
   padding: var(--s-2) 0 var(--s-2);

@@ -64,6 +64,7 @@ export function SettingsScreen({
     hourReminders,
     hourReminderOffset,
     hourReminderMuted,
+    keepAwake,
     cardStyle,
     readingFont,
     sectionNumerals,
@@ -74,6 +75,7 @@ export function SettingsScreen({
     increaseFontStep,
     decreaseFontStep,
     setVerseTime,
+    setKeepAwake,
     setHourReminders,
     setHourReminderOffset,
     setCardStyle,
@@ -241,6 +243,15 @@ export function SettingsScreen({
         <p className="settings__preview" lang={language}>
           {t('sampleText')}
         </p>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('keepAwakeToggle')}</span>
+            <span className="row__hint">{t('keepAwakeHint')}</span>
+          </div>
+          <div className="row__control">
+            <Toggle checked={keepAwake} onChange={setKeepAwake} label={t('keepAwakeToggle')} />
+          </div>
+        </div>
       </section>
 
       <section className="group">

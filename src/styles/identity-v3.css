@@ -1288,3 +1288,190 @@ html[data-theme='dark'] .dayrule {
   background-color: transparent;
   border-color: transparent;
 }
+
+/* ========================================================================== *
+ * v1.6: مقاسات صورة المشاركة، السحب بين الساعات، وحالات اللمس.
+ * ========================================================================== */
+
+/* اختيار مقاس الصورة قبل المشاركة: شرائح بنفس شكل التطبيق. */
+.share__formats {
+  display: flex;
+  gap: var(--s-1);
+  justify-content: center;
+  padding: 0 var(--s-4) var(--s-2);
+}
+
+.share__format {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--s-3);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--r-pill);
+  background-color: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  transition: color var(--dur-1) ease, border-color var(--dur-1) ease, background-color var(--dur-1) ease;
+}
+
+.share__format.is-on {
+  border-color: var(--rule-strong);
+  background-color: var(--paper-sunk);
+  color: var(--ink);
+}
+
+/* السحب بين الساعات: خروج هادي في اتجاه السحب قبل ما الساعة الجديدة تظهر. */
+.reader--slide-next {
+  animation: reader-slide-next 150ms var(--ease-out) both;
+}
+
+.reader--slide-prev {
+  animation: reader-slide-prev 150ms var(--ease-out) both;
+}
+
+@keyframes reader-slide-next {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.3;
+    transform: translate3d(-20px, 0, 0);
+  }
+}
+
+@keyframes reader-slide-prev {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.3;
+    transform: translate3d(20px, 0, 0);
+  }
+}
+
+/* شريط التحديد بقى فيه أربع أزرار: يلتف بدل ما يخرج بره الشاشة. */
+.mark-bar {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* أسطح الكروت بزوايا واحدة، مش كل كارت على مزاجه. */
+.verse,
+.continue,
+.nowcard,
+.card {
+  border-radius: var(--r-3);
+}
+
+/* حالات اللمس: كل عنصر تفاعلي بيدّي رد فعل واضح تحت الصباع. */
+.btn,
+.icon-btn,
+.segmented__option,
+.mark-bar__btn,
+.share__format,
+.link-btn,
+.fav__open,
+.hour-row,
+.quick__item {
+  transition: background-color var(--dur-1) ease, color var(--dur-1) ease,
+    border-color var(--dur-1) ease, transform var(--dur-1) ease;
+}
+
+.btn:active,
+.icon-btn:active,
+.segmented__option:active,
+.mark-bar__btn:active,
+.share__format:active {
+  transform: scale(0.97);
+}
+
+.hour-row:active,
+.fav__open:active,
+.quick__item:active,
+.btn:active {
+  background-color: var(--paper-sunk);
+}
+
+/* الفأرة على الأجهزة اللي فيها مؤشر حقيقي بس. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .icon-btn:hover {
+    background-color: var(--paper-sunk);
+    color: var(--ink);
+  }
+
+  .segmented__option:hover,
+  .share__format:hover {
+    color: var(--ink);
+  }
+
+  .hour-row:hover,
+  .fav__open:hover {
+    background-color: var(--paper-sunk);
+  }
+
+  .link-btn:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* لو الحركة مقفولة، رد الفعل يبقى لون بس بدون تصغير. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active,
+  .icon-btn:active,
+  .segmented__option:active,
+  .mark-bar__btn:active,
+  .share__format:active {
+    transform: none;
+  }
+
+  .reader--slide-next,
+  .reader--slide-prev {
+    animation: none !important;
+  }
+}
+
+/* شريط القراءة بقى فيه زرار مشاركة زيادة: بنضيّق المسافات بدل ما العناصر
+   تتراكب على الشاشات الضيقة. */
+.reader-toolbar {
+  flex-wrap: wrap;
+  row-gap: var(--s-1);
+  justify-content: space-between;
+  gap: var(--s-1);
+}
+
+/* عناصر الشريط مبتتصغّرش تحت حجمها: اللي مش بيدخل بينزل سطر تاني بدل ما يتراكب. */
+.reader-toolbar > * {
+  flex: 0 0 auto;
+}
+
+.reader-toolbar__lang {
+  flex: 0 0 auto;
+}
+
+.reader-toolbar .segmented {
+  gap: var(--s-1);
+}
+
+.reader-toolbar .segmented__option {
+  padding-inline: var(--s-2);
+}
+
+.reader-toolbar__count {
+  min-width: 1.9rem;
+}
+
+/* مساحة أضيق على الجوانب: الشريط كله يدخل في سطر واحد على شاشة ٤١٢. */
+.reader-toolbar {
+  column-gap: 2px;
+  padding-inline: max(var(--s-3), calc((100vw - var(--measure)) / 2 + var(--s-3)));
+}
+
+.reader-toolbar .font-stepper {
+  padding-inline: var(--s-1);
+}

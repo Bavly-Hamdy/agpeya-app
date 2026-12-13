@@ -46,6 +46,8 @@ export interface Settings {
   hourReminderOffset: HourReminderOffset;
   /** الساعات اللي المستخدم قفل تذكيرها هو بس. */
   hourReminderMuted: HourId[];
+  /** الشاشة تفضل صاحية طول ما المستخدم في القارئ. */
+  keepAwake: boolean;
   /** شكل كارت الآية اللي بيتشارك، والمستخدم بيختاره من الإعدادات. */
   cardStyle: CardStyle;
   /** خط نص الصلاة. */
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hourReminders: false,
   hourReminderOffset: 0,
   hourReminderMuted: [],
+  keepAwake: true,
   cardStyle: 'b',
   readingFont: 'amiri',
   sectionNumerals: 'arabic',
@@ -104,6 +107,7 @@ export function parseSettings(raw: string | null): Settings {
   const hourReminderOffset = HOUR_REMINDER_OFFSETS.includes(parsed.hourReminderOffset as HourReminderOffset)
     ? (parsed.hourReminderOffset as HourReminderOffset)
     : 0;
+  const keepAwake = parsed.keepAwake !== false;
   const hourReminderMuted = Array.isArray(parsed.hourReminderMuted)
     ? (parsed.hourReminderMuted.filter(
         (value) => typeof value === 'string' && (HOUR_IDS as readonly string[]).includes(value),
@@ -129,6 +133,7 @@ export function parseSettings(raw: string | null): Settings {
     hourReminders,
     hourReminderOffset,
     hourReminderMuted,
+    keepAwake,
     cardStyle,
     readingFont,
     sectionNumerals,
@@ -217,6 +222,10 @@ export class SettingsStore {
 
   setSectionNumerals = (sectionNumerals: SectionNumerals): void => {
     this.update({ ...this.state, sectionNumerals });
+  };
+
+  setKeepAwake = (keepAwake: boolean): void => {
+    this.update({ ...this.state, keepAwake });
   };
 
   setHourReminders = (hourReminders: boolean): void => {

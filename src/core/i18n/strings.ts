@@ -271,6 +271,12 @@ const ar = {
 
   // مشاركة الصورة
   shareTitle: 'مشاركة الآية كصورة',
+  shareFormat: 'مقاس الصورة',
+  shareFormatPortrait: 'طويل',
+  shareFormatSquare: 'مربع',
+  shareFormatStory: 'ستوري',
+  shareSectionImage: 'مشاركة كصورة',
+  a11yShareSection: 'مشاركة القسم الحالي كصورة',
   shareNote: 'الصورة لوحة الأجبية: إطار ذهبي، الآية بخط المتن، واسم التطبيق في القدم.',
   shareAction: 'مشاركة',
   shareSave: 'حفظ في الصور',
@@ -429,6 +435,10 @@ const ar = {
   tasbehaHint: 'العدّاد بيتحفظ لوحده، فلو قفلت التطبيق وفتحته تاني هتلاقيه زي ما هو.',
 
   // وضع الصلاة
+  keepAwakeTitle: 'الشاشة ما تنامش',
+  keepAwakeToggle: 'الشاشة تفضل صاحية في القارئ',
+  keepAwakeHint: 'بتقفل القفل التلقائي طول ما إنت بتقرأ. تقدر تقفلها لو بتفضّل الشاشة تنام لوحدها.',
+
   prayerMode: 'وضع الصلاة',
   a11yPrayerMode: 'وضع الصلاة: نص بس والشاشة مابتقفلش',
   prayerExit: 'إنهاء وضع الصلاة',
@@ -701,6 +711,12 @@ const en: Record<StringKey, string> = {
   verseNotifySetup: 'Set a time',
 
   shareTitle: 'Share the verse as an image',
+  shareFormat: 'Image size',
+  shareFormatPortrait: 'Tall',
+  shareFormatSquare: 'Square',
+  shareFormatStory: 'Story',
+  shareSectionImage: 'Share as image',
+  a11yShareSection: 'Share the current section as an image',
   shareNote: 'An Agpeya plate: gold frame, the verse in the body face, the app name at the foot.',
   shareAction: 'Share',
   shareSave: 'Save to photos',
@@ -849,6 +865,10 @@ const en: Record<StringKey, string> = {
   tasbehaReset: 'Restart the round',
   tasbehaResetAll: 'Reset all',
   tasbehaHint: 'The counter is saved as you go, so it is still here after you close the app.',
+
+  keepAwakeTitle: 'Keep the screen awake',
+  keepAwakeToggle: 'Keep the screen on while reading',
+  keepAwakeHint: 'Stops the screen from sleeping while you read. Turn it off if you prefer the screen to sleep on its own.',
 
   prayerMode: 'Prayer mode',
   a11yPrayerMode: 'Prayer mode: text only, screen stays awake',

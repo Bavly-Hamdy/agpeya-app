@@ -2,7 +2,7 @@ import { formatNumber } from '../core';
 import { FontStepper } from './FontStepper';
 import { IconButton } from './IconButton';
 import { Segmented } from './Segmented';
-import { BookmarkFilledIcon, BookmarkIcon, MoonIcon, SunIcon } from './icons';
+import { BookmarkFilledIcon, BookmarkIcon, MoonIcon, ShareIcon, SunIcon } from './icons';
 import { useIsDark } from '../hooks/useIsDark';
 import { useT } from '../hooks/useT';
 import { useSettings, useSettingsActions } from '../state/AppState';
@@ -14,10 +14,12 @@ interface ReaderToolbarProps {
   /** حفظ السطر اللي عند علامة القراءة؛ غيابه يعني الشاشة مابتحفظش. */
   onSaveLine?: () => void;
   lineSaved?: boolean;
+  /** مشاركة القسم الحالي كصورة؛ غيابه يعني الشاشة مابتشاركش. */
+  onShare?: () => void;
 }
 
 /** شريط القراءة: لغة، حجم خط، مظهر، حفظ السطر، وعدّاد الموضع. */
-export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false }: ReaderToolbarProps) {
+export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false, onShare }: ReaderToolbarProps) {
   const t = useT();
   const { language, fontStep } = useSettings();
   const { setLanguage, increaseFontStep, decreaseFontStep, setThemeMode } = useSettingsActions();
@@ -49,6 +51,11 @@ export function ReaderToolbar({ index, total, onSaveLine, lineSaved = false }: R
           pressed={lineSaved}
         >
           {lineSaved ? <BookmarkFilledIcon size={17} /> : <BookmarkIcon size={17} />}
+        </IconButton>
+      ) : null}
+      {onShare ? (
+        <IconButton label={t('a11yShareSection')} onClick={onShare}>
+          <ShareIcon size={17} />
         </IconButton>
       ) : null}
       <IconButton label={t('a11yToggleTheme')} onClick={() => setThemeMode(isDark ? 'light' : 'dark')}>

@@ -28,8 +28,20 @@ export interface VerseImageInput {
   appName: string;
 }
 
-const WIDTH = 1080;
-const HEIGHT = 1350;
+export type VerseImageFormat = 'portrait' | 'square' | 'story';
+
+/** المقاسات اللي المستخدم بيختار منها قبل المشاركة. */
+export const VERSE_FORMATS: readonly VerseImageFormat[] = ['portrait', 'square', 'story'];
+
+const FORMAT_SIZE: Record<VerseImageFormat, { width: number; height: number }> = {
+  portrait: { width: 1080, height: 1350 },
+  square: { width: 1080, height: 1080 },
+  story: { width: 1080, height: 1920 },
+};
+
+/** أبعاد اللوحة الحالية؛ بتتظبط في أول الرسم حسب المقاس المختار. */
+let W = 1080;
+let H = 1350;
 
 /* لوحة الهوية: عنّابي غامق، ذهب عتيق، عاج دافئ — نفس غلاف التطبيق. */
 const OXBLOOD = '#5b1622';
@@ -58,8 +70,8 @@ const VERSE_SIZE = { ar: 62, en: 60 } as const;
 const MIN_VERSE_SIZE = { ar: 42, en: 38 } as const;
 const VERSE_LINE = { ar: 1.95, en: 1.5 } as const;
 
-const VERSE_TOP = 318;
-const VERSE_BOTTOM = 1000;
+let VERSE_TOP = 318;
+let VERSE_BOTTOM = 1000;
 const ELLIPSIS = '…';
 
 /** دالة قياس بعرض النص بخط معيّن؛ في المتصفح هي `ctx.measureText`. */
@@ -203,8 +215,8 @@ function groundLight(ctx: CanvasRenderingContext2D): void {
   // تدريج خفيفة على كل بكسل، فالـ PNG بيطلع ملايين البايتات بدل مية وخمسين ألف.
   const scale = 4;
   const small = document.createElement('canvas');
-  small.width = Math.round(WIDTH / scale);
-  small.height = Math.round(HEIGHT / scale);
+  small.width = Math.round(W / scale);
+  small.height = Math.round(H / scale);
   const g = small.getContext('2d');
   if (g) {
     const w = small.width;
@@ -217,10 +229,10 @@ function groundLight(ctx: CanvasRenderingContext2D): void {
     light.addColorStop(1, 'rgba(43, 10, 16, 0.92)');
     g.fillStyle = light;
     g.fillRect(0, 0, w, h);
-    ctx.drawImage(small, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(small, 0, 0, W, H);
   } else {
     ctx.fillStyle = OXBLOOD;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillRect(0, 0, W, H);
   }
   let seed = 20261211;
   const rnd = () => {
@@ -230,8 +242,8 @@ function groundLight(ctx: CanvasRenderingContext2D): void {
   // حبيبات ورق خفيفة: نقط قليلة وكبيرة نسبيًا، عشان الملمس يبان والـ PNG
   // ميكبرش عشر مرات من النقط الدقيقة.
   for (let i = 0; i < 1500; i += 1) {
-    const x = rnd() * WIDTH;
-    const y = rnd() * HEIGHT;
+    const x = rnd() * W;
+    const y = rnd() * H;
     ctx.fillStyle = rnd() > 0.5 ? 'rgba(255, 240, 210, 0.05)' : 'rgba(30, 8, 12, 0.07)';
     ctx.fillRect(x, y, 2.6, 2.6);
   }
@@ -240,17 +252,17 @@ function groundLight(ctx: CanvasRenderingContext2D): void {
 /** ب: هامش مخطوط مذهَّب: شريط أفتح بين الإطارين وقصبات على الجوانب. */
 function groundMargin(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = OXBLOOD;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, W, H);
   const band = 108;
   ctx.fillStyle = '#6b1c29';
-  ctx.fillRect(FRAME_OUT, FRAME_OUT, WIDTH - FRAME_OUT * 2, band - FRAME_OUT);
-  ctx.fillRect(FRAME_OUT, HEIGHT - band, WIDTH - FRAME_OUT * 2, band - FRAME_OUT);
-  ctx.fillRect(FRAME_OUT, FRAME_OUT, band - FRAME_OUT, HEIGHT - FRAME_OUT * 2);
-  ctx.fillRect(WIDTH - band, FRAME_OUT, band - FRAME_OUT, HEIGHT - FRAME_OUT * 2);
+  ctx.fillRect(FRAME_OUT, FRAME_OUT, W - FRAME_OUT * 2, band - FRAME_OUT);
+  ctx.fillRect(FRAME_OUT, H - band, W - FRAME_OUT * 2, band - FRAME_OUT);
+  ctx.fillRect(FRAME_OUT, FRAME_OUT, band - FRAME_OUT, H - FRAME_OUT * 2);
+  ctx.fillRect(W - band, FRAME_OUT, band - FRAME_OUT, H - FRAME_OUT * 2);
 
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 1.6;
-  ctx.strokeRect(band, band, WIDTH - band * 2, HEIGHT - band * 2);
+  ctx.strokeRect(band, band, W - band * 2, H - band * 2);
 
   const rosette = (cx: number, cy: number) => {
     ctx.save();
@@ -269,24 +281,24 @@ function groundMargin(ctx: CanvasRenderingContext2D): void {
     ctx.fill();
     ctx.restore();
   };
-  const midX = WIDTH / 2;
-  const midY = HEIGHT / 2;
+  const midX = W / 2;
+  const midY = H / 2;
   rosette(midX, (FRAME_OUT + band) / 2);
-  rosette(midX, HEIGHT - (FRAME_OUT + band) / 2);
+  rosette(midX, H - (FRAME_OUT + band) / 2);
   rosette((FRAME_OUT + band) / 2, midY);
-  rosette(WIDTH - (FRAME_OUT + band) / 2, midY);
+  rosette(W - (FRAME_OUT + band) / 2, midY);
 }
 
 /** ج: نمط قبطي هندسي هادئ تحت النص، بشفافية منخفضة. */
 function groundPattern(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = OXBLOOD;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, W, H);
   const step = 120;
   ctx.save();
   ctx.strokeStyle = 'rgba(217, 192, 138, 0.10)';
   ctx.lineWidth = 1.4;
-  for (let y = -step; y < HEIGHT + step; y += step) {
-    for (let x = -step; x < WIDTH + step; x += step) {
+  for (let y = -step; y < H + step; y += step) {
+    for (let x = -step; x < W + step; x += step) {
       const cx = x + ((y / step) % 2 === 0 ? 0 : step / 2);
       const r = step * 0.32;
       ctx.beginPath();
@@ -305,11 +317,11 @@ function groundPattern(ctx: CanvasRenderingContext2D): void {
     }
   }
   ctx.restore();
-  const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, HEIGHT * 0.2, WIDTH / 2, HEIGHT / 2, HEIGHT * 0.8);
+  const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.8);
   vignette.addColorStop(0, 'rgba(91, 22, 34, 0.55)');
   vignette.addColorStop(1, 'rgba(67, 15, 25, 0.1)');
   ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, W, H);
 }
 
 /** إطار اللوحة: خطّان ذهبيان متوازيان وأربع زوايا مقوّسة. */
@@ -317,11 +329,11 @@ function drawFrame(ctx: CanvasRenderingContext2D, cornerInset = 80): void {
   ctx.save();
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 3;
-  ctx.strokeRect(FRAME_OUT, FRAME_OUT, WIDTH - FRAME_OUT * 2, HEIGHT - FRAME_OUT * 2);
+  ctx.strokeRect(FRAME_OUT, FRAME_OUT, W - FRAME_OUT * 2, H - FRAME_OUT * 2);
 
   ctx.strokeStyle = GOLD_DIM;
   ctx.lineWidth = 1.4;
-  ctx.strokeRect(FRAME_IN, FRAME_IN, WIDTH - FRAME_IN * 2, HEIGHT - FRAME_IN * 2);
+  ctx.strokeRect(FRAME_IN, FRAME_IN, W - FRAME_IN * 2, H - FRAME_IN * 2);
 
   // زوايا مقوّسة جوه الإطار الداخلي، زي حواف المخطوط.
   const inset = cornerInset;
@@ -331,9 +343,9 @@ function drawFrame(ctx: CanvasRenderingContext2D, cornerInset = 80): void {
   ctx.lineCap = 'round';
   const corners: Array<[number, number, number, number]> = [
     [inset, inset, 1, 1],
-    [WIDTH - inset, inset, -1, 1],
-    [inset, HEIGHT - inset, 1, -1],
-    [WIDTH - inset, HEIGHT - inset, -1, -1],
+    [W - inset, inset, -1, 1],
+    [inset, H - inset, 1, -1],
+    [W - inset, H - inset, -1, -1],
   ];
   for (const [x, y, sx, sy] of corners) {
     ctx.beginPath();
@@ -370,7 +382,11 @@ function drawDivider(ctx: CanvasRenderingContext2D, cx: number, cy: number, widt
   ctx.restore();
 }
 
-export async function renderVerseImage(input: VerseImageInput, style: CardStyle = 'b'): Promise<Blob> {
+export async function renderVerseImage(
+  input: VerseImageInput,
+  style: CardStyle = 'b',
+  format: VerseImageFormat = 'portrait',
+): Promise<Blob> {
   const arabic = input.language === 'ar';
   const uiFont = (size: number) => `${size}px "IBM Plex Sans Arabic"`;
   const displayFont = (size: number) => `${size}px "Aref Ruqaa", "Amiri"`;
@@ -382,9 +398,17 @@ export async function renderVerseImage(input: VerseImageInput, style: CardStyle 
     input.text,
   );
 
+  // الأبعاد بتتظبط بعد انتظار الخطوط: من هنا لآخر الرسم مفيش انتظار،
+  // فمفيش رندر تاني بيلخبط مقاس اللوحة في النص.
+  const size = FORMAT_SIZE[format];
+  W = size.width;
+  H = size.height;
+  VERSE_TOP = Math.round(H * 0.235);
+  VERSE_BOTTOM = Math.round(H * 0.735);
+
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas-2d-unavailable');
 
@@ -398,23 +422,23 @@ export async function renderVerseImage(input: VerseImageInput, style: CardStyle 
   ctx.direction = arabic ? 'rtl' : 'ltr';
   ctx.textAlign = 'center';
   const spacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
-  const centre = WIDTH / 2;
+  const centre = W / 2;
 
   // الصليب في الصدر
-  drawCross(ctx, centre, 176, 104, GOLD, 3.2);
+  drawCross(ctx, centre, Math.round(H * 0.13), 104, GOLD, 3.2);
 
   // ترويسة صغيرة تحت الصليب
   ctx.fillStyle = GOLD;
   ctx.font = uiFont(31);
   if ('letterSpacing' in ctx) spacing.letterSpacing = arabic ? '0px' : '3px';
-  ctx.fillText(input.header, centre, 288);
+  ctx.fillText(input.header, centre, Math.round(H * 0.213));
   if ('letterSpacing' in ctx) spacing.letterSpacing = '0px';
 
   // نص الآية
   const layout = layoutVerse({
     text: input.text,
     language: input.language,
-    maxWidth: WIDTH - TEXT_INSET * 2,
+    maxWidth: W - TEXT_INSET * 2,
     regionHeight: VERSE_BOTTOM - VERSE_TOP,
     measure: (value, font) => {
       ctx.font = font;
@@ -432,8 +456,23 @@ export async function renderVerseImage(input: VerseImageInput, style: CardStyle 
   const ascent = Math.ceil(probe.actualBoundingBoxAscent || layout.fontSize * 0.9);
   const descent = Math.ceil(probe.actualBoundingBoxDescent || layout.fontSize * 0.4);
   const blockHeight = ascent + descent + (layout.lines.length - 1) * layout.lineHeight;
-  const centredTop = VERSE_TOP + Math.max(0, VERSE_BOTTOM - VERSE_TOP - blockHeight) / 2;
-  const firstBaseline = Math.min(VERSE_BOTTOM - blockHeight, Math.max(VERSE_TOP, centredTop)) + ascent;
+
+  // المرجع بحجمه الحقيقي: بيتقاس قبل التوزيع، لأن ارتفاعه بيدخل في حساب
+  // ارتفاع المجموعة اللي بتتوسّط بين الترويسة والقدم.
+  const refSize =
+    [36, 33, 30, 27].find((size) => {
+      ctx.font = verseFont(size);
+      return ctx.measureText(input.reference).width <= W - TEXT_INSET * 2;
+    }) ?? 27;
+  const refBlock = Math.round(refSize * 1.35);
+
+  // المجموعة كلها (الآية + الفاصل + المرجع) بتتوسّط في المساحة بين الترويسة
+  // والقدم، عشان المقاسات الطويلة متسيبش فراغ كبير تحت.
+  const groupHeight = blockHeight + 86 + refBlock;
+  const regionTop = VERSE_TOP;
+  const regionBottom = H - (style === 'b' ? 210 : 180);
+  const groupTop = regionTop + Math.max(0, (regionBottom - regionTop - groupHeight) / 2);
+  const firstBaseline = Math.min(groupTop, regionBottom - groupHeight) + ascent;
 
   ctx.fillStyle = IVORY;
   layout.lines.forEach((line, index) => {
@@ -441,18 +480,13 @@ export async function renderVerseImage(input: VerseImageInput, style: CardStyle 
   });
 
   const verseEnd = firstBaseline + (layout.lines.length - 1) * layout.lineHeight + descent;
-  const braidY = Math.min(verseEnd + 86, 1102);
+  const braidY = Math.min(verseEnd + 86, regionBottom - refBlock);
 
   drawDivider(ctx, centre, braidY, 320);
 
   // المرجع: عنوان القسم زي ما التطبيق بيكتبه («المزمور المائة والثاني عشر»)،
   // لأن الرقم المجرّد في خط صغير بيتقري غلط (٢ و٣ بيتشابهوا).
   ctx.fillStyle = GOLD_BRIGHT;
-  const refSize =
-    [36, 33, 30, 27].find((size) => {
-      ctx.font = verseFont(size);
-      return ctx.measureText(input.reference).width <= WIDTH - TEXT_INSET * 2;
-    }) ?? 27;
   ctx.font = verseFont(refSize);
   ctx.fillText(input.reference, centre, braidY + 70);
 
@@ -463,7 +497,7 @@ export async function renderVerseImage(input: VerseImageInput, style: CardStyle 
   const gap = 26;
   const unitWidth = 34 + gap + nameWidth;
   const unitLeft = centre - unitWidth / 2;
-  const footY = style === 'b' ? 1206 : 1240;
+  const footY = style === 'b' ? H - 144 : H - 110;
   drawCross(ctx, unitLeft + 17, footY, 34, GOLD_DIM, 2.2);
   ctx.fillStyle = GOLD;
   ctx.textAlign = 'left';

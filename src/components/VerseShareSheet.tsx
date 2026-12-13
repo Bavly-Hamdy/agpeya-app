@@ -3,9 +3,9 @@ import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useT } from '../hooks/useT';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { renderVerseImage, shareImage, downloadBlob } from '../platform/share';
+import { renderVerseImage, shareImage, downloadBlob, VERSE_FORMATS } from '../platform/share';
 import { useSettings } from '../state/AppState';
-import type { VerseImageInput } from '../platform/share';
+import type { VerseImageInput, VerseImageFormat } from '../platform/share';
 import { saveImageToGallery, shareImageFile } from '../platform/gallery';
 
 type SheetState =
@@ -28,6 +28,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
   const t = useT();
   const { cardStyle } = useSettings();
   const panelRef = useDialogFocus(open);
+  const [format, setFormat] = useState<VerseImageFormat>('portrait');
   const [state, setState] = useState<SheetState>({ status: 'loading' });
   const [status, setStatus] = useState<string | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -37,7 +38,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
     let alive = true;
     setState({ status: 'loading' });
     setStatus(null);
-    renderVerseImage(input, cardStyle)
+    renderVerseImage(input, cardStyle, format)
       .then((blob) => {
         if (!alive) return;
         const url = URL.createObjectURL(blob);
@@ -54,7 +55,7 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
         urlRef.current = null;
       }
     };
-  }, [open, input, cardStyle]);
+  }, [open, input, cardStyle, format]);
 
   useEffect(() => {
     if (!open) return;
@@ -111,6 +112,27 @@ export function VerseShareSheet({ open, input, filename, onClose }: VerseShareSh
           <IconButton label={t('close')} onClick={onClose}>
             <CloseIcon size={16} />
           </IconButton>
+        </div>
+
+        <div className="share__formats" role="radiogroup" aria-label={t('shareFormat')}>
+          {VERSE_FORMATS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={format === value}
+              className={format === value ? 'share__format is-on' : 'share__format'}
+              onClick={() => setFormat(value)}
+            >
+              {t(
+                value === 'square'
+                  ? 'shareFormatSquare'
+                  : value === 'story'
+                    ? 'shareFormatStory'
+                    : 'shareFormatPortrait',
+              )}
+            </button>
+          ))}
         </div>
 
         <div className="share__body">

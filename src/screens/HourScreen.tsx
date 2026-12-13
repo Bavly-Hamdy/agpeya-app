@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import {
+  displayDigits,
   formatNumber,
   getHourSummary,
   loadHour,
   localizedText,
   nextHourId,
+  previousHourId,
   progressRatio,
   logicalText,
   resolveCopticText,
@@ -24,6 +26,8 @@ import { AppHeader } from '../components/AppHeader';
 import { ArrowUpIcon, CloseIcon, ListIcon, MarkIcon } from '../components/icons';
 import { MAX_MARKS } from '../core/marks/store';
 import { NoteSheet } from '../components/NoteSheet';
+import { VerseShareSheet } from '../components/VerseShareSheet';
+import type { VerseImageInput } from '../platform/share';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useReadingActions, useSettings } from '../state/AppState';
@@ -47,7 +51,7 @@ export function HourScreen({
   mark?: string;
 }) {
   const t = useT();
-  const { language, fontStep } = useSettings();
+  const { language, fontStep, keepAwake } = useSettings();
   const { savePosition, progressFor } = useReadingActions();
   const marks = useMarks();
   const { add: addMark, setNote } = useMarksActions();
@@ -66,14 +70,20 @@ export function HourScreen({
   const clearTimer = useRef<number | null>(null);
   const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null);
   const [prayerMode, setPrayerMode] = useState(false);
+  const [shareInput, setShareInput] = useState<VerseImageInput | null>(null);
+  const [shareName, setShareName] = useState('agpeya-verse.png');
+  const [slide, setSlide] = useState<'next' | 'prev' | null>(null);
+  const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+  /** الشاشة بتفضل صاحية في القارئ طول ما الإعداد مفتوح، أو في وضع الصلاة. */
+  const stayAwake = prayerMode || keepAwake;
 
   /**
    * وضع الصلاة: نص بس والشاشة مابتقفلش. قفل الشاشة بيتبعت من المتصفح/الويب-فيو
    * وبيترجع لوحده لما الوضع يتقفل أو الصفحة تختفي.
    */
   useEffect(() => {
-    if (!prayerMode) return;
+    if (!stayAwake) return;
     let released = false;
     const wakeLock = (navigator as Navigator & {
       wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
@@ -92,7 +102,7 @@ export function HourScreen({
       void wakeLockRef.current?.release();
       wakeLockRef.current = null;
     };
-  }, [prayerMode]);
+  }, [stayAwake]);
 
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
   const offsetsRef = useRef<number[]>([]);
@@ -509,6 +519,93 @@ export function HourScreen({
   const ratio = progressRatio(activeIndex, sections.length);
   const nextId = nextHourId(hourId);
   const nextSummary = nextId ? getHourSummary(nextId) : undefined;
+  const previousId = previousHourId(hourId);
+
+  /** يبني صورة القسم: نفس بيانات كارت الآية، بس بنص الساعة ومرجعها. */
+  const buildShare = (
+    sectionIndex: number,
+    text: string,
+    lang: 'ar' | 'en',
+    slug: string,
+  ) => {
+    if (state.status !== 'ready') return;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const section = state.hour.sections[sectionIndex];
+    const title = section ? section.title[language] || section.title.ar || '' : '';
+    setShareName(`agpeya-${slug}.png`);
+    setShareInput({
+      text: displayDigits(trimmed, lang),
+      language: lang,
+      header: hourName,
+      sectionTitle: title,
+      slotLabel: time ?? '',
+      reference: title ? `${hourName} · ${title}` : hourName,
+      appName: t('appName'),
+    });
+  };
+
+  /** مشاركة القسم اللي المستخدم واقف عنده كصورة. */
+  const shareActiveSection = () => {
+    if (state.status !== 'ready') return;
+    const section = state.hour.sections[activeIndex];
+    if (!section) return;
+    const parts: Array<{ text: string; lang: 'ar' | 'en' }> = [];
+    for (const paragraph of section.paragraphs) {
+      const resolved = resolveParagraphText(paragraph, language);
+      if (!resolved || resolved.fellBack) continue;
+      const value = logicalText(resolved.text);
+      if (!value.trim()) continue;
+      parts.push({ text: value, lang: resolved.language });
+    }
+    if (parts.length === 0) return;
+    buildShare(
+      activeIndex,
+      parts.map((part) => part.text).join('\n\n'),
+      parts[0]!.lang,
+      `${hourId}-${activeIndex + 1}`,
+    );
+  };
+
+  /** مشاركة الجزء المحدد بس — نفس اللي المستخدم علّم عليه. */
+  const shareSelection = () => {
+    const selection = pendingRef.current ?? pending;
+    if (!selection) return;
+    buildShare(selection.sectionIndex, selection.quote, selection.lang, `${hourId}-sel`);
+  };
+
+  const onReaderTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 1) {
+      swipeRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (!touch) return;
+    swipeRef.current = { x: touch.clientX, y: touch.clientY, t: Date.now() };
+  };
+
+  /**
+   * سحب بين الساعات: سحب لليسار يودّي للساعة اللي بعدها، ولليمين لللي
+   * قبلها. بيتجاهل السحب لو فيه تحديد شغال، عشان التحديد يكمل براحته.
+   */
+  const onReaderTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || pending || pendingRef.current) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Date.now() - start.t > 800) return;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return;
+    const target = dx < 0 ? nextId : previousId;
+    if (!target) return;
+    flushSave();
+    setSlide(dx < 0 ? 'next' : 'prev');
+    window.setTimeout(() => navigate({ name: 'hour', hourId: target }), 140);
+  };
 
   return (
     <div className={prayerMode ? 'screen screen--reader is-prayer' : 'screen screen--reader'}>
@@ -581,7 +678,17 @@ export function HourScreen({
       {state.status === 'ready' ? (
         <>
 
-          <div className={prayerMode ? 'reader reader--prayer' : 'reader'} onClick={onReaderClick}>
+          <div
+            className={[
+              prayerMode ? 'reader reader--prayer' : 'reader',
+              slide ? `reader--slide-${slide}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            onClick={onReaderClick}
+            onTouchStart={onReaderTouchStart}
+            onTouchEnd={onReaderTouchEnd}
+          >
             {state.hour.sections.map((section, index) => (
               <div
                 key={section.id}
@@ -662,6 +769,9 @@ export function HourScreen({
           >
             {t('markWithNote')}
           </button>
+          <button type="button" className="mark-bar__btn" onClick={shareSelection}>
+            {t('shareSectionImage')}
+          </button>
           <button
             type="button"
             className="mark-bar__btn mark-bar__btn--quiet"
@@ -674,6 +784,13 @@ export function HourScreen({
           </button>
         </div>
       ) : null}
+
+      <VerseShareSheet
+        open={shareInput !== null}
+        input={shareInput}
+        filename={shareName}
+        onClose={() => setShareInput(null)}
+      />
 
       <NoteSheet
         open={noteTarget !== null}
@@ -702,6 +819,7 @@ export function HourScreen({
         total={sections.length}
         onSaveLine={state.status === 'ready' ? markActiveLine : undefined}
         lineSaved={Boolean(activeMark)}
+        onShare={state.status === 'ready' ? shareActiveSection : undefined}
       />
 
       {saveStatus ? (
