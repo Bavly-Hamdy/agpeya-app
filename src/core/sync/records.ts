@@ -120,7 +120,7 @@ function timeOf(entry: unknown, fallback: number): number {
  * `meta.stampLocal` لما نعرف هل المستخدم عدّله ولا لأ. لو ختمناه بدلوقتي هنا،
  * كل مزامنة كانت هتخلي المحلي أحدث من السيرفر من غير أي تعديل حقيقي.
  */
-export function toRecords(key: SyncKey, raw: string | null, now: number): RecordMap {
+export function toRecords(key: SyncKey, raw: string | null): RecordMap {
   if (!raw) return {};
   let parsed: unknown;
   try {

@@ -55,7 +55,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncResult> {
   for (const key of keys) {
     try {
       const localRaw = deps.storage.getItem(key);
-      const local = stampLocal(key, toRecords(key, localRaw, deps.now), meta, deps.now);
+      const local = stampLocal(key, toRecords(key, localRaw), meta, deps.now);
       const remote = await pullRecords(deps.config, deps.uid, deps.token, key, deps.fetcher);
       const outcome = mergeRecordMaps(local, remote, { conflictKeys: () => isContentKey(key) });
 
@@ -80,11 +80,11 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncResult> {
 }
 
 /** نفس الدورة لكن من غير شبكة — بترجّع شكل البيانات بعد الدمج فقط، للاختبار. */
-export function planSync(key: SyncKey, localRaw: string | null, remote: RecordMap, now: number): {
+export function planSync(key: SyncKey, localRaw: string | null, remote: RecordMap): {
   merged: RecordMap;
   nextRaw: string;
 } {
-  const local = toRecords(key, localRaw, now);
+  const local = toRecords(key, localRaw);
   const outcome = mergeRecordMaps(local, remote, { conflictKeys: () => isContentKey(key) });
   return { merged: outcome.merged, nextRaw: fromRecords(key, outcome.merged, localRaw) };
 }
