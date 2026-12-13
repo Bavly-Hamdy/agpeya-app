@@ -59,7 +59,8 @@ export const DEFAULT_PSALM_DAYS = 30;
 export const EMPTY_PSALM_PLAN: PsalmPlanState = {
   active: false,
   paused: false,
-  mode: 'balanced',
+  // الشاشة بتعرض ترتيبين: متسلسل من الأول، أو من مزمور معيّن. الافتراضي الأول.
+  mode: 'sequential',
   startPsalm: PSALM_NUMBERS[0] ?? 1,
   days: DEFAULT_PSALM_DAYS,
   startedAt: '',

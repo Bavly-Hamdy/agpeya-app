@@ -247,6 +247,12 @@
   border-bottom: var(--hairline) solid var(--rule);
 }
 
+/* زرار «تم» كبسولة زي شاشة خطة الصلاة، مش دايرة كبيرة لوحدها. */
+.psalms__row .plan__done {
+  min-width: 68px;
+  border-radius: var(--r-pill);
+}
+
 .psalms__open {
   display: flex;
   align-items: baseline;
@@ -290,10 +296,11 @@
 
 .psalms__day {
   display: grid;
-  grid-template-columns: 1.6rem 5.4rem 1fr;
-  gap: var(--s-3);
+  grid-template-columns: 1.4rem auto 1fr;
   align-items: baseline;
-  padding: var(--s-2) 0;
+  gap: var(--s-2);
+  /* نفس تنفّس الكارت، عشان أرقام المزامير ما تلزقش في الحد. */
+  padding: var(--s-2) var(--s-4);
   border-bottom: var(--hairline) solid var(--rule);
   font-family: var(--font-ui);
   font-size: var(--fs-caption);
@@ -305,9 +312,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.psalms__day-date {
+  white-space: nowrap;
+}
+
+/* الأرقام جوه عمودها، ولو ضاقت بتنزل سطر بدل ما تتقص. */
 .psalms__day-psalms {
-  color: var(--ink-2);
+  min-width: 0;
   text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .psalms__day.is-done .psalms__day-psalms,
@@ -335,4 +349,11 @@
   justify-content: space-between;
   gap: var(--s-3);
   margin-top: var(--s-2);
+}
+
+/* أرقام مزامير النهاردة على الرئيسية: من بداية السطر، مش في الآخر. */
+.psalm-teaser .continue__hint {
+  text-align: start;
+  direction: inherit;
+  margin-top: 2px;
 }
