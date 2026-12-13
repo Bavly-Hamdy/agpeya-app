@@ -28,6 +28,7 @@ const entries = {
   daytext: 'src/core/dayread/exportText.ts',
   fasts: 'src/core/fasts/progress.ts',
   fastMonth: 'src/core/fasts/month.ts',
+  fastYear: 'src/core/fasts/year.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -51,6 +52,7 @@ const memorize = await import(path.join(out, 'memorize.mjs'));
 const daytext = await import(path.join(out, 'daytext.mjs'));
 const fasts = await import(path.join(out, 'fasts.mjs'));
 const fastMonth = await import(path.join(out, 'fastMonth.mjs'));
+const fastYear = await import(path.join(out, 'fastYear.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -602,6 +604,36 @@ test('أيام الصوم في الشهر بتتعلّم: موسمي وأسبو�
   assert.ok(juneSummary.fast > 0);
   assert.ok(juneSummary.seasonal > 0);
   assert.ok(juneSummary.fast >= juneSummary.seasonal);
+});
+
+test('خريطة السنة: ١٢ شهر ومجموعهم = مجموع شهورهم', () => {
+  const map = fastYear.fastYearMap(REAL_DAYS, 2026, '2026-12-13');
+  assert.equal(map.months.length, 12);
+  const sum = map.months.reduce((total, month) => total + month.summary.fast, 0);
+  assert.equal(map.summary.fast, sum);
+  assert.equal(map.months[1].cells.filter((cell) => cell.day !== null).length, 28); // فبراير ٢٠٢٦
+  assert.equal(
+    map.months[1].summary.fast,
+    map.months[1].cells.filter((cell) => cell.fast).length,
+  ); // مجموع الشهر = عدد خانات الصوم فيه
+  assert.equal(map.seasonalMonths, map.months.filter((month) => month.seasonal).length);
+  assert.ok(map.summary.seasonal <= map.summary.fast);
+});
+
+test('خريطة السنة: الشهور اللي فيها صوم موسمي والنهاردة', () => {
+  const map = fastYear.fastYearMap(REAL_DAYS, 2026, '2026-12-13');
+  assert.equal(map.months[11].seasonal, true); // ديسمبر: صوم الميلاد
+  assert.equal(map.months[11].current, true);
+  assert.equal(map.months[0].current, false);
+  const year = fastYear.fastYearMap(REAL_DAYS, 2028, '2026-12-13');
+  const febDays = year.months[1].cells.filter((cell) => cell.day !== null).length;
+  assert.equal(febDays, 29); // ٢٠٢٨ كبيسة
+});
+
+test('خريطة السنة: السنة مش مغطاة في التقويم', () => {
+  assert.equal(fastYear.yearCovered(REAL_DAYS, 2026), true);
+  assert.equal(fastYear.yearCovered(REAL_DAYS, 2031), false);
+  assert.equal(fastYear.yearCovered([], 2026), false);
 });
 
 test('التنقل بين الشهور بيلف على السنة', () => {

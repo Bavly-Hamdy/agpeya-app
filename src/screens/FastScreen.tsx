@@ -3,6 +3,7 @@ import { formatDate, formatNumber, localizedText } from '../core';
 import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
+import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
 import { daysLabel } from '../core/i18n/days';
 import type { LiturgyDay } from '../core/liturgy';
@@ -86,6 +87,15 @@ export function FastScreen() {
       }).format(new Date(monthView.year, monthView.month - 1, 1)),
     [monthView, language],
   );
+  const yearMap = useMemo(() => {
+    const year = today.getFullYear();
+    if (!yearCovered(calendar, year)) return null;
+    return fastYearMap(calendar, year, isoDate(today));
+  }, [calendar, today]);
+  const monthShort = useMemo(() => {
+    const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { month: 'short' });
+    return Array.from({ length: 12 }, (_, index) => format.format(new Date(2024, index, 1)));
+  }, [language]);
   const weekdayInitials = useMemo(() => {
     const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'narrow' });
     // الأسبوع بيبدأ بالأحد زي الكنيسة.
@@ -255,6 +265,58 @@ export function FastScreen() {
             {t('fastsMonthSummary', {
               fast: formatNumber(monthSummary.fast, language),
               seasonal: formatNumber(monthSummary.seasonal, language),
+            })}
+          </p>
+        </section>
+      ) : null}
+
+      {complete && yearMap ? (
+        <section className="fasts__year">
+          <div className="fasts__year-head">
+            <h2 className="fasts__year-title">
+              {t('fastsYearTitle', { year: formatNumber(yearMap.year, language) })}
+            </h2>
+            <span className="fasts__year-legend">{t('fastsYearLegend')}</span>
+          </div>
+          <div className="fasts__year-grid">
+            {yearMap.months.map((month) => (
+              <div
+                className={[
+                  'fasts__year-month',
+                  month.seasonal ? 'fasts__year-month--seasonal' : '',
+                  month.current ? 'fasts__year-month--current' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                key={`ym-${month.month}`}
+              >
+                <span className="fasts__year-label">{monthShort[month.month - 1]}</span>
+                <div className="fasts__year-cells">
+                  {month.cells.map((cell, index) =>
+                    cell.day === null ? (
+                      <span className="fasts__year-cell fasts__year-cell--empty" key={`ye-${index}`} />
+                    ) : (
+                      <span
+                        className={[
+                          'fasts__year-cell',
+                          cell.fast ? 'fasts__year-cell--fast' : '',
+                          cell.today ? 'fasts__year-cell--today' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        key={cell.date}
+                      />
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="fasts__month-note">
+            {t('fastsYearSummary', {
+              fast: formatNumber(yearMap.summary.fast, language),
+              seasonal: formatNumber(yearMap.summary.seasonal, language),
+              months: formatNumber(yearMap.seasonalMonths, language),
             })}
           </p>
         </section>

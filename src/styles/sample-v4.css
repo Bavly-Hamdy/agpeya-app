@@ -914,6 +914,105 @@ html[data-theme='dark'] .fasts__month-cell--fast {
   color: var(--ink-3);
 }
 
+.fasts__year {
+  margin-top: var(--s-6);
+}
+
+.fasts__year-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.fasts__year-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-ui);
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__year-title {
+  color: var(--gold-bright);
+}
+
+.fasts__year-legend {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.fasts__year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-3) var(--s-3);
+}
+
+@media (max-width: 360px) {
+  .fasts__year-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.fasts__year-month {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fasts__year-label {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.fasts__year-month--seasonal .fasts__year-label {
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .fasts__year-month--seasonal .fasts__year-label {
+  color: var(--gold-bright);
+}
+
+.fasts__year-cells {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.fasts__year-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 2px;
+  /* كل يوم بيبان بخلفية خفيفة، عشان الشهر يتقري كتقويم مش نقط متفرقة */
+  background-color: color-mix(in srgb, var(--ink-3) 10%, transparent);
+}
+
+.fasts__year-cell--empty {
+  background-color: transparent;
+}
+
+.fasts__year-cell--fast {
+  background-color: color-mix(in srgb, var(--gold-ink) 42%, transparent);
+}
+
+html[data-theme='dark'] .fasts__year-cell {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme='dark'] .fasts__year-cell--empty {
+  background-color: transparent;
+}
+
+html[data-theme='dark'] .fasts__year-cell--fast {
+  background-color: rgba(230, 200, 143, 0.42);
+}
+
+.fasts__year-cell--today {
+  outline: 1.5px solid var(--gold-ink);
+  outline-offset: -1.5px;
+}
+
 .fasts__all {
   margin-top: var(--s-6);
 }
