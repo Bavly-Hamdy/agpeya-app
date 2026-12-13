@@ -1,0 +1,511 @@
+{
+ "source": "st-takla.org (Arabic Agpeya pages, per hour)",
+ "comparedAt": "2026-12-13",
+ "hours": {
+  "prime": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_01_Prime_.html",
+   "sections": 20,
+   "matched": 10,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 1,
+     "openingMatch": true
+    },
+    {
+     "psalm": 2,
+     "openingMatch": false
+    },
+    {
+     "psalm": 3,
+     "openingMatch": false
+    },
+    {
+     "psalm": 4,
+     "openingMatch": true
+    },
+    {
+     "psalm": 5,
+     "openingMatch": false
+    },
+    {
+     "psalm": 6,
+     "openingMatch": false
+    },
+    {
+     "psalm": 8,
+     "openingMatch": true
+    },
+    {
+     "psalm": 11,
+     "openingMatch": false
+    },
+    {
+     "psalm": 12,
+     "openingMatch": false
+    },
+    {
+     "psalm": 14,
+     "openingMatch": false
+    },
+    {
+     "psalm": 15,
+     "openingMatch": true
+    },
+    {
+     "psalm": 18,
+     "openingMatch": true
+    },
+    {
+     "psalm": 24,
+     "openingMatch": false
+    },
+    {
+     "psalm": 26,
+     "openingMatch": true
+    },
+    {
+     "psalm": 62,
+     "openingMatch": true
+    },
+    {
+     "psalm": 66,
+     "openingMatch": false
+    },
+    {
+     "psalm": 69,
+     "openingMatch": false
+    },
+    {
+     "psalm": 112,
+     "openingMatch": true
+    },
+    {
+     "psalm": 142,
+     "openingMatch": true
+    }
+   ]
+  },
+  "sext": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_06_Sext_.html",
+   "sections": 13,
+   "matched": 9,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 53,
+     "openingMatch": true
+    },
+    {
+     "psalm": 56,
+     "openingMatch": true
+    },
+    {
+     "psalm": 60,
+     "openingMatch": true
+    },
+    {
+     "psalm": 62,
+     "openingMatch": true
+    },
+    {
+     "psalm": 66,
+     "openingMatch": false
+    },
+    {
+     "psalm": 69,
+     "openingMatch": false
+    },
+    {
+     "psalm": 83,
+     "openingMatch": true
+    },
+    {
+     "psalm": 84,
+     "openingMatch": false
+    },
+    {
+     "psalm": 85,
+     "openingMatch": true
+    },
+    {
+     "psalm": 86,
+     "openingMatch": true
+    },
+    {
+     "psalm": 90,
+     "openingMatch": true
+    },
+    {
+     "psalm": 92,
+     "openingMatch": false
+    }
+   ]
+  },
+  "none": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_09_None_.html",
+   "sections": 13,
+   "matched": 12,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 95,
+     "openingMatch": true
+    },
+    {
+     "psalm": 96,
+     "openingMatch": true
+    },
+    {
+     "psalm": 97,
+     "openingMatch": true
+    },
+    {
+     "psalm": 98,
+     "openingMatch": true
+    },
+    {
+     "psalm": 99,
+     "openingMatch": true
+    },
+    {
+     "psalm": 100,
+     "openingMatch": false
+    },
+    {
+     "psalm": 109,
+     "openingMatch": true
+    },
+    {
+     "psalm": 110,
+     "openingMatch": true
+    },
+    {
+     "psalm": 111,
+     "openingMatch": true
+    },
+    {
+     "psalm": 112,
+     "openingMatch": true
+    },
+    {
+     "psalm": 114,
+     "openingMatch": true
+    },
+    {
+     "psalm": 115,
+     "openingMatch": true
+    }
+   ]
+  },
+  "vespers": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_11_Vespers_.html",
+   "sections": 13,
+   "matched": 13,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 116,
+     "openingMatch": true
+    },
+    {
+     "psalm": 117,
+     "openingMatch": true
+    },
+    {
+     "psalm": 119,
+     "openingMatch": true
+    },
+    {
+     "psalm": 120,
+     "openingMatch": true
+    },
+    {
+     "psalm": 121,
+     "openingMatch": true
+    },
+    {
+     "psalm": 122,
+     "openingMatch": true
+    },
+    {
+     "psalm": 123,
+     "openingMatch": true
+    },
+    {
+     "psalm": 124,
+     "openingMatch": true
+    },
+    {
+     "psalm": 125,
+     "openingMatch": true
+    },
+    {
+     "psalm": 126,
+     "openingMatch": true
+    },
+    {
+     "psalm": 127,
+     "openingMatch": true
+    },
+    {
+     "psalm": 128,
+     "openingMatch": true
+    }
+   ]
+  },
+  "compline": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_12_Compline_.html",
+   "sections": 13,
+   "matched": 13,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 129,
+     "openingMatch": true
+    },
+    {
+     "psalm": 130,
+     "openingMatch": true
+    },
+    {
+     "psalm": 131,
+     "openingMatch": true
+    },
+    {
+     "psalm": 132,
+     "openingMatch": true
+    },
+    {
+     "psalm": 133,
+     "openingMatch": true
+    },
+    {
+     "psalm": 136,
+     "openingMatch": true
+    },
+    {
+     "psalm": 137,
+     "openingMatch": true
+    },
+    {
+     "psalm": 140,
+     "openingMatch": true
+    },
+    {
+     "psalm": 141,
+     "openingMatch": true
+    },
+    {
+     "psalm": 145,
+     "openingMatch": true
+    },
+    {
+     "psalm": 146,
+     "openingMatch": true
+    },
+    {
+     "psalm": 147,
+     "openingMatch": true
+    }
+   ]
+  },
+  "veil": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Viel_.html",
+   "sections": 30,
+   "matched": 24,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 4,
+     "openingMatch": true
+    },
+    {
+     "psalm": 6,
+     "openingMatch": false
+    },
+    {
+     "psalm": 12,
+     "openingMatch": false
+    },
+    {
+     "psalm": 15,
+     "openingMatch": true
+    },
+    {
+     "psalm": 24,
+     "openingMatch": false
+    },
+    {
+     "psalm": 26,
+     "openingMatch": true
+    },
+    {
+     "psalm": 66,
+     "openingMatch": false
+    },
+    {
+     "psalm": 69,
+     "openingMatch": false
+    },
+    {
+     "psalm": 22,
+     "openingMatch": false
+    },
+    {
+     "psalm": 29,
+     "openingMatch": true
+    },
+    {
+     "psalm": 42,
+     "openingMatch": true
+    },
+    {
+     "psalm": 56,
+     "openingMatch": true
+    },
+    {
+     "psalm": 85,
+     "openingMatch": true
+    },
+    {
+     "psalm": 90,
+     "openingMatch": true
+    },
+    {
+     "psalm": 96,
+     "openingMatch": true
+    },
+    {
+     "psalm": 109,
+     "openingMatch": true
+    },
+    {
+     "psalm": 114,
+     "openingMatch": true
+    },
+    {
+     "psalm": 115,
+     "openingMatch": true
+    },
+    {
+     "psalm": 120,
+     "openingMatch": true
+    },
+    {
+     "psalm": 128,
+     "openingMatch": true
+    },
+    {
+     "psalm": 129,
+     "openingMatch": true
+    },
+    {
+     "psalm": 130,
+     "openingMatch": true
+    },
+    {
+     "psalm": 131,
+     "openingMatch": true
+    },
+    {
+     "psalm": 132,
+     "openingMatch": true
+    },
+    {
+     "psalm": 133,
+     "openingMatch": true
+    },
+    {
+     "psalm": 136,
+     "openingMatch": true
+    },
+    {
+     "psalm": 140,
+     "openingMatch": true
+    },
+    {
+     "psalm": 145,
+     "openingMatch": true
+    },
+    {
+     "psalm": 118,
+     "openingMatch": true
+    }
+   ]
+  },
+  "midnight2": {
+   "source": "https://st-takla.org/Agpeya/Agbeya_Midnight_.html",
+   "sections": 11,
+   "matched": 11,
+   "items": [
+    {
+     "psalm": 50,
+     "openingMatch": true
+    },
+    {
+     "psalm": 119,
+     "openingMatch": true
+    },
+    {
+     "psalm": 120,
+     "openingMatch": true
+    },
+    {
+     "psalm": 121,
+     "openingMatch": true
+    },
+    {
+     "psalm": 122,
+     "openingMatch": true
+    },
+    {
+     "psalm": 123,
+     "openingMatch": true
+    },
+    {
+     "psalm": 124,
+     "openingMatch": true
+    },
+    {
+     "psalm": 125,
+     "openingMatch": true
+    },
+    {
+     "psalm": 126,
+     "openingMatch": true
+    },
+    {
+     "psalm": 127,
+     "openingMatch": true
+    },
+    {
+     "psalm": 128,
+     "openingMatch": true
+    }
+   ]
+  }
+ },
+ "totals": {
+  "sections": 113,
+  "matched": 92
+ }
+}
