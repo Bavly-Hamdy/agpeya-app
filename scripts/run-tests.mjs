@@ -16,6 +16,8 @@ const entries = {
   plan: 'src/core/plan/plan.ts',
   highlight: 'src/core/search/highlight.ts',
   cert: 'src/core/integrity/cert.ts',
+  notes: 'src/core/marks/exportNotes.ts',
+  heading: 'src/core/settings/headingScale.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -27,6 +29,8 @@ const normalize = await import(path.join(out, 'normalize.mjs'));
 const plan = await import(path.join(out, 'plan.mjs'));
 const highlight = await import(path.join(out, 'highlight.mjs'));
 const cert = await import(path.join(out, 'cert.mjs'));
+const notes = await import(path.join(out, 'notes.mjs'));
+const heading = await import(path.join(out, 'heading.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -104,6 +108,29 @@ test('توقيع تاني بيترفض', () => {
   assert.equal(cert.isExpectedCertificate('00'.repeat(32)), false);
   assert.equal(cert.isExpectedCertificate(''), false);
   assert.equal(cert.isExpectedCertificate(null), false);
+});
+
+test('تصدير الملاحظات بيطلّع الملاحظات بس وبترتيب السواعي', () => {
+  const mark = (id, hourId, sectionIndex, paragraphIndex, note) => ({
+    id, hourId, sectionIndex, paragraphIndex, lang: 'ar', start: 0, end: 3,
+    quote: 'اقتباس ' + id, note, sectionTitle: { ar: 'قسم ' + sectionIndex, en: 'section' },
+    savedAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-02T00:00:00.000Z',
+  });
+  const text = notes.notesToText(
+    [mark('b', 'vespers', 1, 0, 'ملاحظة ب'), mark('a', 'prime', 2, 0, null), mark('c', 'prime', 0, 0, 'ملاحظة ج')],
+    { language: 'ar', hourName: (id) => (id === 'prime' ? 'باكر' : 'الغروب'), today: '2026-12-13' },
+  );
+  assert.ok(text.indexOf('ملاحظة ج') < text.indexOf('ملاحظة ب'));
+  assert.equal(text.includes('اقتباس a'), false);
+  assert.ok(text.includes('عدد الملاحظات: 2'));
+  assert.ok(text.includes('ساعة باكر'));
+});
+test('حجم العناوين بيتحصر في المدى', () => {
+  assert.equal(heading.headingMultiplier(0), 0.9);
+  assert.equal(heading.headingMultiplier(1), 1);
+  assert.equal(heading.headingMultiplier(99), 1.18);
+  assert.equal(heading.headingMultiplier(-5), 0.9);
+  assert.equal(heading.clampHeadingStep(NaN), 1);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

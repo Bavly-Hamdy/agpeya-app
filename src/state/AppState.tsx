@@ -91,6 +91,7 @@ export interface SettingsActions {
   setLanguage: (language: LanguageCode) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setFontStep: (step: number) => void;
+  setHeadingStep: (step: number) => void;
   setVerseTime: (time: string | null) => void;
   setKeepAwake: (enabled: boolean) => void;
   setHourReminders: (enabled: boolean) => void;
@@ -113,6 +114,7 @@ export function useSettingsActions(): SettingsActions {
       setLanguage: settings.setLanguage,
       setThemeMode: settings.setThemeMode,
       setFontStep: settings.setFontStep,
+      setHeadingStep: settings.setHeadingStep,
       setVerseTime: settings.setVerseTime,
       setKeepAwake: settings.setKeepAwake,
       setHourReminders: settings.setHourReminders,

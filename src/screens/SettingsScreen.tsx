@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { clockMinutes, displayDigits, formatDate, formatNumber, hours, meta } from '../core';
+import { clockMinutes, displayDigits, formatDate, formatNumber, hours, localizedText, meta } from '../core';
 import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
 import { applyBackup, BACKUP_RESULT_KEY, createBackup, parseBackup, readBackupKeys, summarise } from '../core/backup/backup';
+import { notesToText } from '../core/marks/exportNotes';
 import type { ImportMode, ParsedBackup } from '../core/backup/backup';
 import { browserStorage } from '../platform/storage';
 import { readTextFile, saveBackupFile } from '../platform/backupFile';
@@ -15,7 +16,7 @@ import { VerseCardPreview } from '../components/VerseCardPreview';
 import { Toggle } from '../components/Toggle';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
-import { useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
+import { useMarks, useReadingActions, useSettings, useSettingsActions } from '../state/AppState';
 import type { HourReminderOffset } from '../core';
 import type { ReminderStatus } from '../platform/notifications';
 import { requestRemindersPermission } from '../platform/notifications';
@@ -62,6 +63,7 @@ export function SettingsScreen({
     language,
     themeMode,
     fontStep,
+    headingStep,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -76,6 +78,7 @@ export function SettingsScreen({
     setThemeMode,
     increaseFontStep,
     decreaseFontStep,
+    setHeadingStep,
     setVerseTime,
     setKeepAwake,
     setHourReminders,
@@ -95,6 +98,8 @@ export function SettingsScreen({
   });
   const activeHourCount = timedHours.filter((hour) => !hourReminderMuted.includes(hour.id)).length;
   const { clear } = useReadingActions();
+  const marks = useMarks();
+  const [notesStatus, setNotesStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   // الصوت المحفوظ على الجهاز: بيتقرأ عند فتح الإعدادات وبيتحدّث بعد أي مسح.
   const [audioFiles, setAudioFiles] = useState<{ file: string; bytes: number }[]>([]);
@@ -122,6 +127,31 @@ export function SettingsScreen({
       }
     } catch {
       setBackupStatus(t('backupExportFailed'));
+    }
+  };
+
+  const exportNotes = async () => {
+    setNotesStatus(null);
+    try {
+      const withNotes = marks.filter((mark) => mark.note && mark.note.trim().length > 0);
+      if (withNotes.length === 0) {
+        setNotesStatus(t('notesExportEmpty'));
+        return;
+      }
+      const text = notesToText(marks, {
+        language,
+        hourName: (id) => {
+          const hour = hours.find((item) => item.id === id);
+          return hour ? localizedText(hour.name, language) : id;
+        },
+        today: new Date().toISOString().slice(0, 10),
+      });
+      const stamp = new Date().toISOString().slice(0, 10);
+      const result = await saveBackupFile(text, `agpeya-notes-${stamp}.txt`, t('notesExportTitle'));
+      if (result === 'failed') setNotesStatus(t('notesExportFailed'));
+      else if (result !== 'cancelled') setNotesStatus(t('notesExportDone', { n: formatNumber(withNotes.length, language) }));
+    } catch {
+      setNotesStatus(t('notesExportFailed'));
     }
   };
 
@@ -251,6 +281,24 @@ export function SettingsScreen({
         <p className="settings__preview" lang={language}>
           {t('sampleText')}
         </p>
+        <div className="row">
+          <div className="row__main">
+            <span className="row__label">{t('headingSizeLabel')}</span>
+            <span className="row__hint">{t('headingSizeHint')}</span>
+          </div>
+          <div className="row__control">
+            <Segmented
+              options={[
+                { value: '0', label: t('headingSmaller') },
+                { value: '1', label: t('headingNormal') },
+                { value: '2', label: t('headingLarger') },
+              ]}
+              value={String(headingStep)}
+              onChange={(value) => setHeadingStep(Number(value))}
+              ariaLabel={t('a11yHeadingSize')}
+            />
+          </div>
+        </div>
         <div className="row">
           <div className="row__main">
             <span className="row__label">{t('keepAwakeToggle')}</span>
@@ -457,6 +505,18 @@ export function SettingsScreen({
 
       <section className="group">
         <span className="group__label">{t('groupData')}</span>
+        <div className="row row--stacked">
+          <div className="row__main">
+            <span className="row__label">{t('notesExportTitle')}</span>
+            <span className="row__hint">{t('notesExportHint')}</span>
+          </div>
+          <div className="row__control backup__actions">
+            <button type="button" className="btn" onClick={() => void exportNotes()}>
+              {t('notesExportAction')}
+            </button>
+          </div>
+          {notesStatus ? <p className="settings__status">{notesStatus}</p> : null}
+        </div>
         <div className="row row--stacked">
           <div className="row__main">
             <span className="row__label">{t('backupTitle')}</span>

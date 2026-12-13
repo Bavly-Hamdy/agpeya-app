@@ -3,6 +3,7 @@ import { HOUR_IDS } from '../agpeya/schema';
 import type { KeyValueStorage } from '../storage';
 import { reportStorageError } from '../storage';
 import { clampFontStep, DEFAULT_FONT_STEP } from './fontScale';
+import { clampHeadingStep, DEFAULT_HEADING_STEP } from './headingScale';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -38,6 +39,8 @@ export interface Settings {
   language: LanguageCode;
   themeMode: ThemeMode;
   fontStep: number;
+  /** حجم العناوين لوحده، من غير ما يتحرّك نص الصلاة. */
+  headingStep: number;
   /** وقت إشعار «آية اليوم» بصيغة HH:MM، أو null لو الإشعار مقفول. */
   verseTime: string | null;
   /** تذكير مواعيد الساعة: مفعّل أو مقفول. */
@@ -69,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'ar',
   themeMode: 'system',
   fontStep: DEFAULT_FONT_STEP,
+  headingStep: DEFAULT_HEADING_STEP,
   verseTime: null,
   hourReminders: false,
   hourReminderOffset: 0,
@@ -113,6 +117,8 @@ export function parseSettings(raw: string | null): Settings {
       ? parsed.themeMode
       : 'system';
   const fontStep = typeof parsed.fontStep === 'number' ? clampFontStep(parsed.fontStep) : DEFAULT_FONT_STEP;
+  const headingStep =
+    typeof parsed.headingStep === 'number' ? clampHeadingStep(parsed.headingStep) : DEFAULT_HEADING_STEP;
   const verseTime = parseTimeOfDay(parsed.verseTime);
   const hourReminders = parsed.hourReminders === true;
   const hourReminderOffset = HOUR_REMINDER_OFFSETS.includes(parsed.hourReminderOffset as HourReminderOffset)
@@ -145,6 +151,7 @@ export function parseSettings(raw: string | null): Settings {
     language,
     themeMode,
     fontStep,
+    headingStep,
     verseTime,
     hourReminders,
     hourReminderOffset,
@@ -163,6 +170,7 @@ function isSameSettings(a: Settings, b: Settings): boolean {
     a.language === b.language &&
     a.themeMode === b.themeMode &&
     a.fontStep === b.fontStep &&
+    a.headingStep === b.headingStep &&
     a.verseTime === b.verseTime &&
     a.hourReminders === b.hourReminders &&
     a.hourReminderOffset === b.hourReminderOffset &&
@@ -226,6 +234,10 @@ export class SettingsStore {
 
   setFontStep = (fontStep: number): void => {
     this.update({ ...this.state, fontStep: clampFontStep(fontStep) });
+  };
+
+  setHeadingStep = (headingStep: number): void => {
+    this.update({ ...this.state, headingStep: clampHeadingStep(headingStep) });
   };
 
   setVerseTime = (verseTime: string | null): void => {

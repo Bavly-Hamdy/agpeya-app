@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { fontMultiplier } from '../core';
+import { headingMultiplier } from '../core/settings/headingScale';
 import { useSettings } from '../state/AppState';
 import { useIsDark } from './useIsDark';
 
@@ -8,7 +9,7 @@ import { useIsDark } from './useIsDark';
  * فتصبح كل الأنماط في CSS مبنية على متغيّرات واحدة.
  */
 export function useDocumentChrome(): void {
-  const { language, fontStep, readingFont, sectionNumerals } = useSettings();
+  const { language, fontStep, headingStep, readingFont, sectionNumerals } = useSettings();
   const isDark = useIsDark();
   const firstTheme = useRef(true);
 
@@ -20,10 +21,11 @@ export function useDocumentChrome(): void {
     root.dataset.readingFont = readingFont;
     root.dataset.numerals = sectionNumerals;
     root.style.setProperty('--font-scale', String(fontMultiplier(fontStep)));
+    root.style.setProperty('--heading-scale', String(headingMultiplier(headingStep)));
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.setAttribute('content', isDark ? '#12100c' : '#f7f1e4');
-  }, [language, isDark, fontStep, readingFont, sectionNumerals]);
+  }, [language, isDark, fontStep, headingStep, readingFont, sectionNumerals]);
 
   // تبديل المظهر: بنفتح باب الانتقال ٤٠٠ مللي وبعدها بنقفله، عشان مفيش
   // transition دايم على كل عنصر (ده اللي بيقصّ الإطار على الأجهزة المتوسطة).
