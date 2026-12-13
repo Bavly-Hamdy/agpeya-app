@@ -3,7 +3,7 @@ import { locateSection, prepareSearch, search } from '../core/search';
 import type { SearchHit } from '../core/search';
 import { isExactStateName, matchStatesForQuery, stateLine } from '../core/search/states';
 import type { StateEntry } from '../core/search/states';
-import { formatNumber } from '../core';
+import { displayDigits, formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
@@ -168,11 +168,11 @@ export function SearchScreen() {
                       {group.targets.map((target) =>
                         quoteFor(target) ? (
                           <span key={target.quote} className="search__state-quote">
-                            «{quoteFor(target)}»
+                            «{displayDigits(quoteFor(target), language)}»
                           </span>
                         ) : (
                           <span key={target.quote}>
-                            <span className="search__state-quote">«{target.quote}»</span>
+                            <span className="search__state-quote">«{displayDigits(target.quote, language)}»</span>
                             <span className="search__state-missing">{t('searchStatesNoEnglish')}</span>
                           </span>
                         ),

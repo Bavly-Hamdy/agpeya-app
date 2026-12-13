@@ -22,7 +22,7 @@ import {
 import type { LiturgyDay, Localized } from '../core/liturgy';
 import { nextObservances } from '../core/today/upcoming';
 import type { Observance } from '../core/today/upcoming';
-import { formatDate, formatNumber } from '../core';
+import { displayDigits, formatDate, formatNumber } from '../core';
 import { AppHeader } from '../components/AppHeader';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
@@ -34,16 +34,19 @@ type State =
   | { status: 'error' };
 
 function fill(text: Localized, lang: 'ar' | 'en', vars: Record<string, string>): string {
-  return Object.entries(vars).reduce(
-    (out, [key, value]) => out.replaceAll(`{${key}}`, value),
-    pick(text, lang),
+  return displayDigits(
+    Object.entries(vars).reduce(
+      (out, [key, value]) => out.replaceAll(`{${key}}`, value),
+      pick(text, lang),
+    ),
+    lang,
   );
 }
 
 function label(map: Record<string, Localized>, key: string | null, lang: 'ar' | 'en'): string | null {
   if (!key) return null;
   const entry = map[key];
-  return entry ? pick(entry, lang) : key;
+  return entry ? displayDigits(pick(entry, lang), lang) : key;
 }
 
 export function TodayScreen() {

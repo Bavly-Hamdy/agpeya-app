@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { HOUR_IDS, formatDate, formatNumber, getHourSummary, localizedText } from '../core';
+import { HOUR_IDS, displayDigits, formatDate, formatNumber, getHourSummary, localizedText } from '../core';
 import { shorten } from '../core/today/verse';
 import { MAX_MARKS } from '../core/marks/store';
 import type { Mark } from '../core/marks/store';
@@ -8,6 +8,7 @@ import { NoteSheet } from '../components/NoteSheet';
 import { useT } from '../hooks/useT';
 import { navigate, goBack } from '../router';
 import { useMarks, useMarksActions, useSettings } from '../state/AppState';
+import { copyText, shareText } from '../platform/textShare';
 
 /**
  * صفحة التحديدات: كل اللي اتعلّم بالقلم الفسفوري في مكان واحد، بنوته،
@@ -91,7 +92,7 @@ export function FavoritesScreen() {
                   </span>
                   <span className="fav__text" lang={latin ? 'en' : 'ar'} dir={latin ? 'ltr' : 'rtl'}>
                     {latin ? '\u201c' : '\u00ab'}
-                    <mark className="hl">{mark.quote}</mark>
+                    <mark className="hl">{displayDigits(mark.quote, language)}</mark>
                     {latin ? '\u201d' : '\u00bb'}
                   </span>
                   <span className="fav__meta">{t('marksSavedAt', { date: formatDate(mark.savedAt, language) })}</span>
@@ -105,6 +106,32 @@ export function FavoritesScreen() {
                   <button
                     type="button"
                     className="link-btn link-btn--tap"
+                    onClick={async () => {
+                      const ok = await copyText(displayDigits(mark.quote, language));
+                      setStatus(ok ? t('marksCopied') : t('marksCopyFailed'));
+                    }}
+                  >
+                    {t('marksCopy')}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn link-btn--tap"
+                    onClick={async () => {
+                      const result = await shareText(displayDigits(mark.quote, language), t('appName'));
+                      setStatus(
+                        result === 'shared'
+                          ? t('marksShared')
+                          : result === 'cancelled'
+                            ? null
+                            : t('marksShareFailed'),
+                      );
+                    }}
+                  >
+                    {t('marksShare')}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn link-btn--tap"
                     onClick={() => setEditing(mark)}
                   >
                     {mark.note ? t('noteEdit') : t('noteAdd')}
@@ -112,7 +139,7 @@ export function FavoritesScreen() {
                   <button
                     type="button"
                     className="link-btn link-btn--tap fav__remove"
-                    aria-label={t('marksRemoveMark', { text: shorten(mark.quote, 40) })}
+                    aria-label={t('marksRemoveMark', { text: displayDigits(shorten(mark.quote, 40), language) })}
                     onClick={() => {
                       remove(mark.id);
                       setStatus(t('marksRemoved'));

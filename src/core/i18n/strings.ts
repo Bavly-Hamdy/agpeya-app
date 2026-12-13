@@ -285,6 +285,12 @@ const ar = {
   marksRemove: 'امسح',
   marksRemoveMark: 'امسح التحديد: {text}',
   marksRemoved: 'التحديد اتمسح.',
+  marksCopy: 'نسخ',
+  marksShare: 'مشاركة',
+  marksCopied: 'النص اتنسخ.',
+  marksCopyFailed: 'ما قدرتش أنسخ النص.',
+  marksShared: 'المشاركة اتفتحت.',
+  marksShareFailed: 'المشاركة مش متاحة على الجهاز ده.',
   marksClear: 'امسح كل التحديدات',
   marksClearConfirm: 'سيُحذف كل تحديد وكل ملاحظة نهائيًا. هل أنت متأكد؟',
   marksCapNote: 'السقف {n} تحديد. امسح بعض القديم عشان تعلّم تاني.',
@@ -694,6 +700,12 @@ const en: Record<StringKey, string> = {
   marksRemove: 'Remove',
   marksRemoveMark: 'Remove the mark on: {text}',
   marksRemoved: 'The mark was removed.',
+  marksCopy: 'Copy',
+  marksShare: 'Share',
+  marksCopied: 'Copied.',
+  marksCopyFailed: 'Could not copy the text.',
+  marksShared: 'Share sheet opened.',
+  marksShareFailed: 'Sharing is not available on this device.',
   marksClear: 'Remove every mark',
   marksClearConfirm: 'Every mark and note will be deleted for good. Are you sure?',
   marksCapNote: 'The limit is {n} marks. Remove some older ones to keep marking.',
@@ -826,6 +838,16 @@ export function formatNumber(value: number | string, lang: LanguageCode): string
   return text.replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)] ?? digit);
 }
 
+/**
+ * نفس التحويل لكن على نص جاهز للعرض: أي رقم لاتيني في واجهة عربية بيتحوّل
+ * عربي-هندي وقت الرسم بس. النصوص في الـJSON والكود ما بتتغيّرش.
+ * الروابط بتتساب زي ما هي عشان ما تتكسرش.
+ */
+export function displayDigits(text: string, lang: LanguageCode): string {
+  if (lang !== 'ar' || text.includes('://')) return text;
+  return text.replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)] ?? digit);
+}
+
 export function format(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, key: string) => {
@@ -855,11 +877,11 @@ export type Translate = (key: StringKey, vars?: Record<string, string | number>)
 export function createTranslator(lang: LanguageCode): Translate {
   return (key, vars) => {
     const template = STRINGS[lang][key] ?? STRINGS.ar[key];
-    if (!vars) return template;
+    if (!vars) return displayDigits(template, lang);
     const resolved: Record<string, string | number> = {};
     for (const [name, value] of Object.entries(vars)) {
       resolved[name] = typeof value === 'number' ? formatNumber(value, lang) : value;
     }
-    return format(template, resolved);
+    return displayDigits(format(template, resolved), lang);
   };
 }

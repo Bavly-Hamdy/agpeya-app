@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { clockMinutes, formatDate, formatNumber, hours, meta } from '../core';
+import { clockMinutes, displayDigits, formatDate, formatNumber, hours, meta } from '../core';
 import { APP_VERSION_CODE, APP_VERSION_NAME } from '../core/version';
 import { applyBackup, BACKUP_RESULT_KEY, createBackup, parseBackup, readBackupKeys, summarise } from '../core/backup/backup';
 import type { ImportMode, ParsedBackup } from '../core/backup/backup';
@@ -560,7 +560,8 @@ export function SettingsScreen({
       </section>
 
       <p className="settings__meta">
-        {t('appVersionLabel')}: {APP_VERSION_NAME} ({APP_VERSION_CODE}) · {t('versionLabel')}: {meta.contentVersion}
+        {t('appVersionLabel')}: {displayDigits(APP_VERSION_NAME, language)} ({formatNumber(APP_VERSION_CODE, language)}) ·{' '}
+        {t('versionLabel')}: {displayDigits(meta.contentVersion, language)}
       </p>
     </div>
   );
