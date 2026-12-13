@@ -2353,6 +2353,18 @@ html[lang='en'] .today__coptic {
   color: var(--ink);
 }
 
+/* تظليل كلمة البحث: خلفية ذهبية خفيفة بلون الهوية، مش أصفر فسفوري. */
+.search__mark {
+  background: rgba(232, 207, 152, 0.28);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+html[data-theme='dark'] .search__mark {
+  background: rgba(232, 207, 152, 0.22);
+}
+
 .search__states {
   margin-top: var(--s-4);
   padding-bottom: var(--s-3);

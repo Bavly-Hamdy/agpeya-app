@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { locateSection, prepareSearch, search } from '../core/search';
 import type { SearchHit } from '../core/search';
+import { highlightParts } from '../core/search/highlight';
 import { isExactStateName, matchStatesForQuery, stateLine } from '../core/search/states';
 import type { StateEntry } from '../core/search/states';
 import { displayDigits, formatNumber } from '../core';
@@ -211,7 +212,17 @@ export function SearchScreen() {
                 </span>
                 <span>{hit.sectionTitle[language]}</span>
               </span>
-              <span className="search__hit-text">{snippet(hit)}</span>
+              <span className="search__hit-text">
+                {highlightParts(snippet(hit), query).map((part, index) =>
+                  part.hit ? (
+                    <mark key={index} className="search__mark">
+                      {part.text}
+                    </mark>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </span>
               {alsoIn(hit) ? (
                 <span className="search__hit-also">
                   {t('searchAlsoIn', { hours: alsoIn(hit) ?? '' })}

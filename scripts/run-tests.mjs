@@ -14,6 +14,7 @@ const entries = {
   clock: 'src/core/agpeya/clock.ts',
   normalize: 'src/core/search/normalize.ts',
   plan: 'src/core/plan/plan.ts',
+  highlight: 'src/core/search/highlight.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -23,6 +24,7 @@ for (const [name, file] of Object.entries(entries)) {
 const clock = await import(path.join(out, 'clock.mjs'));
 const normalize = await import(path.join(out, 'normalize.mjs'));
 const plan = await import(path.join(out, 'plan.mjs'));
+const highlight = await import(path.join(out, 'highlight.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -78,6 +80,18 @@ test('settleWeek بينقل الفايت للسجل', () => {
 test('settleWeek مابيلمسش النهاردة', () => {
   const state = { settings: plan.DEFAULT_PLAN_SETTINGS, week: [{ date: '2026-12-13', hourId: 'prime', sectionIndexes: [0], minutes: 10, done: false, mode: 'full' }], log: [] };
   assert.equal(plan.settleWeek(state, new Date(2026, 11, 13)).week.length, 1);
+});
+
+test('التظليل بيلاقي الكلمة مهما كانت كتابتها', () => {
+  const parts = highlight.highlightParts('يَا رَبُّ ارْحَمْنِي', 'ارحم');
+  assert.equal(parts.filter((p) => p.hit).length, 1);
+});
+test('التظليل بيحافظ على النص كما هو', () => {
+  const text = 'الرَّحْمَةُ وَالسَّلَامُ';
+  assert.equal(highlight.highlightParts(text, 'الرحمة').map((p) => p.text).join(''), text);
+});
+test('التظليل مابيلمسش حاجة لو الاستعلام فاضي', () => {
+  assert.deepEqual(highlight.highlightParts('نص', ' '), [{ text: 'نص', hit: false }]);
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
