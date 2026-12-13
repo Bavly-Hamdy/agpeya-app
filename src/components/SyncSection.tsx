@@ -101,11 +101,24 @@ export function SyncSection() {
                 className="btn"
                 onClick={() => {
                   void (async () => {
+                    if (state.signedIn) {
+                      session.signOut();
+                      setStatus(null);
+                      refresh();
+                      return;
+                    }
+                    setBusy(true);
                     const result = await session.signIn();
-                    setStatus(result.ok ? null : t('syncSignInPending'));
+                    setBusy(false);
+                    setStatus(
+                      result.ok
+                        ? null
+                        : `${t('syncSignInFailed')}${result.reason ? ` (${result.reason})` : ''}`,
+                    );
                     refresh();
                   })();
                 }}
+                disabled={busy}
               >
                 {state.signedIn ? t('syncSignOut') : t('syncSignIn')}
               </button>

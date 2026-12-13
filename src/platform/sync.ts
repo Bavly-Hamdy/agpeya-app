@@ -10,8 +10,28 @@
  * مفيش أي سر هنا: معرّف العميل ومفتاح الويب الاتنين بيتوزعوا جوه أي تطبيق
  * فايربيز، والحماية الحقيقية في قواعد الأمان على السيرفر.
  */
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { FetchLike, FetchResponse } from '../core/sync/firestore';
 import type { FirebaseConfig } from '../core/sync/config';
+
+/**
+ * على أندرويد، شاشة جوجل بتفتح من خدمات جوجل بلاي (native) لأن جوجل بترفض
+ * تشغيلها جوه WebView. البلجن بيرجّع `idToken` بس، والباقي بيتم هنا.
+ */
+interface GoogleAuthBridge {
+  signIn(options: { serverClientId: string }): Promise<{ idToken: string; email?: string }>;
+}
+
+const GoogleAuth = registerPlugin<GoogleAuthBridge>('GoogleAuth');
+
+/** هل إحنا في تطبيق أندرويد (مش متصفح)؟ */
+export function isNativeApp(): boolean {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+}
 
 /** الطلبات: `fetch` بتاع المتصفح، بنغلّفه في الشكل اللي المحرك بيتوقعه. */
 export const syncFetcher: FetchLike = async (url, init) => {
@@ -134,6 +154,22 @@ export function syncSession(config: FirebaseConfig | null): SyncSession {
     token: stored?.token ?? null,
     async signIn() {
       if (!config || !config.googleClientId) return { ok: false, reason: 'no-client-id' };
+      if (isNativeApp()) {
+        try {
+          const result = await GoogleAuth.signIn({ serverClientId: config.googleClientId });
+          const session = await exchangeGoogleToken(config, result.idToken, 'http://localhost');
+          write({
+            uid: session.uid,
+            token: session.token,
+            refreshToken: session.refreshToken,
+            expiresAt: Date.now() + session.expiresIn * 1000,
+          });
+          return { ok: true };
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          return { ok: false, reason };
+        }
+      }
       const redirectUri = `${window.location.origin}${window.location.pathname}`;
       try {
         window.sessionStorage.setItem(RETURN_FLAG, '1');
