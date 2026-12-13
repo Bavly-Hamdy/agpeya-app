@@ -10,7 +10,8 @@ import { Toggle } from './Toggle';
 import { useT } from '../hooks/useT';
 import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
 import { deleteServerCopy, runSync, setSyncEnabled, syncState } from '../core/sync/service';
-import { syncFetcher, syncSession } from '../platform/sync';
+import type { FetchLike } from '../core/sync/firestore';
+import { syncFetcher, syncSession, validToken } from '../platform/sync';
 
 /** تخزين متزامن بسيط فوق localStorage — نفس أسلوب المخازن التانية في التطبيق. */
 const storage = {
@@ -30,12 +31,16 @@ const storage = {
   },
 };
 
+const mark = (value: boolean): string => (value ? '✓' : '✗');
+
 export function SyncSection() {
   const t = useT();
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  /** تشخيص مؤقت: بند «آخر خطوة» و«آخر خطأ» تحت القسم لحد ما السبب يتأكد. */
+  const [diag, setDiag] = useState<{ step: string; requests: number; error: string } | null>(null);
 
   if (!isSyncConfigured(FIREBASE_CONFIG)) return null;
 
@@ -56,15 +61,33 @@ export function SyncSection() {
       setBusy(true);
       setStatus(t('syncWorking'));
     }
+    /*
+     * الجلسة بتتقرا من التخزين في لحظة التشغيل، مش من آخر رسمة للشاشة: بعد
+     * تسجيل الدخول القيم القديمة في الـclosure بتكون `null`، فالمزامنة كانت
+     * ترجع «مش مسجّل» قبل أي طلب شبكة.
+     */
+    const live = syncSession(FIREBASE_CONFIG);
+    const token = (await validToken(FIREBASE_CONFIG)) ?? live.token;
+    let requests = 0;
+    const counting: FetchLike = (url, init) => {
+      requests += 1;
+      return syncFetcher(url, init);
+    };
     const outcome = await runSync({
       config: FIREBASE_CONFIG,
-      uid: session.uid,
-      token: session.token,
+      uid: live.uid,
+      token,
       storage,
-      fetcher: syncFetcher,
+      fetcher: counting,
       now: Date.now(),
     });
     setBusy(false);
+    setDiag({
+      step: outcome.status,
+      requests,
+      error: outcome.status === 'done' ? (outcome.result.errors[0] ?? '—') : '—',
+    });
+    refresh();
     if (outcome.status === 'done') {
       const { errors, keys, pushed, applied } = outcome.result;
       if (errors.length > 0) {
@@ -107,10 +130,11 @@ export function SyncSection() {
   const removeServerCopy = async () => {
     setConfirmingDelete(false);
     setBusy(true);
+    const live = syncSession(FIREBASE_CONFIG);
     const outcome = await deleteServerCopy({
       config: FIREBASE_CONFIG,
-      uid: session.uid,
-      token: session.token,
+      uid: live.uid,
+      token: (await validToken(FIREBASE_CONFIG)) ?? live.token,
       storage,
       fetcher: syncFetcher,
     });
@@ -202,6 +226,17 @@ export function SyncSection() {
               {status}
             </p>
           ) : null}
+          <div className="row row--stacked">
+            <div className="row__main">
+              <span className="row__label">{t('syncDiag')}</span>
+              <span className="row__hint" dir="ltr" style={{ textAlign: 'left', fontFamily: 'monospace', fontSize: '12px' }}>
+                {`config ${mark(isSyncConfigured(FIREBASE_CONFIG))} · toggle ${mark(state.enabled)} · signed ${mark(
+                  state.signedIn,
+                )} · token ${mark(!!session.token)} · step ${diag ? diag.step : '—'} · req ${diag ? diag.requests : '—'}`}
+                {diag && diag.error !== '—' ? ` · err ${diag.error}` : ''}
+              </span>
+            </div>
+          </div>
         </>
       ) : null}
     </section>
