@@ -93,7 +93,13 @@ export function AboutScreen() {
             <p className="source__meta">
               {t('accessedAtLabel')}: {formatNumber(formatDate(source.accessedAt, language), language)}
             </p>
-            <a className="source__link" href={source.url} target="_blank" rel="noreferrer noopener">
+            <a
+              className="source__link"
+              href={source.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={`${t('openSource')}: ${source.name}`}
+            >
               {t('openSource')}
             </a>
           </li>

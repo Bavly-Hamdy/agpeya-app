@@ -1074,7 +1074,8 @@ html[lang='en'] .reader-section__title {
   display: inline-block;
   margin-bottom: var(--s-2);
   padding: var(--s-2) var(--s-3);
-  min-height: 44px;
+  /* زرار السطر بيبان بس لما الكيبورد يوصله، وحجمه ٤٨ زي باقي الأهداف. */
+  min-height: 48px;
   border: var(--hairline) solid var(--accent);
   background: var(--paper);
   z-index: 2;
