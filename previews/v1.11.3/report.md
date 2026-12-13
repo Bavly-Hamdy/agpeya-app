@@ -23,8 +23,8 @@
 
 | الصورة | blob sha |
 |---|---|
-| `search_highlight_dark.png` | في الجدول اللي تحت |
-| `search_highlight_light.png` | في الجدول اللي تحت |
+| `search_highlight_dark.png` | `0f655fb56d8fe49ad53b6f5fc37e7f7687c64c0f` |
+| `search_highlight_light.png` | `da089692a2b2b76f91a793c99d21cabc5dcf2128` |
 
 (benchmarks هنا: «الرحمة» رجّعت ٣٠ نتيجة، والكلمة متظللة في كل نتيجة.)
 
