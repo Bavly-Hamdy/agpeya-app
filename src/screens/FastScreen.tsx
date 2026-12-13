@@ -4,6 +4,7 @@ import { isoDate } from '../core/plan/plan';
 import { fastBreak, fastRuns, fastsForScreen } from '../core/fasts/progress';
 import { fastMarks, fastMonth, fastMonthSummary, nextMonth, previousMonth } from '../core/fasts/month';
 import { compareLogged, countLogged, fastLogStreaks, isLogged, lastDays } from '../core/fasts/log';
+import { fastLogToText } from '../core/fasts/exportLog';
 import { getFastLog, subscribeFastLog, toggleFastLogDay } from '../core/fasts/logStore';
 import { fastYearMap, yearCovered } from '../core/fasts/year';
 import type { FastRun } from '../core/fasts/progress';
@@ -14,6 +15,7 @@ import { AppHeader } from '../components/AppHeader';
 import { ProgressBar } from '../components/ProgressBar';
 import { ShareIcon } from '../components/icons';
 import { copyText, shareText } from '../platform/textShare';
+import { saveBackupFile } from '../platform/backupFile';
 import { useT } from '../hooks/useT';
 import { goBack } from '../router';
 import { useSettings } from '../state/AppState';
@@ -30,6 +32,7 @@ export function FastScreen() {
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
   const [shared, setShared] = useState<string | null>(null);
   const [sharedMonth, setSharedMonth] = useState(false);
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const fastLog = useSyncExternalStore(subscribeFastLog, getFastLog, getFastLog);
   const [monthView, setMonthView] = useState(() => {
@@ -200,6 +203,33 @@ export function FastScreen() {
     if (result === 'unsupported' || result === 'failed') {
       const copied = await copyText(text);
       if (copied) setShared(run.start);
+    }
+  };
+
+  // تصدير السجل كملف نصي مقروء — نفس طريقة تصدير الملاحظات.
+  const exportLog = async () => {
+    setExportStatus(null);
+    if (fastLog.days.length === 0) {
+      setExportStatus(t('fastsExportLogEmpty'));
+      return;
+    }
+    try {
+      const text = fastLogToText(fastLog, {
+        language,
+        marks,
+        today: todayISO,
+        monthName: (year, month) =>
+          new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', { month: 'long' }).format(
+            new Date(year, month - 1, 1),
+          ),
+      });
+      const result = await saveBackupFile(text, `agpeya-fasting-${todayISO}.txt`, t('fastsExportLogTitle'));
+      if (result === 'failed') setExportStatus(t('fastsExportLogFailed'));
+      else if (result !== 'cancelled') {
+        setExportStatus(t('fastsExportLogDone', { n: formatNumber(fastLog.days.length, language) }));
+      }
+    } catch {
+      setExportStatus(t('fastsExportLogFailed'));
     }
   };
 
@@ -415,6 +445,7 @@ export function FastScreen() {
                   : t('fastsMonthCompareSame', { month: previousMonthName })}
             </p>
           ) : null}
+          <div className="fasts__month-actions">
           <button
             type="button"
             className="fasts__share fasts__month-share"
@@ -441,6 +472,11 @@ export function FastScreen() {
             <ShareIcon size={15} />
             <span>{sharedMonth ? t('fastsCopied') : t('fastsShare')}</span>
           </button>
+          <button type="button" className="fasts__export" onClick={() => void exportLog()}>
+            {t('fastsExportLog')}
+          </button>
+          </div>
+          {exportStatus ? <p className="fasts__export-status">{exportStatus}</p> : null}
         </section>
       ) : null}
 

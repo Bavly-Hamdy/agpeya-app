@@ -30,6 +30,7 @@ const entries = {
   fastMonth: 'src/core/fasts/month.ts',
   fastYear: 'src/core/fasts/year.ts',
   fastLog: 'src/core/fasts/log.ts',
+  fastExport: 'src/core/fasts/exportLog.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -55,6 +56,7 @@ const fasts = await import(path.join(out, 'fasts.mjs'));
 const fastMonth = await import(path.join(out, 'fastMonth.mjs'));
 const fastYear = await import(path.join(out, 'fastYear.mjs'));
 const fastLog = await import(path.join(out, 'fastLog.mjs'));
+const fastExport = await import(path.join(out, 'fastExport.mjs'));
 
 let passed = 0;
 const failures = [];
@@ -749,6 +751,30 @@ test('سجل الصوم: آخر ٧ أيام', () => {
   assert.equal(week[0], '2026-12-07');
   assert.equal(week[6], '2026-12-13');
   assert.equal(fastLog.lastDays('2026-01-02', 3)[0], '2025-12-31'); // بيعبر رأس السنة
+});
+
+
+test('تصدير سجل الصوم: نص مقروء بالشهور', () => {
+  const state = { days: ['2026-12-11', '2026-12-12', '2026-11-25'] };
+  const marks = new Map([
+    ['2026-12-11', { seasonal: 'nativity', weekly: false, feast: null }],
+    ['2026-12-12', { seasonal: 'nativity', weekly: false, feast: null }],
+    ['2026-11-25', { seasonal: null, weekly: true, feast: null }],
+  ]);
+  const text = fastExport.fastLogToText(state, {
+    language: 'ar',
+    marks,
+    today: '2026-12-13',
+    monthName: (year, month) => (month === 12 ? 'ديسمبر' : 'نوفمبر'),
+  });
+  assert.ok(text.includes('عدد الأيام: 3'));
+  assert.ok(text.includes('ديسمبر — 2 يوم'));
+  assert.ok(text.includes('نوفمبر — 1 يوم'));
+  assert.ok(text.includes('صوم موسمي'));
+  assert.ok(text.includes('صوم أسبوعي'));
+  assert.ok(text.includes('أطول سلسلة: 2 يوم'));
+  // النص مقروء: مفيش JSON ولا أقواس
+  assert.ok(!text.includes('{'));
 });
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');

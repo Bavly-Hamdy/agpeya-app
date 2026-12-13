@@ -1175,6 +1175,32 @@ html[data-theme='dark'] .fasts__week-dot--logged {
   background-color: var(--gold-bright);
 }
 
+.fasts__export {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  background: none;
+  border-radius: var(--r-1);
+  padding: var(--s-2) var(--s-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.fasts__export-status {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+html[data-theme='dark'] .fasts__export {
+  border-color: rgba(230, 200, 143, 0.45);
+  color: var(--gold-bright);
+}
+
 .fasts__month-compare {
   margin-top: var(--s-1);
   font-family: var(--font-ui);
@@ -1189,8 +1215,34 @@ html[data-theme='dark'] .fasts__week-dot--logged {
   color: var(--ink-3);
 }
 
-.fasts__month-share {
+.fasts__month-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-2);
   margin-top: var(--s-3);
+}
+
+.fasts__month-actions .fasts__share {
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  border-radius: var(--r-1);
+  padding: var(--s-2) var(--s-4);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--oxblood);
+}
+
+html[data-theme='dark'] .fasts__month-actions .fasts__share {
+  border-color: rgba(230, 200, 143, 0.45);
+  color: var(--gold-bright);
+}
+
+.fasts__month-actions .fasts__share,
+.fasts__month-actions .fasts__export {
+  flex: 1 1 0;
+  margin-top: 0;
+  justify-content: center;
+  min-height: 42px;
 }
 
 .fasts__month-logged,
