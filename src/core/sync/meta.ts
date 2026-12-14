@@ -63,16 +63,44 @@ function valueKey(record: { v: unknown; d?: boolean }): string {
  * بيختم السجلات اللي المستخدم عدّلها من آخر مزامنة. السجل اللي جاله وقت من
  * مصدره (زي `updatedAt` بتاع الإشارة) بيسيبه زي ما هو.
  */
-export function stampLocal(key: string, map: RecordMap, meta: SyncMeta, now: number): RecordMap {
-  const known = meta[key] ?? EMPTY_KEY_META;
+export function stampLocal(
+  key: string,
+  map: RecordMap,
+  meta: SyncMeta,
+  now: number,
+  remote: RecordMap = {},
+): RecordMap {
+  const known = meta[key];
+  /*
+   * أول مزامنة للمفتاح ده على الجهاز ده: مفيش قيمة معروفة نقارن بيها، فكل
+   * السجلات المحلية كانت بتتحسب «اتعدّلت دلوقتي» وتاخد وقت أكبر من أي حاجة
+   * على السيرفر. ده كان بيمسح شغل جهاز تاني: جهاز ب أول مزامنة عنده عدّاد
+   * تسبيح ٥ كان بيقلب عدّاد السيرفر ١٠٠ إلى ٥.
+   *
+   * الصح إن السيرفر يكسب: بنسيب الوقت صفر، فالدمج بيعتبر نسخة السيرفر أحدث
+   * لو موجودة، ولو مش موجودة السجل بيترفع زي ما هو. أول دورة ناجحة
+   * `rememberMeta` بتسجّل القيم، وبعد كده أي تعديل حقيقي بياخد وقته.
+   */
+  const firstSyncForKey = !known || Object.keys(known.values).length === 0;
+  const source = known ?? EMPTY_KEY_META;
   const out: RecordMap = {};
   for (const [id, record] of Object.entries(map)) {
     if (record.t > 0) {
       out[id] = record;
       continue;
     }
-    const previousValue = known.values[id];
-    const previousTime = known.times[id] ?? 0;
+    if (firstSyncForKey) {
+      /*
+       * السجل موجود على السيرفر؟ السيرفر يكسب (وقت صفر = أقدم من أي وقت حقيقي).
+       * مش موجود؟ يبقى ده سجل الجهاز ده، وبياخد وقت حقيقي — لو ساب صفر كان
+       * هيترفع بوقت صفر، وجهاز تاني أول مزامنة كان هيعتبر نفسه أحدث منه
+       * بغلط ويكتب فوقه.
+       */
+      out[id] = { ...record, t: remote[id] ? 0 : Math.max(now, 1) };
+      continue;
+    }
+    const previousValue = source.values[id];
+    const previousTime = source.times[id] ?? 0;
     const changed = previousValue !== valueKey(record);
     out[id] = { ...record, t: changed ? Math.max(now, previousTime + 1) : previousTime };
   }

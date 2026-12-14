@@ -21,6 +21,14 @@ import { MarksStore } from '../core/marks/store';
 import type { Mark, MarkAddResult, MarkDraft } from '../core/marks/store';
 import { DayReadStore } from '../core/dayread/store';
 import type { DayReadState } from '../core/dayread/store';
+import { reloadFastGoals } from '../core/fasts/goalStore';
+import { reloadFastLog } from '../core/fasts/logStore';
+import { reloadMemorize } from '../core/memorize/store';
+import { reloadPlan } from '../core/plan/store';
+import { reloadHourFavorites } from '../core/prayers/store';
+import { reloadPsalmPlan } from '../core/psalms/store';
+import { registerSyncedStore } from '../core/sync/reload';
+import { markAppHydrated } from '../platform/syncTrigger';
 
 export interface AppStores {
   settings: SettingsStore;
@@ -54,7 +62,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       stores.marks.hydrate(),
       stores.dayread.hydrate(),
     ]).finally(() => {
-      if (alive) setHydrated(true);
+      if (alive) {
+        setHydrated(true);
+        // من هنا وطالع أي تعديل في المخازن يبقى تعديل مستخدم، مش جزء من التحميل.
+        markAppHydrated();
+      }
     });
     return () => {
       alive = false;
@@ -62,6 +74,37 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       void stores.reading.flush();
       void stores.marks.flush();
       void stores.dayread.flush();
+    };
+  }, [stores]);
+
+  /*
+   * المخازن اللي بتتزامن: المزامنة بتكتب اللي جاي من السيرفر في التخزين، ودي
+   * بتخلي الشاشة تقرا منه تاني من غير ما التطبيق يتقفل ويتفتح. المخازن
+   * المستقلة (الصوم، الخطة، المزامير، الحفظ، المفضلة) بتقرا التخزين أول ما
+   * تتفتح بس، فهي محتاجة الإشارة دي كمان.
+   */
+  useEffect(() => {
+    const unregister = [
+      registerSyncedStore({
+        flush: () => stores.reading.flush(),
+        reload: () => stores.reading.hydrate(),
+        hasPending: () => stores.reading.hasPending(),
+      }),
+      registerSyncedStore({ flush: () => stores.marks.flush(), reload: () => stores.marks.hydrate() }),
+      registerSyncedStore({
+        flush: () => stores.dayread.flush(),
+        reload: () => stores.dayread.hydrate(),
+        hasPending: () => stores.dayread.hasPending(),
+      }),
+      registerSyncedStore({ reload: reloadFastLog }),
+      registerSyncedStore({ reload: reloadFastGoals }),
+      registerSyncedStore({ reload: reloadPlan }),
+      registerSyncedStore({ reload: reloadPsalmPlan }),
+      registerSyncedStore({ reload: reloadMemorize }),
+      registerSyncedStore({ reload: reloadHourFavorites }),
+    ];
+    return () => {
+      for (const off of unregister) off();
     };
   }, [stores]);
 

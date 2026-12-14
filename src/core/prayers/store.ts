@@ -1,7 +1,10 @@
 import { HOUR_FAVORITES_KEY, moveFavorite, parseFavorites, toggleFavorite } from './order';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: string[] = [];
 let hydrated = false;
+/** آخر قايمة ساعات صحيحة اتعملت بيها قراءة — إعادة التحميل بتستخدمها. */
+let lastValid: readonly string[] = [];
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -10,6 +13,7 @@ function emit(): void {
 
 function hydrate(valid: readonly string[]): void {
   hydrated = true;
+  lastValid = valid;
   try {
     state = parseFavorites(window.localStorage.getItem(HOUR_FAVORITES_KEY), valid);
   } catch {
@@ -20,17 +24,19 @@ function hydrate(valid: readonly string[]): void {
 
 function save(next: string[]): void {
   state = next;
-  try {
-    window.localStorage.setItem(HOUR_FAVORITES_KEY, JSON.stringify(next));
-  } catch {
-    /* التخزين مقفول؟ الحالة بتفضل في الذاكرة. */
-  }
+  writeLocal(HOUR_FAVORITES_KEY, JSON.stringify(next));
   emit();
 }
 
 export function subscribeHourFavorites(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** إعادة قراءة المفضلة من التخزين بعد سحب من السيرفر. */
+export function reloadHourFavorites(): void {
+  if (!hydrated) return;
+  hydrate(lastValid);
 }
 
 export function getHourFavorites(valid: readonly string[]): string[] {

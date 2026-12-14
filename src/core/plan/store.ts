@@ -4,6 +4,7 @@ import {
   parsePlanState,
   type PlanState,
 } from './plan';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: PlanState = EMPTY_PLAN_STATE;
 let hydrated = false;
@@ -35,13 +36,15 @@ export function subscribePlan(listener: () => void): () => void {
   };
 }
 
+/** إعادة قراءة الخطة من التخزين بعد سحب من السيرفر. */
+export function reloadPlan(): void {
+  if (!hydrated) return;
+  hydrate();
+}
+
 export function updatePlan(next: PlanState): void {
   state = next;
-  try {
-    window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // التخزين ممكن يكون مقفول — الخطة بتفضل شغّالة في الذاكرة لحد ما الصفحة تتقفل.
-  }
+  writeLocal(PLAN_STORAGE_KEY, JSON.stringify(next));
   emit();
 }
 

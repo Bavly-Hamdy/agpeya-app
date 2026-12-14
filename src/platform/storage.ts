@@ -1,8 +1,11 @@
 import type { KeyValueStorage } from '../core';
+import { writeLocal } from './localWrite';
 
 /**
  * تخزين المتصفح (localStorage). داخل Capacitor هذه هي نفسها مساحة التخزين
  * التي يحتفظ بها الـ WebView، فهي دائمة بين تشغيلات التطبيق.
+ *
+ * الكتابة بتمرّ من `writeLocal` عشان المزامنة تعرف إن فيه تعديل حصل.
  */
 export const browserStorage: KeyValueStorage = {
   getItem: async (key) => {
@@ -13,10 +16,6 @@ export const browserStorage: KeyValueStorage = {
     }
   },
   setItem: async (key, value) => {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch {
-      // التخزين ممتلئ أو محظور: القراءة تكمل، بس الموضع مش هيتحفظ.
-    }
+    writeLocal(key, value);
   },
 };

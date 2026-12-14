@@ -45,6 +45,10 @@ const entries = {
   syncOnce: 'src/core/sync/sync.ts',
   syncMeta: 'src/core/sync/meta.ts',
   syncService: 'src/core/sync/service.ts',
+  syncTrigger: 'src/core/sync/trigger.ts',
+  syncReload: 'src/core/sync/reload.ts',
+  syncSignal: 'src/core/sync/changeSignal.ts',
+  marksStore: 'src/core/marks/store.ts',
 };
 
 for (const [name, file] of Object.entries(entries)) {
@@ -85,11 +89,29 @@ const syncFirestore = await import(path.join(out, 'syncFirestore.mjs'));
 const syncOnce = await import(path.join(out, 'syncOnce.mjs'));
 const syncMeta = await import(path.join(out, 'syncMeta.mjs'));
 const syncService = await import(path.join(out, 'syncService.mjs'));
+const syncTrigger = await import(path.join(out, 'syncTrigger.mjs'));
+const syncReload = await import(path.join(out, 'syncReload.mjs'));
+const syncSignal = await import(path.join(out, 'syncSignal.mjs'));
+const marksStore = await import(path.join(out, 'marksStore.mjs'));
 
 let passed = 0;
 const failures = [];
+const pending = [];
 function test(name, fn) {
-  try { fn(); passed += 1; } catch (error) { failures.push(name + ': ' + error.message); }
+  try {
+    const result = fn();
+    if (result && typeof result.then === 'function') {
+      // الاختبار غير المتزامن بيستنى فعلاً: قبل كده كان بيتحسب ناجح وهو لسه شغّال.
+      pending.push(result.then(
+        () => { passed += 1; },
+        (error) => { failures.push(name + ': ' + error.message); },
+      ));
+      return;
+    }
+    passed += 1;
+  } catch (error) {
+    failures.push(name + ': ' + error.message);
+  }
 }
 
 test('clockMinutes 6:00 ص = 360', () => assert.equal(clock.clockMinutes({ ar: '٦:٠٠ ص', en: '6:00 AM' }), 360));
@@ -1472,6 +1494,304 @@ test('مزامنة: كل مفاتيح المزامنة موجودة في الت�
   assert.equal(keys.length, 10);
   for (const key of keys) assert.ok(key.startsWith('agpeya.') && key.endsWith('.v1'), key);
 });
+
+
+// ─── المزامنة: أول مزامنة على جهاز جديد ما بتمسحش بيانات السيرفر ───
+
+const tasbehaKey = 'agpeya.tasbeha.v1';
+function tasbehaDoc(count) {
+  return JSON.stringify({ count, cycles: 3, target: 41, days: { '2026-12-10': count } });
+}
+function serverTasbeha(server) {
+  return JSON.parse(server[tasbehaKey].fields.json.stringValue);
+}
+
+test('مزامنة: أول مزامنة والسجل على السيرفر → الوقت صفر عشان السيرفر يكسب', () => {
+  const stamped = syncMeta.stampLocal(tasbehaKey, { count: { v: 5, t: 0 } }, {}, 9999, { count: { v: 100, t: 900 } });
+  assert.equal(stamped.count.t, 0);
+});
+test('مزامنة: أول مزامنة والسجل مش على السيرفر → وقت حقيقي مش صفر', () => {
+  const stamped = syncMeta.stampLocal(tasbehaKey, { count: { v: 5, t: 0 } }, {}, 9999, {});
+  assert.equal(stamped.count.t, 9999);
+});
+test('مزامنة: إشارات اتخزنت بالشكل القديم بتتقري برضه', () => {
+  const old = JSON.stringify({ marks: [{ id: 'prime:0:0:0-5:ar', hourId: 'prime', sectionIndex: 0, paragraphIndex: 0, lang: 'ar', start: 0, end: 5, quote: 'نص', savedAt: '2026-12-13T10:00:00.000Z' }] });
+  assert.equal(marksStore.parseMarks(old).length, 1);
+});
+test('مزامنة: إشارات بتنزل من السيرفر لازم تقراها المخزن', () => {
+  const raw = syncRecords.fromRecords('agpeya.marks.v1', { a: { v: { id: 'a' }, t: 5 } }, null);
+  assert.ok(Array.isArray(JSON.parse(raw)), 'الإشارات اتكتبت في شكل المخزن مش بيقراه');
+});
+test('مزامنة: بعد أول مزامنة، تعديل حقيقي بياخد وقت دلوقتي', () => {
+  const meta = syncMeta.rememberMeta(tasbehaKey, { count: { v: 5, t: 0 } }, {});
+  const unchanged = syncMeta.stampLocal(tasbehaKey, { count: { v: 5, t: 0 } }, meta, 9999);
+  assert.equal(unchanged.count.t, 0);
+  const changed = syncMeta.stampLocal(tasbehaKey, { count: { v: 6, t: 0 } }, meta, 9999);
+  assert.equal(changed.count.t, 9999);
+});
+test('مزامنة: جهاز تاني أول مزامنة مش بيقلب عدّاد السيرفر', async () => {
+  const server = {};
+  // جهاز أ: عدّاد ١٠٠ اترفع
+  await syncOnce.syncOnce({
+    config: fakeConfig, uid: 'u', token: 't', now: 1000, keys: [tasbehaKey],
+    storage: memStorage({ [tasbehaKey]: tasbehaDoc(100) }), fetcher: fakeFetcher(server),
+  });
+  assert.equal(serverTasbeha(server).count.v, 100);
+  // جهاز ب: نفس الحساب، عنده عدّاد قديم ٥، أول مزامنة ليه
+  const deviceB = memStorage({ [tasbehaKey]: tasbehaDoc(5) });
+  const out = await syncOnce.syncOnce({
+    config: fakeConfig, uid: 'u', token: 't', now: 5000, keys: [tasbehaKey],
+    storage: deviceB, fetcher: fakeFetcher(server),
+  });
+  assert.equal(out.applied, 1, 'جهاز ب ما نزّلش نسخة السيرفر');
+  assert.equal(serverTasbeha(server).count.v, 100, 'السيرفر اتكتب عليه العدّاد الأقدم');
+  assert.equal(JSON.parse(deviceB.dump()[tasbehaKey]).count, 100);
+});
+test('مزامنة: تعديل حقيقي بعد أول مزامنة بيغلب السيرفر', async () => {
+  const server = {};
+  const storage = memStorage({ [tasbehaKey]: tasbehaDoc(100) });
+  const deps = { config: fakeConfig, uid: 'u', token: 't', keys: [tasbehaKey], storage, fetcher: fakeFetcher(server) };
+  await syncOnce.syncOnce({ ...deps, now: 1000 });
+  storage.setItem(tasbehaKey, tasbehaDoc(120));
+  await syncOnce.syncOnce({ ...deps, now: 2000 });
+  assert.equal(serverTasbeha(server).count.v, 120);
+});
+
+// ─── المزامنة: سطر التشخيص لكل مفتاح ───
+
+test('مزامنة: سطر لكل مفتاح فيه عدد المحلي والسيرفر والاتجاه', async () => {
+  const server = {};
+  const storage = memStorage({ [tasbehaKey]: tasbehaDoc(7) });
+  const out = await syncOnce.syncOnce({
+    config: fakeConfig, uid: 'u', token: 't', now: 1000, storage,
+    fetcher: fakeFetcher(server), keys: [tasbehaKey],
+  });
+  assert.equal(out.detail.length, 1);
+  assert.ok(out.detail[0].startsWith('tasbeha '), out.detail[0]);
+  assert.ok(out.detail[0].includes('L4'), out.detail[0]);
+  assert.ok(out.detail[0].includes('R0'), out.detail[0]);
+  assert.ok(out.detail[0].includes('↑'), out.detail[0]);
+});
+test('مزامنة: المفتاح اللي بيفشل بيظهر في سطر التشخيص', async () => {
+  const fetcher = async () => ({ ok: false, status: 500, json: async () => ({}) });
+  const out = await syncOnce.syncOnce({
+    config: fakeConfig, uid: 'u', token: 't', now: 1000, keys: [tasbehaKey],
+    storage: memStorage({ [tasbehaKey]: tasbehaDoc(1) }), fetcher,
+  });
+  assert.equal(out.detail.length, 1);
+  assert.ok(out.detail[0].includes('✗'), out.detail[0]);
+});
+
+// ─── المزامنة: ٤٠٤ مش كلها مستند ناقص ───
+
+test('مزامنة: ٤٠٤ «المستند مش موجود» مش خطأ', async () => {
+  const fetcher = async () => ({
+    ok: false, status: 404,
+    json: async () => ({ error: { status: 'NOT_FOUND', message: 'Document `projects/p/databases/(default)/documents/users/u/data/k` not found.' } }),
+  });
+  const map = await syncFirestore.pullRecords(fakeConfig, 'u', 't', tasbehaKey, fetcher);
+  assert.deepEqual(map, {});
+});
+test('مزامنة: ٤٠٤ «قاعدة البيانات مش موجودة» بتطلع خطأ واضح', async () => {
+  const fetcher = async () => ({
+    ok: false, status: 404,
+    json: async () => ({ error: { status: 'NOT_FOUND', message: 'The database (default) does not exist for project `p`.' } }),
+  });
+  await assert.rejects(
+    () => syncFirestore.pullRecords(fakeConfig, 'u', 't', tasbehaKey, fetcher),
+    /does not exist/,
+  );
+});
+
+// ─── مؤقّت المزامنة ───
+
+function fakeClock() {
+  let next = 0;
+  const jobs = new Map();
+  return {
+    setTimer(fn) { const id = next++; jobs.set(id, fn); return id; },
+    clearTimer(id) { jobs.delete(id); },
+    tick() { const run = [...jobs.values()]; jobs.clear(); for (const fn of run) fn(); },
+    pending() { return jobs.size; },
+  };
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test('trigger: مفيش دورة والشروط مش متحققة', async () => {
+  const clock = fakeClock();
+  let runs = 0;
+  const trigger = syncTrigger.createSyncTrigger({
+    canRun: () => false,
+    run: async () => { runs += 1; return { applied: 0 }; },
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+  }, 1000);
+  trigger.notify();
+  clock.tick();
+  await settle();
+  assert.equal(runs, 0);
+});
+test('trigger: خمس تعديلات ورا بعض = دورة واحدة', async () => {
+  const clock = fakeClock();
+  let runs = 0;
+  const trigger = syncTrigger.createSyncTrigger({
+    canRun: () => true,
+    run: async () => { runs += 1; return { applied: 0 }; },
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+  }, 1000);
+  for (let i = 0; i < 5; i += 1) trigger.notify();
+  assert.equal(clock.pending(), 1, 'المؤقّت اتراكم');
+  clock.tick();
+  await settle();
+  assert.equal(runs, 1);
+  trigger.stop();
+});
+test('trigger: مفيش دورتين في نفس الوقت، والتعديل الوسطاني بيعمل دورة زيادة', async () => {
+  const clock = fakeClock();
+  let runs = 0;
+  let concurrent = 0;
+  let maxConcurrent = 0;
+  let release = null;
+  const trigger = syncTrigger.createSyncTrigger({
+    canRun: () => true,
+    run: async () => {
+      runs += 1;
+      concurrent += 1;
+      maxConcurrent = Math.max(maxConcurrent, concurrent);
+      await new Promise((resolve) => { release = resolve; });
+      concurrent -= 1;
+      return { applied: 0 };
+    },
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+  }, 1000);
+  trigger.notify();
+  clock.tick();
+  await settle();
+  assert.equal(runs, 1);
+  trigger.notify();
+  trigger.notify();
+  release();
+  await settle();
+  assert.equal(clock.pending(), 1, 'التعديل اللي وسط الدورة ضاع');
+  clock.tick();
+  await settle();
+  assert.equal(runs, 2);
+  release();
+  await settle();
+  assert.equal(maxConcurrent, 1, 'دورتين اشتغلوا في نفس الوقت');
+  trigger.stop();
+});
+test('trigger: stop بيقفل المؤقّت', async () => {
+  const clock = fakeClock();
+  let runs = 0;
+  const trigger = syncTrigger.createSyncTrigger({
+    canRun: () => true,
+    run: async () => { runs += 1; return { applied: 0 }; },
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+  }, 1000);
+  trigger.notify();
+  trigger.stop();
+  assert.equal(clock.pending(), 0);
+  await settle();
+  assert.equal(runs, 0);
+});
+test('trigger: onApplied بيشتغل بس لما فيه حاجة اتنزّلت', async () => {
+  const clock = fakeClock();
+  const applied = [];
+  let next = 0;
+  const trigger = syncTrigger.createSyncTrigger({
+    canRun: () => true,
+    run: async () => { next += 1; return { applied: next === 1 ? 3 : 0 }; },
+    setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+    onApplied: (count) => applied.push(count),
+  }, 1000);
+  trigger.notify();
+  clock.tick();
+  await settle();
+  trigger.notify();
+  clock.tick();
+  await settle();
+  assert.deepEqual(applied, [3]);
+  trigger.stop();
+});
+
+// ─── إشارة التعديل ───
+
+test('إشارة التعديل: المفاتيح اللي مش بتتزامن مش بتنادي', () => {
+  let calls = 0;
+  const off = syncSignal.subscribeLocalWrites(() => { calls += 1; });
+  syncSignal.notifyLocalWrite('agpeya.sync.v1');
+  syncSignal.notifyLocalWrite('agpeya.settings.v1');
+  syncSignal.notifyLocalWrite('agpeya.sync.session.v1');
+  assert.equal(calls, 0);
+  syncSignal.notifyLocalWrite(tasbehaKey);
+  assert.equal(calls, 1);
+  off();
+  syncSignal.notifyLocalWrite(tasbehaKey);
+  assert.equal(calls, 1);
+});
+
+// ─── إعادة تحميل المخازن بعد السحب ───
+
+const sampleMark = {
+  id: 'prime:0:0:0-5:ar', hourId: 'prime', sectionIndex: 0, paragraphIndex: 0, lang: 'ar',
+  start: 0, end: 5, quote: 'باسم الآب', note: null, name: null, starred: false,
+  sectionTitle: { ar: null, en: null },
+  savedAt: '2026-12-13T10:00:00.000Z', updatedAt: '2026-12-13T10:00:00.000Z',
+};
+
+test('reload: السجل اللي اتنزّل من السيرفر بيوصل للمخزن من غير إعادة تشغيل', async () => {
+  const server = {};
+  // جهاز أ بيرفع إشارة
+  await syncOnce.syncOnce({
+    config: fakeConfig, uid: 'u', token: 't', now: 1000, keys: ['agpeya.marks.v1'],
+    storage: memStorage({ 'agpeya.marks.v1': JSON.stringify([sampleMark]) }), fetcher: fakeFetcher(server),
+  });
+  assert.ok('agpeya.marks.v1' in server, 'الإشارة ما اترفعتش');
+
+  // جهاز ب: المخزن فاضي، والمزامنة بتنزّل الإشارة
+  const deviceB = memStorage({});
+  const store = new marksStore.MarksStore(deviceB);
+  await store.hydrate();
+  assert.equal(store.getState().length, 0);
+
+  const off = syncReload.registerSyncedStore({ flush: () => store.flush(), reload: () => store.hydrate() });
+  try {
+    const out = await syncOnce.syncOnce({
+      config: fakeConfig, uid: 'u', token: 't', now: 2000, keys: ['agpeya.marks.v1'],
+      storage: deviceB, fetcher: fakeFetcher(server),
+    });
+    assert.equal(out.applied, 1, 'الإشارة ما اتنزّلتش للتخزين');
+    // من غير إعادة تحميل، الشاشة لسه شايفة الفاضي — ده العيب الأصلي.
+    assert.equal(store.getState().length, 0);
+    await syncReload.reloadSyncedStores();
+    assert.equal(store.getState().length, 1, 'الإشارة ما وصلتش للمخزن');
+    assert.equal(store.getState()[0].id, sampleMark.id);
+  } finally {
+    off();
+  }
+});
+test('reload: المخزن اللي عنده تعديل لسه مااتكتبش بيتساب', async () => {
+  let reloads = 0;
+  const off = syncReload.registerSyncedStore({ reload: () => { reloads += 1; }, hasPending: () => true });
+  try {
+    await syncReload.reloadSyncedStores();
+  } finally {
+    off();
+  }
+  assert.equal(reloads, 0);
+});
+test('reload: flushSyncedStores بيكتب التعديلات المعلّقة', async () => {
+  let flushed = 0;
+  const off = syncReload.registerSyncedStore({ flush: () => { flushed += 1; }, reload: () => {} });
+  try {
+    await syncReload.flushSyncedStores();
+  } finally {
+    off();
+  }
+  assert.equal(flushed, 1);
+});
+
+await Promise.all(pending);
 
 console.log('\n' + passed + ' اختبار ناجح، ' + failures.length + ' فاشل');
 if (failures.length) {

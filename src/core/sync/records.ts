@@ -171,8 +171,12 @@ export function fromRecords(key: SyncKey, map: RecordMap, previous: string | nul
       return JSON.stringify(hours);
     }
     case 'agpeya.marks.v1': {
-      const marks = live.map(([, record]) => record.v);
-      return JSON.stringify({ ...base, marks });
+      /*
+       * الإشارات بتتحفظ في التطبيق كمصفوفة على الجذر مش `{ marks: [...] }`،
+       * و`parseMarks` بيرفض أي شكل تاني. الكتابة بالشكل الغلط كانت بتخلي
+       * الإشارات اللي بتنزل من السيرفر تختفي عند أول تحميل للمخزن.
+       */
+      return JSON.stringify(live.map(([, record]) => record.v));
     }
     case 'agpeya.tasbeha.v1': {
       const next: Record<string, unknown> = { ...base };

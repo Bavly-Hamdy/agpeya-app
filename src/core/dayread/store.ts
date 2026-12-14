@@ -58,6 +58,9 @@ export class DayReadStore {
 
   isHydrated = (): boolean => this.hydrated;
 
+  /** فيه تعديل لسه مااتكتبش في التخزين؟ */
+  hasPending = (): boolean => this.pending !== null;
+
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
     return () => {

@@ -81,12 +81,15 @@ function read(): StoredSession | null {
   }
 }
 
-function write(session: StoredSession | null): void {
+function write(session: StoredSession | null): boolean {
   try {
     if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     else window.localStorage.removeItem(SESSION_KEY);
+    return true;
   } catch {
-    // التخزين ممكن يكون مقفول — الجلسة بتفضل في الذاكرة لحد ما الصفحة تتقفل.
+    // التخزين ممكن يكون مقفول — الجلسة بتفضل في الذاكرة بس، ومش بنقول
+    // للمستخدم إن الدخول نجح وهو مش محفوظ.
+    return false;
   }
 }
 
@@ -159,12 +162,17 @@ export function syncSession(config: FirebaseConfig | null): SyncSession {
         try {
           const result = await GoogleAuth.signIn({ serverClientId: config.googleClientId });
           const session = await exchangeGoogleToken(config, result.idToken, 'http://localhost');
-          write({
+          const saved = write({
             uid: session.uid,
             token: session.token,
             refreshToken: session.refreshToken,
             expiresAt: Date.now() + session.expiresIn * 1000,
           });
+          /*
+           * لو حفظ الجلسة فشل، الدخول مش ناجح: المستخدم هيرجع يفتح التطبيق
+           * ويلاقي نفسه بره الحساب من غير ما يعرف السبب. الفشل بيظهر بكوده.
+           */
+          if (!saved) return { ok: false, reason: 'session-not-saved' };
           return { ok: true };
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
@@ -197,12 +205,13 @@ export async function completeSignIn(config: FirebaseConfig | null): Promise<boo
   const requestUri = `${window.location.origin}${window.location.pathname}`;
   try {
     const session = await exchangeGoogleToken(config, token, requestUri);
-    write({
+    const saved = write({
       uid: session.uid,
       token: session.token,
       refreshToken: session.refreshToken,
       expiresAt: Date.now() + session.expiresIn * 1000,
     });
+    if (!saved) return false;
   } catch {
     return false;
   } finally {
@@ -248,7 +257,7 @@ export function saveSession(uid: string, token: string, refreshToken: string | n
 }
 
 /** نفس المخزن اللي القسم بيستخدمه — `localStorage` مباشرة. */
-const appStorage = {
+export const deviceStorage = {
   getItem(key: string): string | null {
     try {
       return window.localStorage.getItem(key);
@@ -275,12 +284,12 @@ const appStorage = {
 export async function syncOnLaunch(config: FirebaseConfig | null): Promise<void> {
   if (!config) return;
   const session = syncSession(config);
-  const state = syncState(appStorage, session.signedIn, config);
+  const state = syncState(deviceStorage, session.signedIn, config);
   if (!state.available || !state.enabled || !state.signedIn) return;
   const token = (await validToken(config)) ?? session.token;
   if (!token || !session.uid) return;
   try {
-    await runSync({ config, uid: session.uid, token, storage: appStorage, fetcher: syncFetcher, now: Date.now() });
+    await runSync({ config, uid: session.uid, token, storage: deviceStorage, fetcher: syncFetcher, now: Date.now() });
   } catch {
     // فشل المزامنة عند الفتح مش بيمنع التطبيق من الشغل.
   }

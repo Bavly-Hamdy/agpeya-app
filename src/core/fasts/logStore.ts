@@ -1,6 +1,7 @@
 import { EMPTY_FAST_LOG, FAST_LOG_STORAGE_KEY, parseFastLog, toggleLogged } from './log';
 import { mergeLoggedDays } from './backupLog';
 import type { FastLogState } from './log';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: FastLogState = EMPTY_FAST_LOG;
 let hydrated = false;
@@ -32,13 +33,15 @@ export function subscribeFastLog(listener: () => void): () => void {
   };
 }
 
+/** إعادة قراءة السجل من التخزين — بعد ما المزامنة تنزّل أيام من السيرفر. */
+export function reloadFastLog(): void {
+  if (!hydrated) return;
+  hydrate();
+}
+
 function save(next: FastLogState): void {
   state = next;
-  try {
-    window.localStorage.setItem(FAST_LOG_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // التخزين ممكن يكون مقفول — السجل بيفضل في الذاكرة لحد ما الصفحة تتقفل.
-  }
+  writeLocal(FAST_LOG_STORAGE_KEY, JSON.stringify(next));
   emit();
 }
 

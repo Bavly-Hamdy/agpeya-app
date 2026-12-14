@@ -45,6 +45,7 @@ import './styles/sample-v4.css';
 import App from './App';
 import { FIREBASE_CONFIG } from './core/sync/config';
 import { completeSignIn, syncOnLaunch } from './platform/sync';
+import { installSyncTrigger } from './platform/syncTrigger';
 import { installRippleDelegate } from './components/ripple';
 import { installSheetDrag } from './components/sheetDrag';
 
@@ -53,6 +54,9 @@ if (!container) throw new Error('Root element #root is missing from index.html')
 
 installRippleDelegate();
 installSheetDrag();
+
+// مزامنة عند كل تعديل في البيانات، مش بس عند فتح التطبيق أو الإعدادات.
+installSyncTrigger(FIREBASE_CONFIG);
 
 // لو رجعنا من صفحة تسجيل الدخول بجوجل، بنحوّل التوكن لجلسة فايربيز.
 // من غير ما نستنى النتيجة: التطبيق بيفتح عادي والمزامنة بتظهر مسجّلة بعد لحظة.

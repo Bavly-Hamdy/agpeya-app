@@ -7,6 +7,7 @@ import {
   reviewMemorize,
   type MemorizeState,
 } from './schedule';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: MemorizeState = EMPTY_MEMORIZE;
 let hydrated = false;
@@ -28,17 +29,19 @@ function hydrate(): void {
 
 function save(next: MemorizeState): void {
   state = next;
-  try {
-    window.localStorage.setItem(MEMORIZE_KEY, JSON.stringify(next));
-  } catch {
-    /* التخزين مقفول؟ الحالة بتفضل في الذاكرة. */
-  }
+  writeLocal(MEMORIZE_KEY, JSON.stringify(next));
   emit();
 }
 
 export function subscribeMemorize(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** إعادة قراءة الحفظ من التخزين بعد سحب من السيرفر. */
+export function reloadMemorize(): void {
+  if (!hydrated) return;
+  hydrate();
 }
 
 export function getMemorize(): MemorizeState {

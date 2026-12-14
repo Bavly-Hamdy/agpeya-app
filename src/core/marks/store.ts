@@ -112,10 +112,16 @@ export function parseMarks(raw: string | null): Mark[] {
   } catch {
     return [];
   }
-  if (!Array.isArray(parsed)) return [];
+  /*
+   * الشكل الأصلي مصفوفة على الجذر. إصدارات 1.13.x كانت بتكتب
+   * `{ marks: [...] }` عند نزول الإشارات من السيرفر، فبنقرا الشكلين: جهاز
+   * سحب بالشكل القديم ما يفقدش إشاراته لما يحدّث.
+   */
+  const list = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed.marks) ? parsed.marks : null;
+  if (!list) return [];
   const out: Mark[] = [];
   const seen = new Set<string>();
-  for (const value of parsed) {
+  for (const value of list) {
     const mark = parseMark(value);
     if (!mark || seen.has(mark.id)) continue;
     seen.add(mark.id);

@@ -4,6 +4,7 @@ import {
   parsePsalmPlan,
   type PsalmPlanState,
 } from './plan';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: PsalmPlanState = EMPTY_PSALM_PLAN;
 let hydrated = false;
@@ -35,13 +36,15 @@ export function subscribePsalmPlan(listener: () => void): () => void {
   };
 }
 
+/** إعادة قراءة خطة المزامير من التخزين بعد سحب من السيرفر. */
+export function reloadPsalmPlan(): void {
+  if (!hydrated) return;
+  hydrate();
+}
+
 export function updatePsalmPlan(next: PsalmPlanState): void {
   state = next;
-  try {
-    window.localStorage.setItem(PSALMS_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // التخزين ممكن يكون مقفول — الخطة بتفضل شغالة في الذاكرة.
-  }
+  writeLocal(PSALMS_STORAGE_KEY, JSON.stringify(next));
   emit();
 }
 

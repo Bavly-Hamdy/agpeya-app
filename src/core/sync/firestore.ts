@@ -72,9 +72,38 @@ export async function pullRecords(
   fetcher: FetchLike,
 ): Promise<RecordMap> {
   const response = await fetcher(documentUrl(config, uid, key), { method: 'GET', headers: authHeaders(token) });
-  if (response.status === 404) return {};
+  if (response.status === 404) {
+    const reason = await missingDocumentReason(response);
+    if (reason === null) return {};
+    throw new Error(`pull ${key}: HTTP 404 — ${reason}`);
+  }
   if (!response.ok) throw new Error(`pull ${key}: HTTP ${response.status}`);
   return decodeDocument(await response.json());
+}
+
+/**
+ * ٤٠٤ واحدة بمعنيين مختلفين تمامًا:
+ * - المستند مش موجود: أول مزامنة، وده مش خطأ.
+ * - المشروع أو قاعدة البيانات أو المسار غلط: خطأ إعداد، ولازم يبان للمستخدم.
+ *
+ * بندوّر على الرسالة نفسها اللي فايرستور بيرجّعها، مش على الكود: رسالة
+ * «المستند مش موجود» فيها كلمة document، ورسالة قاعدة البيانات الناقصة بتقول
+ * «does not exist». زمان الاتنين كانوا بيرجعوا `{}`، فالفرق كان بيضيع.
+ */
+async function missingDocumentReason(response: FetchResponse): Promise<string | null> {
+  let message = '';
+  try {
+    const payload = (await response.json()) as Record<string, unknown>;
+    const error = payload.error as Record<string, unknown> | undefined;
+    if (error && typeof error.message === 'string') message = error.message;
+  } catch {
+    // رد 404 من غير جسم JSON: أغلب الظن مستند مش موجود (بروكسي أو شبكة قطعت
+    // الرسالة). مش بنحوّله لخطأ عشان أول مزامنة تفضل تمشي.
+    return null;
+  }
+  if (!message) return null;
+  const missingDocument = /not found/i.test(message) && /document/i.test(message) && !/does not exist|no such/i.test(message);
+  return missingDocument ? null : message;
 }
 
 /** بيكتب سجلات مفتاح واحد على السيرفر (PATCH = إنشاء أو استبدال). */

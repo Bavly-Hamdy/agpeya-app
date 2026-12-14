@@ -5,6 +5,7 @@ import { useSettings } from '../state/AppState';
 import { AppHeader } from '../components/AppHeader';
 import { CopticCross } from '../components/Ornament';
 import { goBack } from '../router';
+import { writeLocal } from '../platform/localWrite';
 
 const STORAGE_KEY = 'agpeya.tasbeha.v1';
 const TARGETS = [33, 41, 100];
@@ -97,11 +98,7 @@ export function TasbehaScreen() {
   useEffect(() => {
     if (savedRef.current === state) return;
     savedRef.current = state;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // التخزين ممكن يكون مقفول (وضع خاص)؛ العدّاد بيفضل شغال في الذاكرة.
-    }
+    writeLocal(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
   const tap = useCallback(() => {

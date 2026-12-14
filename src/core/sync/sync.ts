@@ -31,6 +31,12 @@ export interface SyncResult {
   conflicts: number;
   /** أخطاء المفاتيح اللي فشلت — المزامنة بتكمّل الباقي. */
   errors: string[];
+  /**
+   * سطر لكل مفتاح: كام سجل محلي (`L`)، كام على السيرفر (`R`)، واترفع (↑)
+   * ولا اتنزّل (↓). ده اللي بيبيّن السبب الحقيقي بدل سطر البايتات اللي كان
+   * بيقيس الطرف الغلط.
+   */
+  detail: string[];
 }
 
 export interface SyncDeps {
@@ -49,29 +55,38 @@ export interface SyncDeps {
  */
 export async function syncOnce(deps: SyncDeps): Promise<SyncResult> {
   const keys = deps.keys ?? SYNC_KEYS;
-  const result: SyncResult = { keys: 0, pushed: 0, applied: 0, conflicts: 0, errors: [] };
+  const result: SyncResult = { keys: 0, pushed: 0, applied: 0, conflicts: 0, errors: [], detail: [] };
   let meta: SyncMeta = parseMeta(deps.storage.getItem(SYNC_META_KEY));
 
   for (const key of keys) {
+    const label = key.replace('agpeya.', '').replace('.v1', '');
     try {
       const localRaw = deps.storage.getItem(key);
-      const local = stampLocal(key, toRecords(key, localRaw), meta, deps.now);
       const remote = await pullRecords(deps.config, deps.uid, deps.token, key, deps.fetcher);
+      // الختم محتاج يعرف السيرفر فيه إيه: أول مزامنة، السجل اللي على السيرفر يكسب.
+      const local = stampLocal(key, toRecords(key, localRaw), meta, deps.now, remote);
       const outcome = mergeRecordMaps(local, remote, { conflictKeys: () => isContentKey(key) });
 
-      if (!sameMap(local, outcome.merged)) {
+      const localCount = Object.keys(local).length;
+      const remoteCount = Object.keys(remote).length;
+      const applied = !sameMap(local, outcome.merged);
+      if (applied) {
         deps.storage.setItem(key, fromRecords(key, outcome.merged, localRaw));
         result.applied += 1;
       }
-      if (!sameMap(remote, outcome.merged)) {
+      const pushed = !sameMap(remote, outcome.merged);
+      if (pushed) {
         await pushRecords(deps.config, deps.uid, deps.token, key, outcome.merged, deps.fetcher);
         result.pushed += 1;
       }
+      result.detail.push(`${label} L${localCount} R${remoteCount}${pushed ? ' ↑' : ''}${applied ? ' ↓' : ''}`);
       meta = rememberMeta(key, outcome.merged, meta);
       result.conflicts += outcome.conflicts.filter((item) => item.copyKey).length;
       result.keys += 1;
     } catch (error) {
-      result.errors.push(`${key}: ${error instanceof Error ? error.message : String(error)}`);
+      const message = error instanceof Error ? error.message : String(error);
+      result.errors.push(`${key}: ${message}`);
+      result.detail.push(`${label} ✗ ${message}`);
     }
   }
 

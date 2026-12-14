@@ -1,5 +1,6 @@
 import { EMPTY_FAST_GOALS, FAST_GOAL_STORAGE_KEY, goalFor, parseFastGoals, setGoal } from './goal';
 import type { FastGoalState } from './goal';
+import { writeLocal } from '../../platform/localWrite';
 
 let state: FastGoalState = EMPTY_FAST_GOALS;
 let hydrated = false;
@@ -31,13 +32,15 @@ export function subscribeFastGoals(listener: () => void): () => void {
   };
 }
 
+/** إعادة قراءة أهداف الصوم من التخزين بعد سحب من السيرفر. */
+export function reloadFastGoals(): void {
+  if (!hydrated) return;
+  hydrate();
+}
+
 function save(next: FastGoalState): void {
   state = next;
-  try {
-    window.localStorage.setItem(FAST_GOAL_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // التخزين ممكن يكون مقفول — الهدف بيفضل في الذاكرة لحد ما الصفحة تتقفل.
-  }
+  writeLocal(FAST_GOAL_STORAGE_KEY, JSON.stringify(next));
   emit();
 }
 

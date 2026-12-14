@@ -11,7 +11,7 @@ import { useT } from '../hooks/useT';
 import { FIREBASE_CONFIG, isSyncConfigured } from '../core/sync/config';
 import { deleteServerCopy, runSync, setSyncEnabled, syncState } from '../core/sync/service';
 import type { FetchLike } from '../core/sync/firestore';
-import { SYNC_KEYS } from '../core/sync/records';
+import { flushSyncedStores, reloadSyncedStores } from '../core/sync/reload';
 import { syncFetcher, syncSession, validToken } from '../platform/sync';
 
 /** تخزين متزامن بسيط فوق localStorage — نفس أسلوب المخازن التانية في التطبيق. */
@@ -49,16 +49,6 @@ function tokenInfo(token: string | null): { exp: string; uid: string } {
   }
 }
 
-/** حجم النص المحفوظ بالبايت — للتشخيص بس. */
-function sizeOf(raw: string | null): string {
-  if (raw === null) return '0B';
-  try {
-    return `${new Blob([raw]).size}B`;
-  } catch {
-    return `${raw.length}B`;
-  }
-}
-
 export function SyncSection() {
   const t = useT();
   const [status, setStatus] = useState<string | null>(null);
@@ -70,7 +60,14 @@ export function SyncSection() {
     step: string;
     requests: number;
     error: string;
-    local: string;
+    /** سطر لكل مفتاح: L = سجلات محلية، R = سجلات على السيرفر. */
+    detail: string[];
+    /**
+     * الدورة دي جت منين: تلقائية أول ما القسم يفتح، ولا من زرار «زامن دلوقتي».
+     * من غير التمييز ده، اللي بياخد لقطة من الزرار اليدوي بيشوف «مفيش حاجة
+     * جديدة» لأن الدورة التلقائية اللي قبله بشوية هي اللي رفعت البيانات.
+     */
+    origin: 'auto' | 'manual';
     keys: string;
     token: string;
     uid: string;
@@ -104,17 +101,8 @@ export function SyncSection() {
      */
     const live = syncSession(FIREBASE_CONFIG);
     const token = (await validToken(FIREBASE_CONFIG)) ?? live.token;
-    // مسح التخزين المحلي: بند لكل مفتاح بالحجم اللي اتلاقى فعلًا.
-    const scan = SYNC_KEYS.map((key) => `${key.replace('agpeya.', '').replace('.v1', '')} ${sizeOf(storage.getItem(key))}`);
-    let localStorageKeys = '?';
-    let storageOk = true;
-    try {
-      localStorageKeys = String(window.localStorage.length);
-      window.localStorage.getItem('agpeya.sync.on.v1');
-    } catch {
-      storageOk = false;
-    }
-    const local = `${scan.join(' · ')} · ls ${storageOk ? 'ok' : 'blocked'} ${localStorageKeys} keys`;
+    // أي تعديل لسه في الذاكرة بيتكتب قبل الدورة، عشان المزامنة تقرا آخر حالة.
+    await flushSyncedStores();
     let requests = 0;
     const counting: FetchLike = (url, init) => {
       requests += 1;
@@ -134,7 +122,8 @@ export function SyncSection() {
       step: outcome.status,
       requests,
       error: outcome.status === 'done' ? (outcome.result.errors[0] ?? '—') : '—',
-      local,
+      detail: outcome.status === 'done' ? outcome.result.detail : [],
+      origin: quiet ? 'auto' : 'manual',
       keys: String(outcome.status === 'done' ? outcome.result.keys : 0),
       token: info.exp,
       uid: info.uid === '—' ? '—' : `${info.uid.slice(0, 8)}…`,
@@ -144,6 +133,8 @@ export function SyncSection() {
     refresh();
     if (outcome.status === 'done') {
       const { errors, keys, pushed, applied } = outcome.result;
+      // اللي نزل من السيرفر لازم يبان في الشاشة من غير ما التطبيق يتقفل.
+      if (applied > 0) await reloadSyncedStores();
       if (errors.length > 0) {
         // الرفض بيظهر بكوده بدل ما يتبلع، وبالنص الأصلي لو مفيش كود HTTP.
         const code = /HTTP (\d{3})/.exec(errors[0]);
@@ -203,7 +194,9 @@ export function SyncSection() {
         state.signedIn,
       )} · token ${mark(!!session.token)} (${diag.token}, refreshed ${diag.refreshed}) · uid ${diag.uid} · step ${
         diag.step
-      } · req ${diag.requests} · synced ${diag.keys}${diag.error !== '—' ? ` · err ${diag.error}` : ''}\n${diag.local}\npath ${diag.path}`
+      } · run ${diag.origin} · req ${diag.requests} · synced ${diag.keys}${diag.error !== '—' ? ` · err ${diag.error}` : ''}\n${diag.detail.join(
+        '\n',
+      )}\npath ${diag.path}`
     : '';
 
   return (
